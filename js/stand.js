@@ -91,7 +91,6 @@ export function mainSVG({ cover, title, name, artRef, songUrl, resultUrl }, p = 
   <!-- 標籤台（展示時在作品正下方，朝向觀眾） -->
   <rect x="0" y="${hinge}" width="${W}" height="${p.plinth}" fill="#fbfaf7"/>
   ${qrBlock(songUrl, 8, hinge + 3, qs, '聆聽我的歌曲')}
-  ${qrBlock(resultUrl, W - 8 - qs, hinge + 3, qs, '閱讀學習成果')}
   <g ${FONT} text-anchor="middle" fill="#1d1d1b">
     ${tl.map((l, i) => `<text x="${W / 2}" y="${hinge + 11 + i * 6}" font-size="5" font-weight="700">${esc(l)}</text>`).join('')}
     <text x="${W / 2}" y="${hinge + 13 + tl.length * 6}" font-size="3.4">${esc(name || '創作者署名')}</text>

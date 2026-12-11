@@ -74,7 +74,6 @@ const LIVE = {
   coverPrompt: () => T.coverPrompt(S.state),
   anaStatus: () => { const n = S.state.analyze.selected.filter((id) => T.principleHasEvidence(S.state, id)).length; const m = S.state.analyze.selected.length; return m ? `已選 ${m} 項，其中 ${n} 項有具體畫面證據（位置＋構成元素）。${n ? '' : '請至少為一項補上位置與構成元素。'}` : '尚未選擇形式原則。'; },
   songQR: { html: () => qrPanel(S.state.share.songUrl, 'song') },
-  resultQR: { html: () => qrPanel(S.state.share.resultUrl, 'result') },
   pdfWho: { html: () => V.pdfWho(S.state) },
 };
 ELEMENTS.forEach((e) => { LIVE['el-' + e.id] = () => T.elementText(S.state, e) || ''; });
@@ -85,7 +84,7 @@ function qrPanel(url, kind) {
   if (!url) return '<p class="muted">貼上網址後，這裡會產生可掃描的 QR Code。</p>';
   if (QR.isLocalUrl(url)) return '<p class="warn">這是只存在你自己裝置上的網址（blob:/file:/localhost），別人掃描無法開啟。請改用雲端分享連結。</p>';
   if (!QR.isUrl(url)) return '<p class="warn">網址格式不正確，請貼上以 https:// 開頭的完整網址。</p>';
-  return `<div class="qr">${QR.svg(url, { size: 168 })}<div><p class="small url">${esc(url)}</p><div class="row"><a class="btn small ghost" href="${esc(url)}" target="_blank" rel="noopener">開啟連結測試 ↗</a><button type="button" class="btn small" data-act="${kind === 'song' ? 'dlQR1' : 'dlQR2'}">下載 QR Code</button></div><p class="hint">${kind === 'song' ? '請確認歌曲分享權限，其他人能正常播放。' : '請確認雲端檔案的分享權限，並避免公開不必要的個資。'}</p></div></div>`;
+  return `<div class="qr">${QR.svg(url, { size: 168 })}<div><p class="small url">${esc(url)}</p><div class="row"><a class="btn small ghost" href="${esc(url)}" target="_blank" rel="noopener">開啟連結測試 ↗</a><button type="button" class="btn small" data-act="dlQR1">下載 QR Code</button></div><p class="hint">${kind === 'song' ? '請確認歌曲分享權限，其他人能正常播放。' : '請確認雲端檔案的分享權限，並避免公開不必要的個資。'}</p></div></div>`;
 }
 function updateLive() {
   document.querySelectorAll('[data-live]').forEach((el) => {
@@ -253,7 +252,6 @@ const ACT = {
     download(b, `CD封面_${fileSafe(S.state.song.title)}_2000px.png`);
   },
   dlQR1: async () => dlQR(S.state.share.songUrl, '歌曲QR'),
-  dlQR2: async () => dlQR(S.state.share.resultUrl, '學習成果QR'),
   // 輸出
   previewSummary: async () => previewSheet('summary'),
   previewFull: async () => previewSheet('full'),

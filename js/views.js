@@ -390,12 +390,9 @@ export function m8() {
     </tbody></table></div><datalist id="aitools">${AI_TOOLS.map((x) => `<option value="${x}">`).join('')}</datalist>
     <button type="button" class="btn ghost small" data-act="addAI">＋新增一列</button>
   </div>
-  <div class="card" id="share">${tag('core')}<h2>兩個 QR Code</h2>
-    <div class="grid2">
-      <div><h3>QR Code 01｜聆聽我的歌曲</h3>${field('share.songUrl', '歌曲分享網址', { type: 'url', placeholder: 'https://' })}<div class="qrbox" data-live="songQR"></div></div>
-      <div><h3>QR Code 02｜閱讀我的學習成果</h3>${field('share.resultUrl', '學習成果網址', { type: 'url', placeholder: 'https://' })}<div class="qrbox" data-live="resultQR"></div></div>
-    </div>
-    ${details('學習成果網址要怎麼取得？', `<ol><li>在下方「成果輸出中心」下載 A4 學習成果 PDF。</li><li>上傳到<b>學校核可</b>的雲端空間（例如學校 Google 帳號的雲端硬碟）。</li><li>把分享權限設為「知道連結的人可以檢視」（或依學校規範的範圍）。</li><li>複製分享連結貼到上方，自動產生 QR Code，並按「開啟連結測試」。</li></ol><p class="note">在自己電腦下載的 PDF 或 blob: 開頭的網址，別人掃描後無法打開，不能當作分享網址。網站不會替你產生公開網址。</p>`, true)}
+  <div class="card" id="share">${tag('core')}<h2>歌曲 QR Code</h2>
+    <h3>聆聽我的歌曲</h3>${field('share.songUrl', '歌曲分享網址', { type: 'url', placeholder: 'https://suno.com/song/…' })}<div class="qrbox" data-live="songQR"></div>
+    ${details('歌曲分享網址要怎麼取得？', `<ol><li>在 Suno 打開你選定的那一首歌。</li><li>按「分享（Share）」→「複製連結（Copy link）」。</li><li>貼到上方，網站會自動產生 QR Code，請按「開啟連結測試」確認別人也打得開。</li></ol><p class="note">網址必須是公開可開啟的 https 連結；網站不會替你產生網址，也不會產生假的 QR Code。</p>`, true)}
     <div class="card inset"><h3>公開展示的署名</h3>
       ${field('share.publicName', '藝名或經核可的署名', { placeholder: '例如：海風', hint: '展架上只顯示這個署名，不會出現班級、座號與姓名。' })}
       <label class="ck"><input type="checkbox" data-bind="share.hidePersonal"${s.share.hidePersonal ? ' checked' : ''}> 要公開分享（例如上傳後做成 QR Code）的 A4 成果：隱藏班級、座號、姓名，只顯示署名</label>
@@ -403,46 +400,29 @@ export function m8() {
     </div>
   </div>
   <section class="card outputs" id="outputs">${tag('core')}<h2>成果輸出中心</h2>
-    <p class="hint">即使還沒全部完成，也可以先下載目前的學習成果。兩份 A4 成果會直接下載成 PDF 檔；展架請用「列印」，紙張 A4、縮放 100%（實際大小）。</p>
+    <p class="hint">即使還沒全部完成，也可以先下載目前的學習成果。精華版會直接下載成 PDF；展架請按「列印」，紙張選 B4、縮放 100%（實際大小）。在上方貼上歌曲網址後，精華版與展架都會自動產生歌曲 QR Code。</p>
     <div class="outgrid">
       ${out('A', 'CD 封面 PNG', '2000×2000 px 高解析圖片', 'dlCover')}
       ${out('B', 'A4 學習成果精華版 PDF', '單頁：班級座號姓名、原畫與封面、四步驟摘要、歌曲 QR Code', 'pdfSummary', 'previewSummary')}
-      ${out('C', 'A4 完整學習歷程版 PDF', '依內容自動分頁：鑑賞、AI 紀錄、歌與畫', 'pdfFull', 'previewFull')}
-      ${out('D', 'A4 直立三角柱展架', '一般影印紙即可，不用剪：摺三次、黏一次', 'printPrism', 'previewPrism')}
-      ${out('D3', 'B4 直立三角柱展架（大）', 'B4 影印紙（257×364 mm），立起高 257 mm', 'printPrismB4', 'previewPrismB4')}
-      ${out('D2', '進階：一體式背腳展架', '需卡紙與裁切（原型）', 'printStand', 'previewStand')}
-      ${out('E', '歌曲 QR Code 圖片', 'PNG，1024 px', 'dlQR1')}
-      ${out('F', '學習成果 QR Code 圖片', 'PNG，1024 px', 'dlQR2')}
+      ${out('D3', 'B4 直立三角柱展架', 'B4 影印紙（257×364 mm），不用剪：摺三次、黏一次', 'printPrismB4', 'previewPrismB4')}
       ${out('G', '學習資料備份 JSON', '含圖片；可在其他裝置匯入', 'exportJSON')}
       ${out('H', 'Padlet 繳交內容', '一鍵複製文字，貼到 Padlet', 'copyPadlet', 'previewPadlet')}
     </div>
   </section>
-  <section class="card stand">${tag('ext')}<h2>實體展示｜A4 紙製立體展架</h2>
-    <div class="grid2">
-      <div><h3>A4 直立三角柱展架（建議使用）</h3>
-        <p class="small"><b>一般 A4 影印紙就能做，不用剪刀</b>：印出來、摺三次、黏一次，立起來就是三角柱。</p>
-        <ol class="small">
-          <li>用 A4（按上方 D）或 B4 影印紙（按 D3），選「實際大小 100%」列印；B4 要在列印視窗把紙張大小選成 B4。</li>
-          <li>把紙橫放，沿三條藍色直線向背面摺，印刷面朝外，用指甲壓實。</li>
-          <li>最右邊的黏貼舌片塗膠水或貼雙面膠，黏在正面左緣的內側。</li>
-          <li>立起來：CD 封面那一面朝向觀眾。</li></ol>
-        <table class="checks-t"><tbody>
-          <tr><td>尺寸</td><td>A4：高 210 mm、每面寬 ${PRISM.face} mm；B4（D3）：高 257 mm、每面寬約 115 mm</td></tr>
-          <tr><td>第 1 面（正面）</td><td>我的創作作品（放到最大）、歌名、作者姓名、歌曲 QR Code</td></tr>
-          <tr><td>第 2 面</td><td>畫作參考資料：藝術家、作品、年代、媒材、尺寸、典藏單位，以及原作網頁 QR Code</td></tr>
-          <tr><td>第 3 面</td><td>我的創作理念、組裝方式與校正尺</td></tr>
-          <tr><td>方向</td><td>✓ 圖文都轉成直立方向，站起來後是正的</td></tr>
-          <tr><td>需要裁切</td><td>不需要（整張 A4 就是展開圖）</td></tr>
-          <tr><td>實體測試</td><td>未測：請老師先試印一張確認</td></tr>
-        </tbody></table>
-      </div>
-      <div><h3>進階：一體式背腳展架（需卡紙）</h3><ul class="plain small">
-        <li>作品 120×120 mm 立起，需要 180～200 g/m² 卡紙與美工刀裁切。</li>
-        <li>背腳向後翻成支架，舌片插入底板插槽；設計後傾 ${MAIN.lean}°。</li>
-        <li>重心估計：${g.ok.comInside ? '✓ 在底座內' : '✗ 超出底座'}；尚未經實體測試，不保證穩固。</li></ul>
-        <div class="assembly">${assemblySVG()}</div>
-      </div>
-    </div>
+  <section class="card stand">${tag('core')}<h2>實體展示｜B4 直立三角柱展架</h2>
+    <p class="small"><b>一般 B4 影印紙就能做，不用剪刀</b>：印出來、摺三次、黏一次，立起來就是三角柱。</p>
+    <ol class="small">
+      <li>按上方 D3「列印」，紙張大小選 <b>B4</b>、縮放選「實際大小 100%」。</li>
+      <li>把紙橫放，沿三條藍色直線向背面摺，印刷面朝外，用指甲壓實。</li>
+      <li>最右邊的黏貼舌片塗膠水或貼雙面膠，黏在正面左緣的內側。</li>
+      <li>立起來：作品那一面朝向觀眾。</li></ol>
+    <table class="checks-t"><tbody>
+      <tr><td>尺寸</td><td>直立正三角柱：高 257 mm、每面寬約 115 mm</td></tr>
+      <tr><td>第 1 面（正面）</td><td>我的 CD 封面（放到最大）、歌名、作者姓名、歌曲 QR Code</td></tr>
+      <tr><td>第 2 面</td><td>畫作參考資料：原作圖片、藝術家、作品、年代、媒材、尺寸、典藏單位，以及原作網頁 QR Code</td></tr>
+      <tr><td>第 3 面</td><td>我的創作理念（歌曲與畫作）、組裝方式與校正尺</td></tr>
+      <tr><td>實體測試</td><td>未測：請老師先試印一張確認</td></tr>
+    </tbody></table>
   </section>
   <section class="card finish" id="finish">
     <p class="kicker">最後一步</p><h2>完成！下載我的學習成果</h2>

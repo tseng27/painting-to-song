@@ -102,7 +102,7 @@ export function fullHTML(st, img) {
   <h2 class="part pb">三、我的歌、我的畫與 CD 封面</h2>
   <div class="songfull">
     <div><h3>《${esc(s.title || '未命名')}》</h3><p class="style">Style：${esc(s.style || '—')}</p><p class="lyrics">${nl(s.lyrics) || '—'}</p></div>
-    <div class="qrs v">${qrFig(st.share.songUrl, '聆聽我的歌曲')}${qrFig(st.share.resultUrl, '閱讀我的學習成果')}</div>
+    <div class="qrs v">${qrFig(st.share.songUrl, '聆聽我的歌曲')}</div>
   </div>
   <p><b>歌曲創作理念：</b>${nl(s.concept) || '—'}</p>
   <p><b>選擇這個版本的原因：</b>${nl(s.versionWhy) || '—'}</p>

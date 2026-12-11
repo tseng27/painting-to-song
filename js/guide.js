@@ -51,7 +51,7 @@ export const FLOW = {
     example: () => `創作前：想保留「${D.drawing.prep.keep}」，色調「${D.drawing.prep.tone}」。\n畫作理念：${D.drawing.concept}\n封面設計：${D.cover.why}${D.cover.echo}`,
   },
   m8: {
-    steps: ['回答五題學習省思（可先點詞彙，再補一句）。', '填寫 AI 使用紀錄：用了什麼工具、協助什麼、你改了什麼。', '到本頁最下方按「下載精華版 PDF」和「下載完整版 PDF」。', '把 PDF 上傳到學校核可的雲端，設定分享權限，把連結貼回 QR Code 02。', '按 H 複製 Padlet 繳交內容，自己貼到 Padlet；或上傳 PDF 到 Google Classroom。', '下課前按 G 下載 JSON 備份。'],
+    steps: ['回答五題學習省思（可先點詞彙，再補一句）。', '填寫 AI 使用紀錄：用了什麼工具、協助什麼、你改了什麼。', '到本頁最下方按「下載精華版 PDF」和「下載完整版 PDF」。', '把 Suno 歌曲的分享連結貼到「歌曲 QR Code」。', '按 H 複製 Padlet 繳交內容，自己貼到 Padlet；或上傳 PDF 到 Google Classroom。', '下課前按 G 下載 JSON 備份。'],
     done: '至少三題省思有內容。',
     tip: '交給老師的 PDF 會印出班級、座號、姓名；要公開分享的版本才勾選「只顯示署名」。',
     example: () => `1. ${T.reflectAnswer(D, 'r1')}\n3. ${T.reflectAnswer(D, 'r3')}\nAI 使用：${D.reflect.ai.map((x) => `${x.tool}（${x.help}；我：${x.mine}）`).join('；')}`,

@@ -106,9 +106,10 @@ const buf = fs.readFileSync(cpath); const w = buf.readUInt32BE(16), h = buf.read
 ok('封面高解析 PNG 下載', w === 2000 && h === 2000, `${w}×${h}`);
 // 8 輸出
 await p.goto(U + '#m8'); await ready();
-await p.fill('#f-share-resultUrl', 'https://drive.google.com/file/d/abc/view'); await p.waitForTimeout(300);
-const [dq] = await Promise.all([p.waitForEvent('download'), p.click('.outputs [data-act=dlQR2]')]); await dq.saveAs('/tmp/qr2.png');
-ok('學習成果 QR Code 圖片下載', fs.statSync('/tmp/qr2.png').size > 1000);
+await p.fill('#f-share-songUrl', 'https://suno.com/song/abc'); await p.waitForTimeout(300);
+const [dq] = await Promise.all([p.waitForEvent('download'), p.click('[data-live=songQR] [data-act=dlQR1]')]); await dq.saveAs('/tmp/qr1.png');
+ok('歌曲 QR Code 圖片下載', fs.statSync('/tmp/qr1.png').size > 1000);
+ok('已移除學習成果 QR Code', !(await p.$('#f-share-resultUrl')) && !(await p.$('[data-act=dlQR2]')));
 await p.click('[data-act=copyPadlet]'); await p.waitForTimeout(200);
 const pad = await p.evaluate(() => navigator.clipboard.readText());
 ok('Padlet 繳交內容一鍵複製', ['藝術作品資料', '藝術鑑賞摘要', '歌曲名稱', 'Style', '歌曲網址', '手繪作品創作理念', 'CD 封面設計省思', 'AI 使用說明', '學習省思'].every((x) => pad.includes(x)));
