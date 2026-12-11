@@ -430,7 +430,7 @@ export function m8() {
           <tr><td>尺寸</td><td>A4：高 210 mm、每面寬 ${PRISM.face} mm；B4（D3）：高 257 mm、每面寬約 115 mm</td></tr>
           <tr><td>第 1 面（正面）</td><td>我的創作作品（放到最大）、歌名、作者姓名、歌曲 QR Code</td></tr>
           <tr><td>第 2 面</td><td>畫作參考資料：藝術家、作品、年代、媒材、尺寸、典藏單位，以及原作網頁 QR Code</td></tr>
-          <tr><td>第 3 面</td><td>我的創作理念、學習成果 QR Code、組裝方式與校正尺</td></tr>
+          <tr><td>第 3 面</td><td>我的創作理念、組裝方式與校正尺</td></tr>
           <tr><td>方向</td><td>✓ 圖文都轉成直立方向，站起來後是正的</td></tr>
           <tr><td>需要裁切</td><td>不需要（整張 A4 就是展開圖）</td></tr>
           <tr><td>實體測試</td><td>未測：請老師先試印一張確認</td></tr>

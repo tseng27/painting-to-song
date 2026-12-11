@@ -209,7 +209,7 @@ export function prismGeometry(p = PRISM) {
   return { total: p.tab + p.face * 3, height: 210, side: p.face, depth: (p.face * Math.sqrt(3)) / 2 };
 }
 export const PAPERS = { A4: { w: 210, h: 297, label: 'A4' }, B4: { w: 257, h: 364, label: 'B4' } };
-export function prismSVG({ cover, front, drawing, artwork, title, name, author, art = {}, concept, songUrl, resultUrl }, paper = 'A4', p = PRISM) {
+export function prismSVG({ cover, front, drawing, artwork, title, name, author, art = {}, concept, drawingConcept, songUrl, resultUrl }, paper = 'A4', p = PRISM) {
   const P = PAPERS[paper] || PAPERS.A4, k = P.w / 210, realH = P.w, realF = (P.h - p.tab * k) / 3;
   const LW = 297, LH = 210, F = p.face, x1 = F, x2 = 2 * F, x3 = 3 * F, mid = F / 2;
   const img = (x, y, s) => (cover ? `<image href="${cover}" x="${x}" y="${y}" width="${s}" height="${s}" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#eee"/><text x="${x + s / 2}" y="${y + s / 2}" ${FONT} font-size="3" text-anchor="middle" fill="#999">尚未完成 CD 封面</text>`)
@@ -240,16 +240,19 @@ export function prismSVG({ cover, front, drawing, artwork, title, name, author, 
     <text x="${lx2}" y="${LH - 14}" font-size="2.5" fill="#8a8170">作品圖片僅供課堂學習使用，著作權屬原作者。</text>
   </g>
   ${qrBlock(art.sourceUrl, x1 + (F - (artwork ? 28 : q1)) / 2, ry + rows.length * RS + 3, artwork ? 28 : q1, '看原作（典藏單位網頁）')}`;
-  // 第 3 面：作品說明、學習成果 QR、組裝方式
-  const cl = wrapLines(concept || '', 24, 6);
-  const lx = x2 + 8, q3 = 30;
+  // 第 3 面：創作理念、組裝方式（不放學習成果 QR）
+  const cl = wrapLines(concept || '（尚未填寫歌曲創作理念）', 24, 7);
+  const dl = wrapLines(drawingConcept || '（尚未填寫畫作創作理念）', 24, 8);
+  const lx = x2 + 8;
   const face3 = `<g ${FONT} fill="#1d1d1b">
     <text x="${lx}" y="18" font-size="3" fill="#1f5568">我的創作理念</text>
     <text x="${lx}" y="28" font-size="5" font-weight="700" font-family="Noto Serif TC, serif">${esc((title || '歌曲名稱').slice(0, 14))}</text>
     <text x="${lx}" y="35" font-size="3.2">${esc(au)}</text>
-    ${cl.map((l, i) => `<text x="${lx}" y="${45 + i * 5}" font-size="3">${esc(l)}</text>`).join('')}
+    <text x="${lx}" y="46" font-size="3" font-weight="700" fill="#d0582a">歌曲</text>
+    ${cl.map((l, i) => `<text x="${lx}" y="${52 + i * 5}" font-size="3">${esc(l)}</text>`).join('')}
+    <text x="${lx}" y="${52 + cl.length * 5 + 6}" font-size="3" font-weight="700" fill="#d0582a">畫作</text>
+    ${dl.map((l, i) => `<text x="${lx}" y="${58 + cl.length * 5 + 6 + i * 5}" font-size="3">${esc(l)}</text>`).join('')}
   </g>
-  ${qrBlock(resultUrl, x2 + (F - q3) / 2, 82, q3, '閱讀我的學習成果')}
   <g ${FONT} font-size="2.5" fill="#6b665c">
     <text x="${lx}" y="${LH - 52}" font-weight="700" fill="#333">組裝（影印紙即可，不用剪）</text>
     <text x="${lx}" y="${LH - 47}">1. ${P.label} 紙、實際大小 100% 列印。</text>
