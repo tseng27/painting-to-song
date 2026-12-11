@@ -287,3 +287,8 @@ table{border-collapse:collapse;width:100%}
 .finbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .finbtn[disabled]{opacity:.6;cursor:progress}
 .aplink{margin-top:8px;display:inline-flex}
+.steps3{margin:6px 0 12px;padding-left:22px;line-height:1.8}
+.formula{display:inline-block;background:var(--seat,#eef3f4);color:var(--sea,#1f5568);font-weight:700;border-radius:6px;padding:0 8px;margin:0 2px}
+table.trans input::placeholder{color:#9aa3a6}
+table.trans td:last-child{min-width:240px;width:42%}
+table.trans textarea{width:100%;min-height:52px;resize:vertical}

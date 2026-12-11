@@ -281,7 +281,7 @@ export function m6() {
   const s = st().song;
   const mat = (s.material || []).map((x, i) => `<li><select data-bind="song.material.${i}.k" aria-label="類別">${['畫面景物', '主要色彩', '視覺特徵', '作品主題', '情緒感受', '聲音意象', '生活經驗', '核心概念', '我的一句話', '其他'].map((k) => `<option${k === x.k ? ' selected' : ''}>${k}</option>`).join('')}</select><input type="text" value="${esc(x.v)}" data-bind="song.material.${i}.v" aria-label="內容"><button type="button" class="x" data-act="delMat" data-i="${i}" aria-label="刪除">×</button></li>`).join('');
   const music = MUSIC.map((c) => `<div class="grp"><h4>${c.label}</h4>${chips(`song.music.${c.id}`, c.items, { cls: 'bi', label: c.label })}</div>`).join('');
-  const trans = TRANSLATIONS.map((x) => { const v = s.trans[x.id] || {}; return `<tr><td><label class="ck"><input type="checkbox" data-bind="song.trans.${x.id}.use"${v.use ? ' checked' : ''}> ${x.visual}</label></td><td>${x.music}</td><td><input type="text" data-bind="song.trans.${x.id}.mine" value="${esc(v.mine || '')}" placeholder="我的轉譯方式（選填）" aria-label="我的轉譯：${x.visual}"></td></tr>`; }).join('');
+  const trans = TRANSLATIONS.map((x) => { const v = s.trans[x.id] || {}; return `<tr><td><label class="ck"><input type="checkbox" data-bind="song.trans.${x.id}.use"${v.use ? ' checked' : ''}> ${x.visual}</label></td><td>${x.music}</td><td><textarea rows="2" data-bind="song.trans.${x.id}.mine" placeholder="例：${esc(x.eg || '')}" aria-label="我的轉譯：${x.visual}">${esc(v.mine || '')}</textarea></td></tr>`; }).join('');
   return `${head('m6')}
   <div class="card">${tag('core')}<h2>A. 歌詞創作素材</h2><p class="hint">從你的藝術鑑賞自動帶入。可以新增、刪除、修改。</p>
     <div class="row"><button type="button" class="btn" data-act="seedMat">從鑑賞內容帶入素材</button><button type="button" class="btn ghost" data-act="addMat">＋新增一列</button></div>
@@ -290,9 +290,12 @@ export function m6() {
     ${field('song.lang', '歌詞語言', { type: 'select', options: ['華語', '臺灣台語', '客語', '原住民族語', '英語', '華語夾雜英語', '其他'] })}
   </div>
   <div class="card">${tag('vocab')}<h2>B. 音樂風格詞彙庫</h2><p class="hint">中英對照，英文可直接用在 Suno Style。每一類都可以自訂。</p>${music}</div>
-  <div class="card">${tag('ext')}<h2>C. 視覺語言 → 音樂語言</h2><p class="hint">以下只是創作聯想，不是固定答案。你可以選擇完全不同的轉譯方式，並說明理由。</p>
-    <div class="scroll"><table class="trans"><thead><tr><th>視覺語言（採用請打勾）</th><th>參考的音樂聯想</th><th>我的轉譯</th></tr></thead><tbody>${trans}</tbody></table></div>
-    ${field('song.transOwn', '我自己的轉譯方式與理由（選填）', { type: 'textarea', rows: 2 })}
+  <div class="card">${tag('ext')}<h2>C. 視覺語言 → 音樂語言</h2>
+    <p>這一關要把<b>畫面「看到」的特色</b>，變成<b>歌曲「聽到」的聲音</b>。照著三步做：</p>
+    <ol class="steps3"><li><b>勾選</b>：原畫有哪些特色？有的就打勾（選 2～3 個就好）。</li><li><b>參考</b>：中間欄是一般常見的聲音聯想，只是提示，不是標準答案。</li><li><b>寫一句</b>：在「我的轉譯」用這個句型寫：<span class="formula">畫面裡的＿＿＿ → 歌曲裡用＿＿＿</span>（樂器、節奏、速度、音量都可以）。</li></ol>
+    <div class="scroll"><table class="trans"><thead><tr><th>① 原畫有這個特色嗎？</th><th>② 可以變成這種聲音（參考）</th><th>③ 我的轉譯：畫面的＿ → 歌曲用＿</th></tr></thead><tbody>${trans}</tbody></table></div>
+    ${details('看範例：林玉山〈蓮池〉怎麼轉譯', `<table class="checks-t"><tbody><tr><td>☑ 柔和色彩</td><td>金黃色調 → 溫暖的原聲鋼琴和弦</td></tr><tr><td>☑ 漸變</td><td>荷花一朵朵綻放 → 大提琴旋律慢慢升高</td></tr><tr><td>☑ 調和與統一</td><td>整幅畫都是金色調 → 全曲維持溫柔的 Bossa Nova 風格</td></tr></tbody></table><p><b>為什麼這樣轉譯：</b>我在畫中看到金色的晨光灑在池面，它給我溫暖、懷念的感覺，所以我想用輕輕搖擺的 Bossa Nova 節奏，像微風吹過池面。</p>`)}
+    ${field('song.transOwn', '④ 為什麼這樣轉譯？（選填）', { type: 'textarea', rows: 3, hint: '句型：我在畫中看到＿＿＿，它給我＿＿＿的感覺，所以我想用＿＿＿（樂器／節奏／速度）來表現。也可以寫表格裡沒有的轉譯方式。', placeholder: '例：我在畫中看到金色的晨光灑在池面，它給我溫暖的感覺，所以我想用輕柔的鋼琴和慢速節奏來表現。' })}
   </div>
   <div class="card">${tag('ai')}<h2>D. 歌曲創作提示詞</h2>
     <p>複製提示詞到 ChatGPT 或 Gemini，取得三個歌名、完整歌詞與英文 Style Prompt。<b>你必須自己確認歌詞並選擇或修改。</b></p>
