@@ -19,7 +19,7 @@ function qrFig(url, label) {
   return `<figure class="pq empty"><div>尚未提供網址<br>不產生 QR Code</div><figcaption>${esc(label)}</figcaption></figure>`;
 }
 function artFig(src, cap, cls = '', label = '') {
-  return `<figure class="pa ${cls}">${label ? `<p class="palabel">${label}</p>` : ''}${src ? `<img src="${src}" alt="">` : '<div class="pa-empty">尚未上傳</div>'}<figcaption>${cap}</figcaption></figure>`;
+  return `<figure class="pa ${cls}">${label ? `<p class="palabel">${label}</p>` : ''}${src ? `<div class="pbox"><img src="${src}" alt=""></div>` : '<div class="pa-empty">尚未上傳</div>'}<figcaption>${cap}</figcaption></figure>`;
 }
 function chosenElements(st) { return ELEMENTS.filter((e) => elementFilled(st, e)).map((e) => e.name); }
 function chosenPrinciples(st) { return st.analyze.selected.map((id) => PRINCIPLES.find((p) => p.id === id)?.name).filter(Boolean); }
@@ -57,7 +57,7 @@ export function summaryHTML(st, img) {
       <h4>畫作創作理念</h4><p>${nl(clip(st.drawing.concept, 110)) || '<span class="muted">尚未填寫</span>'}</p>
       <h4>學習省思</h4><p>${nl(clip(ref, 120)) || '<span class="muted">尚未填寫</span>'}</p>
     </div>
-    <div class="qrs">${qrFig(st.share.songUrl, '聆聽我的歌曲')}${qrFig(st.share.resultUrl, '閱讀我的學習成果')}</div>
+    <div class="qrs">${qrFig(st.share.songUrl, '聆聽我的歌曲')}</div>
   </div>
   <footer class="pf">教材：${esc(LESSON.textbook)} 第一單元 P.8–25、第二單元 P.46–49、第四單元 P.82–105、第七單元 P.210–211｜作品圖片僅供課堂學習使用｜輸出日期 ${new Date().toLocaleDateString('zh-TW')}</footer>
 </section>`;

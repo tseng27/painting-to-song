@@ -406,7 +406,7 @@ export function m8() {
     <p class="hint">即使還沒全部完成，也可以先下載目前的學習成果。兩份 A4 成果會直接下載成 PDF 檔；展架請用「列印」，紙張 A4、縮放 100%（實際大小）。</p>
     <div class="outgrid">
       ${out('A', 'CD 封面 PNG', '2000×2000 px 高解析圖片', 'dlCover')}
-      ${out('B', 'A4 學習成果精華版 PDF', '單頁：班級座號姓名、原畫與封面、四步驟摘要、QR Code', 'pdfSummary', 'previewSummary')}
+      ${out('B', 'A4 學習成果精華版 PDF', '單頁：班級座號姓名、原畫與封面、四步驟摘要、歌曲 QR Code', 'pdfSummary', 'previewSummary')}
       ${out('C', 'A4 完整學習歷程版 PDF', '依內容自動分頁：鑑賞、AI 紀錄、歌與畫', 'pdfFull', 'previewFull')}
       ${out('D', 'A4 直立三角柱展架', '一般影印紙即可，不用剪：摺三次、黏一次', 'printPrism', 'previewPrism')}
       ${out('D3', 'B4 直立三角柱展架（大）', 'B4 影印紙（257×364 mm），立起高 257 mm', 'printPrismB4', 'previewPrismB4')}
