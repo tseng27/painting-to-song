@@ -26,7 +26,13 @@ export function modeBar(key) {
 
 // 學生自己的文字（原始回答）
 function ownText(key, label) {
-  const f = field(`${key}.mine`, label || '我自己的文字（原始回答）', { type: 'textarea', rows: mode(key) === 'A' ? 6 : 3, placeholder: '用自己的話寫下觀察與想法。' });
+  const G = {
+    describe: ['先寫看到什麼，再寫顏色與形狀，最後寫第一印象。句型：畫面中有＿＿＿，主要顏色是＿＿＿，給我＿＿＿的感覺。', '例：畫面中有一大片池塘、荷葉、荷花和一隻白鷺鷥。主要顏色是金黃色和綠色，給我安靜、溫暖的感覺。'],
+    analyze: ['選一個形式原則，說出在畫面哪裡看到。句型：藝術家用＿＿＿（形式原則），在畫面＿＿＿看到＿＿＿，所以＿＿＿。', '例：藝術家用「漸變」，荷花從含苞、盛開到凋零依序出現，讓畫面有時間流動的感覺。'],
+    interpret: ['用「可能」「我覺得」寫你的推測。句型：我覺得這幅畫可能在表達＿＿＿，因為畫面中＿＿＿。', '例：我覺得這幅畫可能在表達生命的循環，因為同一個池塘裡同時有含苞、盛開和凋零的荷花。'],
+    judge: ['先表態，再給具體理由。句型：我（喜歡／不喜歡）這件作品，因為＿＿＿；值得我學習的是＿＿＿。', '例：我喜歡這件作品，因為一致的金色調讓畫面很安靜；值得我學習的是用不同階段的荷花表現時間。'],
+  }[key] || ['', '用自己的話寫下觀察與想法。'];
+  const f = field(`${key}.mine`, label || '我自己的文字（原始回答）', { type: 'textarea', rows: mode(key) === 'A' ? 6 : 3, hint: G[0], placeholder: G[1] });
   return mode(key) === 'A' ? `<div class="card own">${tag('core')}${f}</div>` : details('也可以自己寫一段（選填）', f, !!txt(`${key}.mine`));
 }
 // 即時整理＋我的確認版本
@@ -139,7 +145,7 @@ export function m1(hasArt) {
   </div>
   <div class="card">${tag('core')}<h2>選擇這幅作品的原因</h2>
     ${chips('basic.reasons', REASONS, { label: '選擇原因' })}
-    ${field('basic.reasonText', '用自己的話補充（選填）', { type: 'textarea', rows: 2 })}
+    ${field('basic.reasonText', '用自己的話補充（選填）', { type: 'textarea', rows: 2, hint: '句型：我第一眼注意到＿＿＿，它讓我覺得＿＿＿。', placeholder: '例：整片金色的池水很安靜，荷花從含苞到凋零都在同一個畫面裡，讓我覺得很有生命力。' })}
   </div>`;
 }
 
@@ -188,8 +194,8 @@ function colorBlock(el) {
   <li><h4>STEP 4　色彩美感與個人感受</h4>
     <div class="grp"><h4>視覺效果</h4>${chips(`${p}.visual`, el.visual)}</div>
     <div class="grp feel"><h4>情感</h4>${chips(`${p}.feel`, el.feel)}</div>
-    ${field(`${p}.why`, '哪些色彩組合讓你產生這樣的感受？', { type: 'textarea', rows: 2 })}
-    ${field(`${p}.evidence`, '觀察證據：在畫面哪裡看到？', { type: 'textarea', rows: 2 })}
+    ${field(`${p}.why`, '哪些色彩組合讓你產生這樣的感受？', { type: 'textarea', rows: 2, hint: '句型：＿＿色和＿＿色放在一起，讓我覺得＿＿＿。', placeholder: '例：大面積的金色池水，讓綠色的荷葉和淡色的荷花看起來很柔和，不刺眼。' })}
+    ${field(`${p}.evidence`, '觀察證據：在畫面哪裡看到？', { type: 'textarea', rows: 2, placeholder: '例：畫面下半部整片金色的池水，以及左上角的粉白荷花。' })}
   </li></ol>
   <p class="scaffold"><b>句型參考</b>${el.scaffold}</p>
   <div class="live mini" data-live="el-color"></div>`;
@@ -234,7 +240,7 @@ export function m4() {
     <div class="grp"><h4>5. 如果你走進這幅畫，你可能會聽見什麼聲音？</h4>${chips('interpret.sounds', INTERPRET.sounds)}${field('interpret.soundText', '描述這個聲音（選填）', { placeholder: '例如：遠方海浪一層層打上岸' })}</div>
     ${field('interpret.sentence', '6. 如果用一句話表達你對這幅作品的感受，你會怎麼說？', { req: true, placeholder: '這句話之後會帶入你的歌曲創作。' })}
   </div>
-  ${details(`${tag('ext')} 藝術家的創作背景（需有資料來源）`, `${field('interpret.background', '我查到的創作背景', { type: 'textarea', rows: 3 })}${field('interpret.bgSource', '資料來源（書名、課本頁碼或網址）')}<p class="hint">沒有可靠來源時，這一欄可以空著。</p>`, !!txt('interpret.background'))}
+  ${details(`${tag('ext')} 藝術家的創作背景（需有資料來源）`, `${field('interpret.background', '我查到的創作背景', { type: 'textarea', rows: 3, hint: '只寫查得到出處的資料，並在下一欄寫來源。句型：藝術家在＿＿＿（時間／地點）＿＿＿，這件作品＿＿＿。', placeholder: '例：林玉山到嘉義牛稠山的大蓮池寫生後完成此作；1930 年獲臺展特選。' })}${field('interpret.bgSource', '資料來源（書名、課本頁碼或網址）')}<p class="hint">沒有可靠來源時，這一欄可以空著。</p>`, !!txt('interpret.background'))}
   ${preview('interpret', 'interpret')}
   ${aiOrganize('interpret')}
   <p class="hint">這一步的主題、情緒、聲音、生活經驗與你的一句話，會自動帶入「06 我的歌」。</p>`;
@@ -249,12 +255,12 @@ export function m5() {
   ${ownText('judge')}
   <div class="card">${tag('core')}<h2>我的評價</h2>
     <div class="grp"><h4>我的整體看法</h4>${chips('judge.stance', JUDGE.stance, { single: true })}</div>
-    ${field('judge.best', '1. 我最欣賞這幅作品的哪個部分？', { type: 'textarea', rows: 2 })}
+    ${field('judge.best', '1. 我最欣賞這幅作品的哪個部分？', { type: 'textarea', rows: 2, hint: '指出畫面上一個具體的地方。', placeholder: '例：荷花從含苞到凋零同時出現在畫面中。' })}
     <div class="grp"><h4>2. 哪些視覺元素或形式原則最吸引我？</h4>${vocabWrap('judge', chips('judge.attract', attractOpts))}</div>
     <div class="grp"><h4>美感判斷詞彙</h4>${vocabWrap('judge', chips('judge.vocab', JUDGE.vocab))}</div>
-    ${field('judge.why', '3. 我為什麼喜歡或不喜歡這件作品？（至少一個具體理由）', { type: 'textarea', rows: 3, req: true })}
-    ${field('judge.learn', '4. 這幅作品有哪些值得我學習的地方？', { type: 'textarea', rows: 2 })}
-    ${field('judge.keep', '5. 如果我要重新創作，我希望保留哪些特色？', { type: 'textarea', rows: 2 })}
+    ${field('judge.why', '3. 我為什麼喜歡或不喜歡這件作品？（至少一個具體理由）', { type: 'textarea', rows: 3, req: true, hint: '句型：我（喜歡／不喜歡）這件作品，因為藝術家用＿＿＿（色彩、構圖、線條…），讓畫面＿＿＿。', placeholder: '例：藝術家用一致的金色調統一整個畫面，又用白鷺鷥的白色製造焦點，讓畫面安靜但不單調。' })}
+    ${field('judge.learn', '4. 這幅作品有哪些值得我學習的地方？', { type: 'textarea', rows: 2, placeholder: '例：用同一種主題的不同階段來表現時間。' })}
+    ${field('judge.keep', '5. 如果我要重新創作，我希望保留哪些特色？', { type: 'textarea', rows: 2, placeholder: '例：溫暖的金色調，以及含苞、盛開、凋零的變化。' })}
     <p class="scaffold"><b>句型參考</b>${JUDGE.scaffold}</p>
   </div>
   ${preview('judge', 'judge')}
@@ -270,9 +276,9 @@ export function m5() {
     <div class="evidence3">
       <div><h4>① 我的原始回答</h4><p class="hint">保留在 02～05 各步驟，不會被覆蓋。</p></div>
       ${field('review.reply', '② AI 的建議（貼上）', { type: 'textarea', rows: 5 })}
-      ${field('review.revised', '③ 我確認、修正或重新表達後的版本', { type: 'textarea', rows: 5 })}
+      ${field('review.revised', '③ 我確認、修正或重新表達後的版本', { type: 'textarea', rows: 5, hint: '不要整段照抄 AI。保留你同意的建議，用自己的話改寫，不同意的地方可以不採用。' })}
     </div>
-    ${field('review.newWords', '我這次學會了哪一至兩個新的藝術詞彙？它們如何幫助我理解作品？', { type: 'textarea', rows: 3 })}
+    ${field('review.newWords', '我這次學會了哪一至兩個新的藝術詞彙？它們如何幫助我理解作品？', { type: 'textarea', rows: 3, hint: '句型：「＿＿」的意思是＿＿＿；它讓我發現＿＿＿。', placeholder: '例：「漸變」：同一種元素一步步改變。它讓我發現藝術家把時間放進了一張畫裡。' })}
   </section>`;
 }
 
@@ -286,7 +292,7 @@ export function m6() {
   <div class="card">${tag('core')}<h2>A. 歌詞創作素材</h2><p class="hint">從你的藝術鑑賞自動帶入。可以新增、刪除、修改。</p>
     <div class="row"><button type="button" class="btn" data-act="seedMat">從鑑賞內容帶入素材</button><button type="button" class="btn ghost" data-act="addMat">＋新增一列</button></div>
     <ul class="matlist">${mat || '<li class="muted">尚未帶入素材</li>'}</ul>
-    ${field('song.intent', '我希望這首歌表達什麼？（最重要的個人選擇）', { type: 'textarea', rows: 2, req: true })}
+    ${field('song.intent', '我希望這首歌表達什麼？（最重要的個人選擇）', { type: 'textarea', rows: 2, req: true, hint: '句型：我想讓聽的人感受到＿＿＿，就像＿＿＿。', placeholder: '例：金色晨光照在蓮池上的溫暖，就像記憶裡從未走遠的家鄉與童年。' })}
     ${field('song.lang', '歌詞語言', { type: 'select', options: ['華語', '臺灣台語', '客語', '原住民族語', '英語', '華語夾雜英語', '其他'] })}
   </div>
   <div class="card">${tag('vocab')}<h2>B. 音樂風格詞彙庫</h2><p class="hint">中英對照，英文可直接用在 Suno Style。每一類都可以自訂。</p>${music}</div>
@@ -309,8 +315,8 @@ export function m6() {
     <div class="grid2">${field('song.title', '歌曲名稱', { req: true })}${field('share.songUrl', '歌曲分享網址', { type: 'url', placeholder: 'https://suno.com/s/…' })}</div>
     <div class="qrbox" data-live="songQR"></div>
     <p class="note">請確認歌曲的分享權限：用另一台裝置或無痕視窗打開連結，確認其他人能正常播放。</p>
-    ${field('song.concept', '歌曲創作理念', { type: 'textarea', rows: 3 })}
-    ${field('song.versionWhy', '我選擇這個歌曲版本的原因', { type: 'textarea', rows: 2 })}
+    ${field('song.concept', '歌曲創作理念', { type: 'textarea', rows: 3, hint: '寫 2～3 句：①用了什麼樂器、節奏或風格 ②想表現原畫的哪個畫面或感受 ③想傳達什麼。句型：我用＿＿＿（樂器／節奏／風格），表現畫中＿＿＿的畫面，想傳達＿＿＿。', placeholder: '例：以溫暖的原聲鋼琴和大提琴，配上輕柔的 Bossa Nova 節奏，唱出金色晨光灑在蓮池上的畫面，以及對故鄉與童年的溫暖記憶。' })}
+    ${field('song.versionWhy', '我選擇這個歌曲版本的原因', { type: 'textarea', rows: 2, hint: 'Suno 通常會給兩個版本。比較後寫：哪一段（前奏、副歌、間奏、歌聲…）最符合你的畫面？句型：我選第＿版，因為它的＿＿＿最能表現＿＿＿。', placeholder: '例：我選第二版，因為它的大提琴間奏最能表現晨光慢慢灑落的感覺。' })}
   </div>`;
 }
 
@@ -320,7 +326,7 @@ export function m7(has) {
   return `${head('m7')}
   <div class="card">${tag('core')}<h2>A. 我的畫（約 12×12 cm 正方形畫紙）</h2>
     <p>靈感來自三個地方：臺灣藝術家的原畫、你的歌曲、你的感受與生活經驗。<b>不需要臨摹原畫</b>，可以自由運用色彩、線條、造形、符號、抽象或具象表現。</p>
-    <div class="grid2">${DRAWING_PREP.map((q) => field(`drawing.prep.${q.id}`, q.label, { type: 'textarea', rows: 2 })).join('')}</div>
+    <div class="grid2">${DRAWING_PREP.map((q) => field(`drawing.prep.${q.id}`, q.label, { type: 'textarea', rows: 2, hint: q.frame ? '句型：' + q.frame : '', placeholder: q.eg ? '例：' + q.eg : '' })).join('')}</div>
   </div>
   <div class="card">${tag('core')}<h2>上傳手繪作品照片</h2>
     <p class="hint">完成手繪後拍照上傳。網站會<b>保留原始照片</b>；你可以自己裁切、旋轉、校正位置。網站不會自動美化、重繪或改變畫作。</p>
@@ -337,13 +343,13 @@ export function m7(has) {
         <p class="hint">${has.drawingAdjusted ? '✓ 已套用校正，CD 封面使用校正後的圖片。' : '尚未套用校正，CD 封面暫用原始照片（完整顯示，不裁切）。'}</p>
         <div class="thumbs"><figure><img data-img="drawingOriginal" alt="原始照片"><figcaption>原始照片（保留）</figcaption></figure>${has.drawingAdjusted ? '<figure><img data-img="drawingAdjusted" alt="校正後"><figcaption>校正後</figcaption></figure>' : ''}</div>
       </div></div>` : '<div class="upempty">尚未上傳手繪作品</div>'}
-    ${field('drawing.concept', '畫作創作理念', { type: 'textarea', rows: 3 })}
+    ${field('drawing.concept', '畫作創作理念', { type: 'textarea', rows: 3, hint: '寫 2～3 句：①用了什麼媒材與技法 ②畫了什麼、保留原畫哪些特色 ③怎麼呼應你的歌。句型：我用＿＿＿畫出＿＿＿，保留原畫的＿＿＿，呼應歌詞／旋律中的＿＿＿。', placeholder: '例：我沒有臨摹原畫的構圖，而是用寫意水墨的濃淡變化畫出層層交疊的荷葉，再用金黃色表現歌詞「金色的晨光灑落心田」。' })}
   </div>
   <div class="card">${tag('ai')}<h2>B. AI 輔助 CD 封面設計（選用）</h2>
     <p>提示詞要求 AI 以平面設計師的角色提出五種封面方案。<b>AI 不可以修改、重畫或替換你的手繪作品。</b>上傳手繪照片給 AI 參考前，請確認照片中沒有你的臉或個人資料。</p>
     <details class="fold"><summary>查看提示詞內容</summary><div class="fold-body"><pre class="prompt" data-live="coverPrompt"></pre></div></details>
     <div class="row"><button type="button" class="btn primary" data-act="copyCover">一鍵複製封面設計提示詞</button>${aiLinks()}</div>
-    ${field('cover.aiNotes', '我參考的 AI 建議（選填）', { type: 'textarea', rows: 2 })}
+    ${field('cover.aiNotes', '我參考的 AI 建議（選填）', { type: 'textarea', rows: 2, placeholder: '例：AI 建議標題放下方、用明體字；我採用明體，但把標題改到左下角。' })}
   </div>
   <div class="card">${tag('core')}<h2>C. CD 封面編輯器</h2>
     <div class="cover-ed">
@@ -372,8 +378,8 @@ export function m7(has) {
     </div>
   </div>
   <div class="card">${tag('core')}<h2>D. 設計省思</h2>
-    ${field('cover.why', '我為什麼選擇這個封面設計？', { type: 'textarea', rows: 2 })}
-    ${field('cover.echo', '它如何呼應我的歌曲、手繪作品及個人美感品味？', { type: 'textarea', rows: 3 })}
+    ${field('cover.why', '我為什麼選擇這個封面設計？', { type: 'textarea', rows: 2, hint: '句型：我選擇＿＿＿（版面／字體／顏色），因為＿＿＿。', placeholder: '例：藝術典藏風格讓手繪作品像在美術館展出，也呼應原畫是美術館的典藏。' })}
+    ${field('cover.echo', '它如何呼應我的歌曲、手繪作品及個人美感品味？', { type: 'textarea', rows: 3, hint: '分別想：和歌曲的關係？和畫的關係？透露了你喜歡什麼樣的美感？', placeholder: '例：米色底和明體字安靜、不搶色，和歌曲緩慢寧靜的感覺一致；我發現自己喜歡柔和、留白的畫面。' })}
   </div>`;
 }
 function range(path, label, min, max, step, unit) {
@@ -386,11 +392,11 @@ export function m8(has = {}) {
   const s = st(); const ai = s.reflect.ai.length ? s.reflect.ai : [{}];
   return `${head('m8')}
   <div class="card">${tag('core')}<h2>學習省思</h2><p class="hint">簡短具體就好，可以先選詞彙再補一句話。</p>
-    ${REFLECT.questions.map((q, i) => `<div class="grp"><h4>${i + 1}. ${q.label}</h4>${chips(`reflect.vocab.${q.id}`, q.vocab)}${field(`reflect.${q.id}`, '補充說明', { type: 'textarea', rows: 2 })}</div>`).join('')}
+    ${REFLECT.questions.map((q, i) => `<div class="grp"><h4>${i + 1}. ${q.label}</h4>${chips(`reflect.vocab.${q.id}`, q.vocab)}${field(`reflect.${q.id}`, '補充說明', { type: 'textarea', rows: 2, hint: q.frame ? '句型：' + q.frame : '', placeholder: q.eg ? '例：' + q.eg : '' })}</div>`).join('')}
   </div>
   <div class="card">${tag('core')}<h2>AI 使用紀錄</h2>
     <div class="scroll"><table class="ailog edit"><thead><tr><th>使用工具</th><th>AI 協助內容</th><th>我實際修改或確認的內容</th><th></th></tr></thead><tbody>
-    ${ai.map((x, i) => `<tr><td><input list="aitools" data-bind="reflect.ai.${i}.tool" value="${esc(x.tool || '')}" aria-label="工具"></td><td><textarea rows="2" data-bind="reflect.ai.${i}.help" aria-label="AI 協助內容">${esc(x.help || '')}</textarea></td><td><textarea rows="2" data-bind="reflect.ai.${i}.mine" aria-label="我的修改">${esc(x.mine || '')}</textarea></td><td><button type="button" class="x" data-act="delAI" data-i="${i}" aria-label="刪除這列">×</button></td></tr>`).join('')}
+    ${ai.map((x, i) => `<tr><td><input list="aitools" data-bind="reflect.ai.${i}.tool" value="${esc(x.tool || '')}" aria-label="工具" placeholder="例：ChatGPT"></td><td><textarea rows="2" data-bind="reflect.ai.${i}.help" aria-label="AI 協助內容" placeholder="例：依我的素材產生歌詞初稿">${esc(x.help || '')}</textarea></td><td><textarea rows="2" data-bind="reflect.ai.${i}.mine" aria-label="我的修改" placeholder="例：改寫副歌，加入自己的一句話">${esc(x.mine || '')}</textarea></td><td><button type="button" class="x" data-act="delAI" data-i="${i}" aria-label="刪除這列">×</button></td></tr>`).join('')}
     </tbody></table></div><datalist id="aitools">${AI_TOOLS.map((x) => `<option value="${x}">`).join('')}</datalist>
     <button type="button" class="btn ghost small" data-act="addAI">＋新增一列</button>
   </div>
