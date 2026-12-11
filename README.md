@@ -29,6 +29,8 @@ js/qr.js              QR Code（qrcode-generator, MIT）
 js/guide.js           學生操作流程與範本（#guide 頁與各步驟按鈕）
 js/demo.js            範本資料：林玉山〈蓮池〉（不收錄受著作權保護的作品圖片）
 vendor/qrcode.mjs     qrcode-generator 2.0.4（MIT, Kazuhiko Arase）
+vendor/jspdf.umd.min.js     jsPDF 2.5.2（MIT）：直接下載 PDF
+vendor/html2canvas.min.js   html2canvas 1.4.1（MIT）：把 A4 版面轉成圖像放進 PDF
 tests/                自動化測試腳本（Playwright）與 jsQR（Apache-2.0，僅測試用）
 ```
 
@@ -56,6 +58,7 @@ npx http-server -p 8080 -c-1 . &
 node tests/func.mjs      # 30 項功能測試
 node tests/print.mjs     # 產生四種 PDF 並檢查頁數
 node tests/guide.mjs     # 操作流程與範本頁（三種螢幕尺寸）
+node tests/pdf.mjs       # 直接下載 PDF：精華版 1 頁、完整版分頁、班級座號姓名、隱藏個資
 ```
 （測試需安裝 playwright。）
 

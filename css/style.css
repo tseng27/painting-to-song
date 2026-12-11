@@ -272,3 +272,17 @@ table{border-collapse:collapse;width:100%}
 .refline{display:flex;flex-wrap:wrap;gap:6px}
 .grefs{font-size:13px;color:var(--sea);margin:4px 0 0}
 .plan.srcs td:first-child{white-space:nowrap;width:6.5em}
+/* 最後一步：下載 PDF */
+.finish{border:2px solid var(--acc);background:linear-gradient(180deg,#fff, #fbf3ee)}
+.finish .kicker{margin:0;color:var(--acc);font-weight:700;letter-spacing:.08em;font-size:13px}
+.finish h2{margin-top:2px}
+.finwho p{margin:4px 0}
+.finbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 10px}
+@media (max-width:600px){.finbtns{grid-template-columns:minmax(0,1fr)}}
+.finbtn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:18px 20px;border:0;border-radius:var(--r);background:var(--acc);color:#fff;cursor:pointer;text-align:left;font:inherit;min-height:84px}
+.finbtn.alt{background:var(--sea)}
+.finbtn b{font-size:19px;font-family:var(--serif)}
+.finbtn small{font-size:13px;opacity:.9}
+.finbtn:hover{filter:brightness(1.07)}
+.finbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.finbtn[disabled]{opacity:.6;cursor:progress}

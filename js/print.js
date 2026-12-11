@@ -10,8 +10,9 @@ const clip = (s, n) => { s = t(s); return s.length > n ? s.slice(0, n) + '…（
 
 function who(st) {
   const b = st.basic, sh = st.share;
-  if (sh.showClass) return [b.className, b.seat && `${b.seat} 號`, b.name].filter(Boolean).join('　') || '（未填寫）';
-  return t(sh.publicName) || t(b.name) || '（未填寫署名）';
+  if (sh.hidePersonal) return `<div class="who pub"><span><i>署名</i><b>${esc(t(sh.publicName) || '（未填寫署名）')}</b></span></div>`;
+  const cell = (k, v, w) => `<span><i>${k}</i><b class="${t(v) ? '' : 'blank'}" style="min-width:${w}mm">${esc(t(v))}</b></span>`;
+  return `<div class="who">${cell('班級', b.className, 16)}${cell('座號', b.seat, 9)}${cell('姓名', b.name, 20)}</div>`;
 }
 function qrFig(url, label) {
   if (url && QR.isUrl(url)) return `<figure class="pq">${QR.svg(url)}<figcaption>${esc(label)}</figcaption></figure>`;
@@ -33,7 +34,7 @@ export function summaryHTML(st, img) {
   ];
   const ref = [REFLECT.questions[0], REFLECT.questions[2]].map((q) => reflectAnswer(st, q.id)).filter(Boolean).join('；');
   return `<section class="sheet summary">
-  <header class="ph"><div><p class="kicker">${esc(LESSON.school)}｜${esc(LESSON.course)}｜${esc(LESSON.unit)}</p><h1>${esc(LESSON.title)}</h1><p class="en">${esc(LESSON.english)}</p></div><div class="who">${esc(who(st))}</div></header>
+  <header class="ph"><div><p class="kicker">${esc(LESSON.school)}｜${esc(LESSON.course)}｜${esc(LESSON.unit)}</p><h1>${esc(LESSON.title)}</h1><p class="en">${esc(LESSON.english)}</p></div>${who(st)}</header>
   <div class="dip">
     ${artFig(img.artwork, `<b>原作</b>　${esc(b.artist || '藝術家')}《${esc(b.title || '作品名稱')}》${b.year ? '，' + esc(b.year) : ''}${b.medium ? '<br>' + esc(b.medium) : ''}${b.collection ? '｜' + esc(b.collection) : ''}`)}
     <div class="arrow" aria-hidden="true">→ 歌 →</div>
@@ -69,7 +70,7 @@ export function fullHTML(st, img) {
   const music = MUSIC.map((c) => ((s.music[c.id] || []).length ? `<li><b>${c.label}</b>${esc(s.music[c.id].join('、'))}</li>` : '')).join('');
   const trans = TRANSLATIONS.filter((x) => s.trans?.[x.id]?.use).map((x) => `<li>${esc(x.visual)} → ${esc(t(s.trans[x.id].mine) || x.music)}</li>`).join('');
   return `<section class="flow full">
-  <header class="ph"><div><p class="kicker">${esc(LESSON.school)}｜${esc(LESSON.course)}｜${esc(LESSON.unit)}</p><h1>${esc(LESSON.title)}｜完整學習歷程</h1></div><div class="who">${esc(who(st))}</div></header>
+  <header class="ph"><div><p class="kicker">${esc(LESSON.school)}｜${esc(LESSON.course)}｜${esc(LESSON.unit)}</p><h1>${esc(LESSON.title)}</h1><p class="en">完整學習歷程版｜${esc(LESSON.english)}</p></div>${who(st)}</header>
   <h2 class="part">一、作品選擇與藝術鑑賞四步驟</h2>
   <div class="intro">
     ${artFig(img.artwork, esc(artLine(st) || '作品資料未填寫'))}

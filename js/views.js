@@ -389,17 +389,17 @@ export function m8() {
     </div>
     ${details('學習成果網址要怎麼取得？', `<ol><li>在下方「成果輸出中心」下載 A4 學習成果 PDF。</li><li>上傳到<b>學校核可</b>的雲端空間（例如學校 Google 帳號的雲端硬碟）。</li><li>把分享權限設為「知道連結的人可以檢視」（或依學校規範的範圍）。</li><li>複製分享連結貼到上方，自動產生 QR Code，並按「開啟連結測試」。</li></ol><p class="note">在自己電腦下載的 PDF 或 blob: 開頭的網址，別人掃描後無法打開，不能當作分享網址。網站不會替你產生公開網址。</p>`, true)}
     <div class="card inset"><h3>公開展示的署名</h3>
-      ${field('share.publicName', '藝名或經核可的署名', { placeholder: '例如：海風', hint: '展架與 A4 成果預設只顯示這個署名。' })}
-      <label class="ck"><input type="checkbox" data-bind="share.showClass"${s.share.showClass ? ' checked' : ''}> 在 A4 成果上顯示班級、座號與姓名（只用於繳交給老師的版本）</label>
-      <p class="note">個資保護：公開展示時不要強制公開班級、座號及完整姓名。</p>
+      ${field('share.publicName', '藝名或經核可的署名', { placeholder: '例如：海風', hint: '展架上只顯示這個署名，不會出現班級、座號與姓名。' })}
+      <label class="ck"><input type="checkbox" data-bind="share.hidePersonal"${s.share.hidePersonal ? ' checked' : ''}> 要公開分享（例如上傳後做成 QR Code）的 A4 成果：隱藏班級、座號、姓名，只顯示署名</label>
+      <p class="note">繳交給老師的 A4 成果請保持<b>不勾選</b>，頁首會印出班級、座號、姓名。個資保護：公開展示時不要公開班級、座號及完整姓名。</p>
     </div>
   </div>
   <section class="card outputs" id="outputs">${tag('core')}<h2>成果輸出中心</h2>
-    <p class="hint">即使還沒全部完成，也可以先下載目前的學習成果。PDF 由瀏覽器列印產生：在列印視窗選「另存為 PDF」或直接列印，紙張 A4、縮放 100%。</p>
+    <p class="hint">即使還沒全部完成，也可以先下載目前的學習成果。兩份 A4 成果會直接下載成 PDF 檔；刀模請用「列印」，紙張 A4、縮放 100%。</p>
     <div class="outgrid">
       ${out('A', 'CD 封面 PNG', '2000×2000 px 高解析圖片', 'dlCover')}
-      ${out('B', 'A4 學習成果精華版', '單頁，原畫與封面對照、四步驟摘要、QR Code', 'printSummary', 'previewSummary')}
-      ${out('C', 'A4 完整學習歷程版', '依內容自動分頁：鑑賞、AI 紀錄、歌與畫', 'printFull', 'previewFull')}
+      ${out('B', 'A4 學習成果精華版 PDF', '單頁：班級座號姓名、原畫與封面、四步驟摘要、QR Code', 'pdfSummary', 'previewSummary')}
+      ${out('C', 'A4 完整學習歷程版 PDF', '依內容自動分頁：鑑賞、AI 紀錄、歌與畫', 'pdfFull', 'previewFull')}
       ${out('D', 'A4 立體展示刀模', '一體式背腳展架（原型）', 'printStand', 'previewStand')}
       ${out('D2', '備用：三角帳篷式刀模', '一體式結構測試失敗時使用', 'printTent', 'previewTent')}
       ${out('E', '歌曲 QR Code 圖片', 'PNG，1024 px', 'dlQR1')}
@@ -432,10 +432,25 @@ export function m8() {
         <div class="assembly">${assemblySVG()}</div>
       </div>
     </div>
+  </section>
+  <section class="card finish" id="finish">
+    <p class="kicker">最後一步</p><h2>完成！下載我的學習成果</h2>
+    <div class="finwho" data-live="pdfWho">${pdfWho(s)}</div>
+    <div class="finbtns">
+      <button type="button" class="finbtn" data-act="pdfSummary"><b>下載精華版 PDF</b><small>A4 單頁｜含班級、座號、姓名</small></button>
+      <button type="button" class="finbtn alt" data-act="pdfFull"><b>下載完整版 PDF</b><small>A4 多頁｜完整學習歷程</small></button>
+    </div>
+    <p class="hint">下載後請依老師指定的方式繳交（例如上傳到 Google Classroom 或 Padlet）。網站不會自動幫你繳交。下載前可按上方「預覽」先檢查內容。</p>
   </section>`;
 }
+export function pdfWho(s) {
+  const b = s.basic;
+  if (s.share.hidePersonal) return `<p>PDF 頁首會顯示：<b>署名 ${esc(s.share.publicName || '（未填寫）')}</b>（已選擇隱藏班級、座號、姓名）</p>`;
+  const miss = [['班級', b.className], ['座號', b.seat], ['姓名', b.name]].filter(([, v]) => !String(v || '').trim()).map(([k]) => k);
+  return `<p>PDF 頁首會顯示：<b>班級 ${esc(b.className || '＿＿')}　座號 ${esc(b.seat || '＿＿')}　姓名 ${esc(b.name || '＿＿')}</b></p>${miss.length ? `<p class="warn">還沒填：${miss.join('、')}。請到 <a href="#m1">01 選作品</a> 最下方「學生基本資料」填寫。</p>` : ''}`;
+}
 function out(code, name, desc, act, prev) {
-  return `<div class="out"><span class="code">${code}</span><div><b>${name}</b><small>${desc}</small></div><div class="row">${prev ? `<button type="button" class="btn small ghost" data-act="${prev}">預覽</button>` : ''}<button type="button" class="btn small primary" data-act="${act}">${act.startsWith('copy') ? '複製' : act.startsWith('print') ? '列印／PDF' : '下載'}</button></div></div>`;
+  return `<div class="out"><span class="code">${code}</span><div><b>${name}</b><small>${desc}</small></div><div class="row">${prev ? `<button type="button" class="btn small ghost" data-act="${prev}">預覽</button>` : ''}<button type="button" class="btn small primary" data-act="${act}">${act.startsWith('copy') ? '複製' : act.startsWith('print') ? '列印／PDF' : act.startsWith('pdf') ? '下載 PDF' : '下載'}</button></div></div>`;
 }
 function assemblySVG() {
   // 一體式展架組裝步驟圖（示意）

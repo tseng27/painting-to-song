@@ -52,7 +52,7 @@ export function blankState() {
     drawing: { prep: {}, adjust: { rot: 0, fine: 0, zoom: 1, dx: 0, dy: 0 } },
     cover: { layout: 'museum', font: 'serif', size: 100, color: '#1d1d1b', bg: '#f4f1ea', pos: 'bottom', margin: 10, border: true },
     reflect: { vocab: {}, ai: [] },
-    share: { songUrl: '', resultUrl: '', publicName: '', showClass: false },
+    share: { songUrl: '', resultUrl: '', publicName: '', hidePersonal: false },
   };
 }
 

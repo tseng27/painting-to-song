@@ -126,7 +126,7 @@ export function demoState() {
     r1: '學會用「漸變」說明荷花從含苞到凋零的變化。', r3: '保留金色調，因為那是我對這幅畫最深的印象。',
     ai: [{ tool: 'ChatGPT', help: '依我的素材產生歌詞初稿與 Style', mine: '改寫副歌，加入「不用急著長大」' }, { tool: 'Suno', help: '生成歌曲', mine: '從兩個版本中選擇第二版' }],
   };
-  s.share = { songUrl: '', resultUrl: '', publicName: '晨光', showClass: false };
+  s.share = { songUrl: '', resultUrl: '', publicName: '晨光', hidePersonal: false };
   s.updatedAt = new Date().toISOString();
   return s;
 }

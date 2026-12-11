@@ -6,6 +6,7 @@ import * as T from './text.js';
 import * as QR from './qr.js';
 import { drawCover, coverBlob, coverDataUrl, ensureFonts } from './cover.js';
 import { summaryHTML, fullHTML, printHTML } from './print.js';
+import { summaryPDF, fullPDF } from './pdf.js';
 import { mainSVG, tentSVG } from './stand.js';
 import { buildDemo, demoImages } from './demo.js';
 import * as G from './guide.js';
@@ -74,6 +75,7 @@ const LIVE = {
   anaStatus: () => { const n = S.state.analyze.selected.filter((id) => T.principleHasEvidence(S.state, id)).length; const m = S.state.analyze.selected.length; return m ? `已選 ${m} 項，其中 ${n} 項有具體畫面證據（位置＋構成元素）。${n ? '' : '請至少為一項補上位置與構成元素。'}` : '尚未選擇形式原則。'; },
   songQR: { html: () => qrPanel(S.state.share.songUrl, 'song') },
   resultQR: { html: () => qrPanel(S.state.share.resultUrl, 'result') },
+  pdfWho: { html: () => V.pdfWho(S.state) },
 };
 ELEMENTS.forEach((e) => { LIVE['el-' + e.id] = () => T.elementText(S.state, e) || ''; });
 PRINCIPLES.forEach((p) => { LIVE['pr-' + p.id] = () => T.principleText(S.state, p); LIVE['ev-' + p.id] = () => (T.principleHasEvidence(S.state, p.id) ? '✓ 已有具體畫面證據' : '請補上「位置」與「構成元素」作為畫面證據'); });
@@ -255,6 +257,8 @@ const ACT = {
   previewFull: async () => previewSheet('full'),
   previewStand: async () => previewSheet('stand'),
   previewTent: async () => previewSheet('tent'),
+  pdfSummary: async (a) => makePDF('summary', a),
+  pdfFull: async (a) => makePDF('full', a),
   printSummary: async () => printHTML('summary', summaryHTML(S.state, await printImgs())),
   printFull: async () => printHTML('full', fullHTML(S.state, await printImgs())),
   printStand: async () => printHTML('stand', `<div class="diesheet">${mainSVG(await standData())}</div>`),
@@ -304,6 +308,28 @@ const coverOpt = () => ({ ...S.state.cover, title: S.state.song.title || '', nam
 async function printImgs() {
   return { artwork: imgs.artwork, drawing: imgs.drawingAdjusted || imgs.drawingOriginal, drawingOriginal: imgs.drawingOriginal, cover: drawingImg() ? await coverDataUrl(drawingImg(), coverOpt(), 1400) : null };
 }
+let pdfBusy = false;
+function pdfName(kind) {
+  const b = S.state.basic, sh = S.state.share;
+  const who = sh.hidePersonal ? (sh.publicName || '') : [b.className, b.seat && `${b.seat}號`, b.name].filter(Boolean).join('');
+  return `從畫到歌_${kind === 'summary' ? 'A4精華版' : '完整學習歷程'}_${fileSafe(who || '未署名')}.pdf`;
+}
+async function makePDF(kind, btn) {
+  if (pdfBusy) return toast('PDF 製作中，請稍候');
+  const b = S.state.basic;
+  if (!S.state.share.hidePersonal && !(b.className && b.seat && b.name)) toast('提醒：還沒填完班級、座號、姓名（在「01 選作品」最下方），PDF 上會留空白', 'warn');
+  pdfBusy = true;
+  const label = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = '製作中…'; }
+  try {
+    const html = kind === 'summary' ? summaryHTML(S.state, await printImgs()) : fullHTML(S.state, await printImgs());
+    const r = await (kind === 'summary' ? summaryPDF : fullPDF)(html);
+    window.__p2s.lastPDF = { kind, pages: r.pages, size: r.blob.size, name: pdfName(kind) };
+    download(r.blob, pdfName(kind));
+    toast(`已產生 PDF（${r.pages} 頁）`, 'ok');
+  } catch (e) {
+    console.warn(e); toast('PDF 製作失敗，請改用「預覽」→「列印／另存 PDF」', 'warn');
+  } finally { pdfBusy = false; if (btn) { btn.disabled = false; btn.textContent = label; } }
+}
 async function standData() {
   const s = S.state;
   return { cover: drawingImg() ? await coverDataUrl(drawingImg(), coverOpt(), 1500) : null, title: s.song.title, name: s.share.publicName || '', artRef: s.basic.artist || s.basic.title ? `原作靈感：${s.basic.artist || ''}《${s.basic.title || ''}》` : '', songUrl: s.share.songUrl, resultUrl: s.share.resultUrl };
@@ -314,8 +340,9 @@ async function previewSheet(kind) {
   else if (kind === 'full') html = fullHTML(S.state, await printImgs());
   else html = `<div class="diesheet">${(kind === 'tent' ? tentSVG : mainSVG)(await standData())}</div>`;
   const act = { summary: 'printSummary', full: 'printFull', stand: 'printStand', tent: 'printTent' }[kind];
-  const v = await modal({ title: { summary: 'A4 精華版預覽', full: 'A4 完整學習歷程預覽', stand: '一體式展架刀模預覽', tent: '三角帳篷刀模預覽' }[kind], body: `<div class="sheetprev ${kind}">${html}</div>${kind === 'stand' || kind === 'tent' ? '<p class="note">列印時請選「實際大小／100%」，不要選「符合頁面」。印出後先用校正尺確認 50 mm。尚未經實體測試。</p>' : ''}`, wide: true, actions: [{ label: '關閉', value: null, cls: 'ghost' }, { label: '列印／另存 PDF', value: 'p' }] });
+  const v = await modal({ title: { summary: 'A4 精華版預覽', full: 'A4 完整學習歷程預覽', stand: '一體式展架刀模預覽', tent: '三角帳篷刀模預覽' }[kind], body: `<div class="sheetprev ${kind}">${html}</div>${kind === 'stand' || kind === 'tent' ? '<p class="note">列印時請選「實際大小／100%」，不要選「符合頁面」。印出後先用校正尺確認 50 mm。尚未經實體測試。</p>' : ''}`, wide: true, actions: [{ label: '關閉', value: null, cls: 'ghost' }, ...(kind === 'summary' || kind === 'full' ? [{ label: '列印', value: 'p', cls: 'ghost' }, { label: '下載 PDF', value: 'pdf' }] : [{ label: '列印／另存 PDF', value: 'p' }])] });
   if (v === 'p') ACT[act]();
+  if (v === 'pdf') makePDF(kind);
 }
 
 // ───────── 操作流程與範本 ─────────
