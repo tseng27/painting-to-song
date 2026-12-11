@@ -4,7 +4,9 @@
 // 示範學生的手繪作品與 CD 封面由程式即時繪製，是示範學生的再創作，不是〈蓮池〉的複製。
 import { blankState } from './store.js';
 
+export const DEMO_ORIGINAL_URL = 'https://ntmofa-collections.ntmofa.gov.tw/GalData.aspx?RNO=M8MAMBM8MAMAMKMY';
 export const DEMO_SOURCES = [
+  { name: '國立臺灣美術館典藏網（〈蓮池〉原作圖片與資料，典藏號 08801701）', url: DEMO_ORIGINAL_URL },
   { name: '文化部（國寶指定資料）', url: 'https://www.moc.gov.tw/en/information_196_75520.html' },
   { name: '關鍵評論網（作品圖說：1930，膠彩、絹，146.4×215.2 公分，國立臺灣美術館典藏）', url: 'https://www.thenewslens.com/article/183941' },
   { name: '公視新聞網', url: 'https://news.pts.org.tw/article/297779' },
@@ -21,7 +23,7 @@ function paintArtworkCard() {
   g.font = '44px "Noto Sans TC", sans-serif'; g.fillText('1930｜膠彩、絹｜146.4 × 215.2 cm｜國立臺灣美術館典藏', W / 2, 480);
   g.fillStyle = '#6b5f49'; g.font = '40px "Noto Sans TC", sans-serif';
   g.fillText('作品仍受著作權保護，網站不收錄圖片。', W / 2, 640);
-  g.fillText('請對照課本或國立臺灣美術館的作品圖片觀察；', W / 2, 700);
+  g.fillText('原作圖片請點下方「看原作」按鈕，到國美館典藏網觀察；', W / 2, 700);
   g.fillText('學生使用時，在「01 選作品」上傳自己拍的課本照片。', W / 2, 760);
   return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.9));
 }
@@ -53,7 +55,7 @@ export function demoState() {
   s.basic = {
     className: '高一1班', seat: '00', name: '示範學生',
     artist: '林玉山', title: '蓮池', year: '1930', medium: '膠彩、絹', size: '146.4 × 215.2 cm', collection: '國立臺灣美術館',
-    imageSource: '課本翻拍', sourceUrl: '',
+    imageSource: '美術館／典藏單位網站', sourceUrl: DEMO_ORIGINAL_URL,
     reasons: ['色彩吸引我', '讓我感到平靜', '充滿生命力'], reasonText: '整片金色的池水很安靜，但荷花從含苞到凋零都在同一個畫面裡，讓我覺得很有生命力。',
   };
   s.describe = {

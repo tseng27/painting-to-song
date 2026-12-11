@@ -471,5 +471,6 @@ export function artPanel(hasArt) {
   const b = st().basic;
   const info = `<p class="ap-cap"><b>${esc(b.artist || '藝術家')}</b>《${esc(b.title || '作品名稱')}》${b.year ? `<br>${esc(b.year)}` : ''}${b.medium ? `｜${esc(b.medium)}` : ''}</p>`;
   const img = hasArt ? `<img data-img="artwork" alt="我選的藝術作品" class="ap-img" data-act="zoomArt">` : `<a class="upempty" href="#m1">先到 01 上傳作品圖片</a>`;
-  return `<details class="artpanel" open><summary>原畫預覽</summary>${img}${info}</details>`;
+  const link = /^https?:\/\//.test(b.sourceUrl || '') ? `<a class="btn small ghost aplink" href="${esc(b.sourceUrl)}" target="_blank" rel="noopener">看原作／資料來源 ↗</a>` : '';
+  return `<details class="artpanel" open><summary>原畫預覽</summary>${img}${info}${link}</details>`;
 }

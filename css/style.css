@@ -286,3 +286,4 @@ table{border-collapse:collapse;width:100%}
 .finbtn:hover{filter:brightness(1.07)}
 .finbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .finbtn[disabled]{opacity:.6;cursor:progress}
+.aplink{margin-top:8px;display:inline-flex}

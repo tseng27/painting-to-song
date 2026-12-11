@@ -73,7 +73,7 @@ export function sectionHTML(id, { link = true } = {}) {
 
 export function guidePage() {
   return `<header class="mhead"><p class="mno">操作流程與範本</p><h1>八個步驟，一次看懂</h1><p class="mq">每一步都有「怎麼做」和「範本」。範本以<b>林玉山〈蓮池〉</b>為例，只供參考，不會改到你的資料。</p><p class="hint">〈蓮池〉：1930，膠彩、絹，146.4 × 215.2 cm，國立臺灣美術館典藏；1930 年獲第四回臺展特選，2015 年指定為國寶。作品圖片請對照課本或國立臺灣美術館網站，網站不收錄圖片。</p>
-    <div class="row"><button type="button" class="btn ghost" data-act="printGuide">列印／另存講義 PDF</button></div></header>
+    <div class="row"><a class="btn primary" href="https://ntmofa-collections.ntmofa.gov.tw/GalData.aspx?RNO=M8MAMBM8MAMAMKMY" target="_blank" rel="noopener">到國美館典藏網看〈蓮池〉原作 ↗</a><button type="button" class="btn ghost" data-act="printGuide">列印／另存講義 PDF</button></div></header>
   <ol class="gflow">${MODULES.map((m) => `<li><button type="button" data-act="gscroll" data-id="g-${m.id}"><span>${m.no}</span><b>${m.short}</b><small>${m.time.replace(/^第.節・?/, '') || ''}</small></button></li>`).join('')}</ol>
   <div class="gfirst card notice"><h3>開始之前</h3><ul class="plain">
     <li>整堂課使用<b>同一台平板、同一個瀏覽器</b>，資料會自動儲存在這台裝置。</li>
@@ -86,7 +86,7 @@ export function guidePage() {
 
 export function guidePrintHTML() {
   return `<section class="flow guideprint"><header class="ph"><div><p class="kicker">${esc(LESSON.school)}｜${esc(LESSON.course)}｜${esc(LESSON.unit)}</p><h1>${esc(LESSON.title)}｜學生操作流程與範本</h1></div></header>
-  <p class="small">範本作品：林玉山〈蓮池〉，1930，膠彩、絹，146.4 × 215.2 cm，國立臺灣美術館典藏。示範學生的觀察、歌曲與手繪為範本撰寫，僅供參考。</p>
+  <p class="small">範本作品：林玉山〈蓮池〉，1930，膠彩、絹，146.4 × 215.2 cm，國立臺灣美術館典藏（<a href="https://ntmofa-collections.ntmofa.gov.tw/GalData.aspx?RNO=M8MAMBM8MAMAMKMY" target="_blank" rel="noopener">到國美館典藏網看原作 ↗</a>）。示範學生的觀察、歌曲與手繪為範本撰寫，僅供參考。</p>
   <p class="small">教材來源：${esc(LESSON.textbook)}　${LESSON.sources.map((x) => `${esc(x.unit)}（${esc(x.page)}，${esc(x.role)}）`).join('；')}</p>
   ${MODULES.map((m) => sectionHTML(m.id, { link: false })).join('')}</section>`;
 }
