@@ -1,0 +1,69 @@
+/* A4 學習成果：藝術刊物風格。畫面預覽與列印共用。 */
+.sheet{width:210mm;height:297mm;padding:14mm 15mm 12mm;background:#fff;color:#1d1d1b;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:9.5pt;line-height:1.55;display:flex;flex-direction:column;gap:4.5mm;overflow:hidden;position:relative}
+.flow{background:#fff;color:#1d1d1b;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:10pt;line-height:1.65}
+.sheet h1,.flow h1{font-family:"Noto Serif TC",serif;font-size:22pt;line-height:1.15;margin:0}
+.sheet h3,.flow h3{font-family:"Noto Serif TC",serif;font-size:11pt;margin:0 0 1.5mm}
+.sheet h4{font-size:8.5pt;margin:2mm 0 .5mm;color:#6b665c;font-weight:700}
+.sheet p,.flow p{margin:0 0 1.5mm}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;border-bottom:1.2pt solid #1d1d1b;padding-bottom:3mm}
+.ph .kicker{font-size:7.5pt;color:#6b665c;margin:0 0 1mm;letter-spacing:.02em}
+.ph .en{font-size:8pt;color:#6b665c;margin:1mm 0 0}
+.ph .who{font-family:"Noto Serif TC",serif;font-size:11pt;text-align:right;white-space:nowrap}
+.dip{display:grid;grid-template-columns:1fr 14mm 1fr;align-items:center;gap:3mm}
+.dip .arrow{font-family:"Noto Serif TC",serif;font-size:8pt;color:#c46a3b;text-align:center;writing-mode:vertical-rl;justify-self:center}
+.pa{margin:0}
+.pa img{width:100%;height:58mm;object-fit:contain;background:#f3f1ec;display:block}
+.pa.sq img{object-fit:contain}
+.pa-empty{height:58mm;display:grid;place-items:center;background:#f3f1ec;color:#999;font-size:9pt}
+.pa figcaption{font-size:7.8pt;color:#4b4842;margin-top:1.5mm;line-height:1.45}
+.steps4{display:grid;grid-template-columns:1fr 1fr;gap:3mm 5mm}
+.steps4>div{border-top:.6pt solid #1d1d1b;padding-top:1.5mm}
+.steps4 p{font-size:8.6pt;line-height:1.55}
+.tags{display:flex;gap:6mm;font-size:8.3pt;border-top:.4pt solid #ccc;border-bottom:.4pt solid #ccc;padding:1.6mm 0}
+.tags b{color:#1f5568;margin-right:2mm}
+.songrow{display:grid;grid-template-columns:1fr 34mm;gap:5mm;flex:1;min-height:0}
+.concept p{font-size:8.5pt}.style{font-size:8pt;color:#1f5568;font-style:italic}
+.qrs{display:flex;flex-direction:column;gap:3mm;align-items:center}
+.qrs.v{flex-direction:column}
+.pq{margin:0;text-align:center;width:27mm}
+.pq svg{width:27mm;height:27mm;display:block}
+.pq figcaption{font-size:7.5pt;margin-top:.5mm}
+.pq.empty>div{width:27mm;height:27mm;border:.5pt dashed #999;display:grid;place-items:center;font-size:7pt;color:#888;text-align:center;line-height:1.4}
+.pf{font-size:6.8pt;color:#8a857a;border-top:.4pt solid #ccc;padding-top:1.5mm;margin-top:auto}
+.muted{color:#999}
+
+/* 完整版 */
+.flow .part{font-family:"Noto Serif TC",serif;font-size:15pt;border-bottom:1pt solid #1d1d1b;padding-bottom:1.5mm;margin:6mm 0 3mm}
+.flow .pb{break-before:page}
+.flow h2,.flow h3{break-after:avoid}
+.flow h3+p,.flow h3+table,.flow h3+ol{break-before:avoid}
+.flow .st{border-left:2.5pt solid #1f5568;padding-left:2.5mm;margin-top:4mm}
+.flow .intro{display:grid;grid-template-columns:70mm 1fr;gap:6mm;break-inside:avoid}
+.flow .intro img{height:60mm}
+.flow .small{font-size:8.5pt;color:#555}
+.ev{break-inside:avoid;border:.5pt solid #d9d4ca;border-radius:2mm;padding:3mm;margin:0 0 3mm}
+.ev-row{display:grid;grid-template-columns:28mm 1fr;gap:3mm;border-top:.4pt dashed #ccc;padding-top:1.5mm;margin-top:1.5mm}
+.ev-row span{font-size:8pt;color:#6b665c;font-weight:700}.ev-row.ai span{color:#9b3f17}.ev-row.mine span{color:#1f5568}
+.ev-row p{font-size:9pt}
+.cols{columns:2;font-size:9pt;margin:1mm 0;padding-left:5mm}
+.songfull{display:grid;grid-template-columns:1fr 34mm;gap:6mm;break-inside:avoid}
+.lyrics{font-size:9pt;line-height:1.7}
+.trip{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;break-inside:avoid;margin:3mm 0}
+.trip img{height:50mm}
+.refl{padding-left:5mm}.refl li{margin-bottom:2mm;break-inside:avoid}
+.ailog{width:100%;border-collapse:collapse;font-size:8.5pt}.ailog th,.ailog td{border:.4pt solid #ccc;padding:1.5mm;text-align:left;vertical-align:top}
+.flow .pf{margin-top:8mm}
+
+/* 刀模 */
+.diesheet{width:210mm;height:297mm;background:#fff}
+.diesheet svg{display:block;width:210mm;height:297mm}
+
+@media print{
+  html,body{background:#fff!important}
+  body.printing #app,body.printing .modal-wrap,body.printing #toast{display:none!important}
+  body.printing #print-root{display:block!important}
+  #print-root .sheet{break-after:page;box-shadow:none;margin:0}
+  #print-root .diesheet{break-after:page}
+  #print-root .flow{width:auto;padding:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

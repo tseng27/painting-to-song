@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教師說明｜從畫到歌，再從歌到畫</title>
+<meta name="claude:search" content="高中美術自主學習網站的教師說明頁：課程時間安排、資料保存方式、AI 使用規範、紙製展架試印步驟與已知限制。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<style>.doc{max-width:860px;margin:0 auto;padding:28px max(4vw,16px) 60px}.doc h2{margin-top:32px;border-bottom:2px solid var(--ink);padding-bottom:6px}.doc li{margin:6px 0}.doc table td,.doc table th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;font-size:15px}</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html"><b>從畫到歌</b><span>教師說明</span></a><a class="btn ghost small light" href="index.html">回到學生網站</a></header>
+<main class="doc">
+<h1>教師說明</h1>
+<p class="hint">本頁不含任何學生資料；學生資料只存在各自裝置的瀏覽器中。</p>
+
+<h2>課程與教材對應</h2>
+<table><tbody>
+<tr><th>課本第 8 頁</th><td>第一課：美的形式元素（色彩、造形、構成、光影、材質／媒材、創作形式）→ 模組 02 描述</td></tr>
+<tr><th>課本第 15 頁</th><td>第一課 1-3：美的形式原則（十項）→ 模組 03 分析</td></tr>
+<tr><th>課本第 24 頁</th><td>藝術鑑賞四步驟（可參考課本梵谷《星夜》及黑白攝影鑑賞範例）→ 模組 02～05</td></tr>
+<tr><th>課本第四課</th><td>〈臺灣美術・海闊天空〉學生自選作品 → 模組 01</td></tr>
+</tbody></table>
+<p class="hint">網站只標註頁碼與概念，未收錄課本原文或範例內容。</p>
+
+<h2>課前準備</h2>
+<ol>
+<li>在教室平板上用 Chrome 開啟網站，按「看看完整示範」確認可以載入；示範畫作為網站自行繪製的虛構作品。</li>
+<li>確認學生使用的 AI 工具與 Suno 符合學校規範、平台年齡限制與家長同意。不能使用者，模組 06 有「替代方式」。</li>
+<li>準備約 12×12 cm 正方形畫紙與 180～200 g/m² 噴墨卡紙（展架用）。</li>
+<li>若學生共用平板：每位學生下課前在「08 成果輸出」下載 JSON 備份與 PDF，再用「資料與備份 → 清除所有資料」清空。</li>
+</ol>
+
+<h2>資料與繳交</h2>
+<ul>
+<li>網站沒有後端與登入，老師無法即時看到學生進度。學生以 PDF 或「Padlet 繳交內容」自行上傳到 Padlet／Google Classroom。</li>
+<li>學習成果 QR Code 需要學生先把 PDF 上傳到學校核可的雲端空間並取得分享連結；網站不會產生公開網址。</li>
+<li>公開展示（展架、A4 精華版）預設只顯示藝名／署名；勾選後才顯示班級、座號、姓名。</li>
+</ul>
+
+<h2>紙製展架（原型，未經實體測試）</h2>
+<ol>
+<li>學生完成封面並填好兩個網址後，在「08 成果輸出」選 D「A4 立體展示刀模」→ 列印。</li>
+<li>列印設定：A4、<b>實際大小／100%</b>（不要「符合頁面」）、邊界「無」或預設皆可，HP OfficeJet 7110 選相紙／卡紙模式。</li>
+<li>用印在底板上的 50 mm 校正尺確認尺寸，再裁切與摺疊。</li>
+<li>請先試做 2～3 個：觀察作品下緣（不摺的連接處）是否會向後彎、背腳舌片插入插槽是否穩定、QR Code 能否在展架立起後被手機掃描。</li>
+<li>若一體式不穩，改用 D2「三角帳篷式」。</li>
+</ol>
+<p class="note">一體式結構的幾何計算：作品後傾 8°、背腳長 105 mm、插槽在底板摺線後 84.7 mm、作品頂端離桌約 163 mm。這些只是計算值，實際穩定度取決於紙張厚度與裁切精度。</p>
+
+<h2>換課程時要改哪裡</h2>
+<p><code>js/lesson-data.js</code> 集中放置課程名稱、教材頁碼、六項元素、十項原則、詮釋／判斷詞彙、音樂詞彙、轉譯對照與省思題目。修改此檔即可沿用到其他鑑賞單元。</p>
+</main>
+</body>
+</html>

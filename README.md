@@ -1,0 +1,64 @@
+# 從畫到歌，再從歌到畫
+
+臺灣藝術鑑賞 × AI 跨媒材創作工作室｜國立屏北高中 高一美術｜泰宇版高中美術（上）第四課〈臺灣美術・海闊天空〉
+
+學生從一件臺灣藝術作品出發，完成藝術鑑賞四步驟（描述、分析、詮釋、判斷），轉譯成歌曲（Suno），再手繪一幅 12×12 cm 的畫、設計 CD 封面，最後輸出 A4 學習成果與紙製立體展架。
+
+## 使用方式
+
+- 學生：開啟網站首頁 → 依 01～08 進行；任何步驟都可跳過、返回修改。
+- 教師：見 `teacher.html`。
+
+## 檔案結構
+
+```
+index.html            學生網站
+teacher.html          教師說明（不含學生資料）
+css/style.css         介面樣式
+css/print.css         A4 成果與刀模列印樣式
+js/lesson-data.js     課程設定與所有詞彙庫（換課程只需改這個檔）
+js/app.js             路由、事件、自動儲存、輸出動作
+js/views.js           八個學習模組的畫面
+js/text.js            即時整理文字、AI 提示詞、Padlet 內容
+js/store.js           IndexedDB／localStorage 保存、圖片壓縮、JSON 備份
+js/cover.js           CD 封面編輯器（Canvas，五種版面，2000 px 輸出）
+js/print.js           A4 精華版／完整學習歷程版
+js/stand.js           A4 一體式背腳展架與三角帳篷刀模（SVG，mm 單位）
+js/svg-principles.js  十項形式原則的 SVG 示意
+js/qr.js              QR Code（qrcode-generator, MIT）
+js/demo.js            完整示範學習資料（示範畫作為程式繪製的虛構作品）
+vendor/qrcode.mjs     qrcode-generator 2.0.4（MIT, Kazuhiko Arase）
+tests/                自動化測試腳本（Playwright）與 jsQR（Apache-2.0，僅測試用）
+```
+
+## 資料保存
+
+- 回答與圖片存在學生裝置瀏覽器的 IndexedDB；設定存在 localStorage。沒有伺服器、沒有登入，教師看不到即時資料。
+- 可下載／匯入 JSON 備份（含圖片）。清除資料需兩次確認。
+- 網站不會呼叫任何 AI API；AI 協助一律由學生自行複製提示詞到外部工具。
+- 本儲存庫不含任何學生資料。
+
+## 部署到 GitHub Pages
+
+純靜態網站，不需建置。
+
+1. 將本資料夾內容推送到儲存庫的 `main` 分支根目錄。
+2. GitHub → Settings → Pages → Source 選「Deploy from a branch」，Branch 選 `main` / `(root)`。
+3. 等待 1～2 分鐘，網址為 `https://<帳號>.github.io/<儲存庫名稱>/`。
+
+本機預覽：`npx http-server -c-1 .` 後開啟 `http://localhost:8080`（需透過 http 開啟，不能直接點兩下 index.html，因為使用 ES modules）。
+
+## 測試
+
+```
+npx http-server -p 8080 -c-1 . &
+node tests/func.mjs      # 30 項功能測試
+node tests/print.mjs     # 產生四種 PDF 並檢查頁數
+```
+（測試需安裝 playwright。）
+
+## 已知限制
+
+- PDF 由瀏覽器「列印 → 另存為 PDF」產生，非直接下載檔；在 Android Chrome 中選「另存為 PDF」。
+- A4 立體展架為**未經實體測試的原型**，需教師試印確認。
+- 學習成果 QR Code 必須使用學生自行上傳至學校雲端後的分享連結。
