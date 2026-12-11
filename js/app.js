@@ -373,8 +373,20 @@ async function portfolioData() {
     subject: P.subject, unit: `${LESSON.title}（${LESSON.unit}）`, grade: P.grade,
     courseTime: (pf.courseTime || '').trim() || P.term, teacher: (pf.teacher || '').trim() || P.teacher,
     student: (b.name || '').trim(), cls: cls.replace(/^高一(\d+)班$/, (m, n) => `1${String(n).padStart(2, '0')}班`), seat: (b.seat || '').trim(),
-    overview: (pf.overview || '').trim(), learning: (pf.learning || '').trim(), reflection: (pf.reflection || '').trim(), photos,
+    ...pfTexts(st), photos,
   };
+}
+// 學生沒在 08 自己寫時，PDF 先用學生前面寫過的內容自動整理（只整理學生自己的答案）
+function pfTexts(st) {
+  const pf = st.pf, has = !!(st.basic.title || st.basic.artist || st.song.title);
+  const d = has ? portfolioDraft(st) : { overview: '', learning: '', reflection: portfolioDraft(st).reflection };
+  const out = { auto: [] };
+  for (const [k, n] of [['overview', '二、成果概述'], ['learning', '三、學習內容'], ['reflection', '四、心得與省思']]) {
+    const own = (pf[k] || '').trim();
+    out[k] = own || d[k] || '';
+    if (!own && d[k]) out.auto.push(n);
+  }
+  return out;
 }
 const pfInk = () => (S.state.pf.ink === '黑色' ? '#222222' : '#1d3f9b');
 function pfMissing(d) {
@@ -403,7 +415,7 @@ async function previewPortfolio() {
   const d = await portfolioData();
   const { pages, overflow } = await renderPortfolio(d, pfInk());
   const miss = pfMissing(d);
-  const warn = [miss.length ? `<p class="warn">還沒填：${miss.join('、')}</p>` : '', overflow.length ? `<p class="warn">${overflow.join('、')} 字數太多，有部分文字放不下，請精簡。</p>` : ''].join('');
+  const warn = [d.auto.length ? `<p class="note">${d.auto.join('、')} 你還沒在 08「課程學習成果檔案」自己寫，已先用你前面寫過的內容自動整理。建議回到 08 修改成自己的話。</p>` : '', miss.length ? `<p class="warn">還沒填：${miss.join('、')}</p>` : '', overflow.length ? `<p class="warn">${overflow.join('、')} 字數太多，有部分文字放不下，請精簡。</p>` : ''].join('');
   const v = await modal({ title: '課程學習成果檔案預覽（A4 兩頁）', body: `${warn}<div class="sheetprev portfolio">${pages.map((c, i) => `<img src="${c.toDataURL('image/jpeg', 0.82)}" alt="第 ${i + 1} 頁">`).join('')}</div>`, wide: true, actions: [{ label: '返回修改', value: null, cls: 'ghost' }, { label: '下載 PDF', value: 'pdf' }] });
   if (v === 'pdf') makePortfolio();
 }
