@@ -7,7 +7,8 @@ import * as QR from './qr.js';
 import { drawCover, coverBlob, coverDataUrl, ensureFonts } from './cover.js';
 import { summaryHTML, fullHTML, printHTML } from './print.js';
 import { mainSVG, tentSVG } from './stand.js';
-import { buildDemo } from './demo.js';
+import { buildDemo, demoImages } from './demo.js';
+import * as G from './guide.js';
 
 const imgs = {};     // key → object URL
 const imgEls = {};   // key → HTMLImageElement（給 canvas 用）
@@ -95,18 +96,18 @@ function updateLive() {
 
 // ───────── 版面 ─────────
 function shell() {
-  document.getElementById('stepper').innerHTML = `<a href="#home" class="home" data-r="home">首頁</a>${MODULES.map((m) => `<a href="#${m.id}" data-m="${m.id}" data-r="${m.id}"><span>${m.no}</span>${m.short}</a>`).join('')}`;
+  document.getElementById('stepper').innerHTML = `<a href="#home" class="home" data-r="home">首頁</a><a href="#guide" class="guide" data-r="guide">流程與範本</a>${MODULES.map((m) => `<a href="#${m.id}" data-m="${m.id}" data-r="${m.id}"><span>${m.no}</span>${m.short}</a>`).join('')}`;
 }
 async function render() {
   const r = (location.hash || '').replace('#', '') || 'home';
-  const known = r === 'home' || MODULES.some((m) => m.id === r);
+  const known = r === 'home' || r === 'guide' || MODULES.some((m) => m.id === r);
   route = known ? r : 'home';
-  if (route !== 'home') { S.lastRoute = route; store.setPref('route', route); }
+  if (route !== 'home' && route !== 'guide') { S.lastRoute = route; store.setPref('route', route); }
   resetGroups();
   const view = document.getElementById('view');
   const p = progress();
   const h = has();
-  const views = { home: () => V.home(p), m1: () => V.m1(h.artwork), m2: V.m2, m3: V.m3, m4: V.m4, m5: V.m5, m6: V.m6, m7: () => V.m7(h), m8: V.m8 };
+  const views = { guide: G.guidePage, home: () => V.home(p), m1: () => V.m1(h.artwork), m2: V.m2, m3: V.m3, m4: V.m4, m5: V.m5, m6: V.m6, m7: () => V.m7(h), m8: V.m8 };
   view.innerHTML = views[route]();
   const showArt = ['m2', 'm3', 'm4', 'm5', 'm6', 'm7'].includes(route);
   document.body.classList.toggle('with-art', showArt);
@@ -116,8 +117,9 @@ async function render() {
   const cur = document.querySelector('.stepper a[aria-current=step]'); const sp = document.getElementById('stepper');
   if (cur && sp) sp.scrollLeft = cur.offsetLeft - sp.clientWidth / 2 + cur.clientWidth / 2;
   const i = MODULES.findIndex((m) => m.id === route);
-  document.getElementById('pager').innerHTML = route === 'home' ? '' : `${i > 0 ? `<a class="btn ghost" href="#${MODULES[i - 1].id}">← ${MODULES[i - 1].no} ${MODULES[i - 1].short}</a>` : '<a class="btn ghost" href="#home">← 首頁</a>'}<span class="hint">沒完成也可以先往下走</span>${i < MODULES.length - 1 ? `<a class="btn primary" href="#${MODULES[i + 1].id}">${MODULES[i + 1].no} ${MODULES[i + 1].short} →</a>` : ''}`;
+  document.getElementById('pager').innerHTML = route === 'guide' ? '<a class="btn ghost" href="#home">← 首頁</a><a class="btn primary" href="#m1">開始 01 選作品 →</a>' : route === 'home' ? '' : `${i > 0 ? `<a class="btn ghost" href="#${MODULES[i - 1].id}">← ${MODULES[i - 1].no} ${MODULES[i - 1].short}</a>` : '<a class="btn ghost" href="#home">← 首頁</a>'}<span class="hint">沒完成也可以先往下走</span>${i < MODULES.length - 1 ? `<a class="btn primary" href="#${MODULES[i + 1].id}">${MODULES[i + 1].no} ${MODULES[i + 1].short} →</a>` : ''}`;
   paintImages(); updateLive(); updateProgress();
+  if (route === 'guide') paintGuideImages();
   if (route === 'm2') setupEyedrop();
   if (route === 'm7') { setupAdjust(); ensureFonts(S.state.cover.font).then(renderCoverPreview); }
 }
@@ -283,6 +285,9 @@ const ACT = {
     if (step2 !== '清除') { if (step2 !== null) toast('沒有輸入「清除」，資料未刪除', 'warn'); return; }
     await store.clearAll(); S.state = store.blankState(); await refreshImages(); location.hash = '#home'; rerender(); toast('已清除全部資料');
   },
+  showGuide: async (a) => { setTimeout(paintGuideImages, 0); const v = await modal({ title: '這一步的做法與範本', body: G.sectionHTML(a.dataset.m, { link: false }), wide: true, actions: [{ label: '看全部流程', value: 'all', cls: 'ghost' }, { label: '知道了，開始做', value: null }] }); if (v === 'all') location.hash = '#guide'; },
+  gscroll: (a) => document.getElementById(a.dataset.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+  printGuide: async () => { await paintGuideImages(); const html = G.guidePrintHTML().replace(/data-guideimg="(\w+)"/g, (m, k) => `src="${guideImgs[k]}" ${m}`); await printHTML('full', html); },
   menu: () => { const m = document.getElementById('menu'); const open = m.hidden; m.hidden = !open; document.getElementById('menubtn').setAttribute('aria-expanded', open); },
 };
 
@@ -313,6 +318,12 @@ async function previewSheet(kind) {
   if (v === 'p') ACT[act]();
 }
 
+// ───────── 操作流程與範本 ─────────
+let guideImgs = null;
+async function paintGuideImages() {
+  if (!guideImgs) { const im = await demoImages(); guideImgs = Object.fromEntries(Object.entries(im).map(([k, b]) => [k, URL.createObjectURL(b)])); }
+  document.querySelectorAll('[data-guideimg]').forEach((el) => { el.src = guideImgs[el.dataset.guideimg]; });
+}
 // ───────── 取色器 ─────────
 function setupEyedrop() {
   const c = document.getElementById('eyecanvas'); const box = document.querySelector('[data-eyedrop]');

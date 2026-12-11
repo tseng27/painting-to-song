@@ -12,7 +12,7 @@ const tag = (k) => `<span class="tag tag-${k}">${{ core: '核心必做', vocab: 
 
 export function head(id) {
   const m = MODULES.find((x) => x.id === id);
-  return `<header class="mhead"><p class="mno">${m.no}<span>${m.time}</span></p><h1>${m.name}${m.en ? ` <em>${m.en}</em>` : ''}</h1><p class="mq">${m.q}</p>${m.ref ? `<p class="refline">${ref(m.ref)}</p>` : ''}</header>`;
+  return `<header class="mhead"><button type="button" class="btn small guidebtn" data-act="showGuide" data-m="${id}">看這一步的做法與範本</button><p class="mno">${m.no}<span>${m.time}</span></p><h1>${m.name}${m.en ? ` <em>${m.en}</em>` : ''}</h1><p class="mq">${m.q}</p>${m.ref ? `<p class="refline">${ref(m.ref)}</p>` : ''}</header>`;
 }
 
 export function modeBar(key) {
@@ -59,7 +59,8 @@ export function home(progress) {
       <h1>${esc(LESSON.title)}</h1>
       <p class="sub">${esc(LESSON.subtitle)}<br><span lang="en">${esc(LESSON.english)}</span></p>
       <p class="lead">藝術是表達自己的一種方式。從一件臺灣藝術家的作品出發，學會觀看、描述、分析、詮釋與判斷；再把感受寫成一首歌，從歌畫出自己的畫，完成 CD 封面與實體展示。</p>
-      <div class="row"><a class="btn primary big" href="#${started ? (S.lastRoute || 'm1') : 'm1'}">${started ? '繼續上次的進度' : '開始學習'}</a><button type="button" class="btn ghost" data-act="loadDemo">看看完整示範</button></div>
+      <div class="row"><a class="btn primary big" href="#${started ? (S.lastRoute || 'm1') : 'm1'}">${started ? '繼續上次的進度' : '開始學習'}</a><a class="btn accent big" href="#guide">先看操作流程與範本</a></div>
+      <p class="hint">想看完整的示範成果？可以<button type="button" class="linkbtn" data-act="loadDemo">載入示範資料</button>（會取代這台裝置上目前的內容）。</p>
     </div>
     <figure class="hero-art" aria-hidden="true">${heroSVG()}</figure>
   </section>

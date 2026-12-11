@@ -42,7 +42,7 @@ function paintDrawing() {
   return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.92));
 }
 
-export async function buildDemo() {
+export function demoState() {
   const s = blankState();
   s.demo = true;
   s.modes = { describe: 'B', analyze: 'B', interpret: 'B', judge: 'B' };
@@ -114,6 +114,7 @@ export async function buildDemo() {
   };
   s.share = { songUrl: '', resultUrl: '', publicName: '海風', showClass: false };
   s.updatedAt = new Date().toISOString();
-  const images = { artwork: await paintArtwork(), drawingOriginal: await paintDrawing() };
-  return { state: s, images };
+  return s;
 }
+export async function demoImages() { return { artwork: await paintArtwork(), drawingOriginal: await paintDrawing() }; }
+export async function buildDemo() { return { state: demoState(), images: await demoImages() }; }

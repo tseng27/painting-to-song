@@ -26,6 +26,7 @@ js/print.js           A4 精華版／完整學習歷程版
 js/stand.js           A4 一體式背腳展架與三角帳篷刀模（SVG，mm 單位）
 js/svg-principles.js  十項形式原則的 SVG 示意
 js/qr.js              QR Code（qrcode-generator, MIT）
+js/guide.js           學生操作流程與範本（#guide 頁與各步驟按鈕）
 js/demo.js            完整示範學習資料（示範畫作為程式繪製的虛構作品）
 vendor/qrcode.mjs     qrcode-generator 2.0.4（MIT, Kazuhiko Arase）
 tests/                自動化測試腳本（Playwright）與 jsQR（Apache-2.0，僅測試用）
@@ -54,6 +55,7 @@ tests/                自動化測試腳本（Playwright）與 jsQR（Apache-2.0
 npx http-server -p 8080 -c-1 . &
 node tests/func.mjs      # 30 項功能測試
 node tests/print.mjs     # 產生四種 PDF 並檢查頁數
+node tests/guide.mjs     # 操作流程與範本頁（三種螢幕尺寸）
 ```
 （測試需安裝 playwright。）
 

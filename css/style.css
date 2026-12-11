@@ -242,3 +242,30 @@ table{border-collapse:collapse;width:100%}
 .sheetprev .flow{width:210mm;padding:14mm}
 #print-root{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 操作流程與範本 */
+.stepper a.guide{color:var(--acc);font-weight:700}
+.stepper a.guide[aria-current=step]{border-bottom-color:var(--acc)}
+.btn.accent{background:var(--acc);border-color:var(--acc);color:#fff}.btn.accent:hover{background:#b84a20}
+.linkbtn{all:unset;color:var(--sea);text-decoration:underline;cursor:pointer;padding:0 2px}
+.mhead{position:relative}
+.guidebtn{float:right;margin:0 0 10px 12px;border-color:var(--acc);color:#9b3f17;background:var(--accT)}
+@media (max-width:600px){.guidebtn{float:none;width:100%;margin:0 0 12px}}
+.gflow{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;counter-reset:none}
+@media (max-width:900px){.gflow{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gflow button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;width:100%;min-height:84px;padding:10px;border-radius:var(--r);background:var(--sea);color:#fff;position:relative}
+.gflow button:focus-visible{outline:3px solid var(--acc)}
+.gflow span{font-family:var(--serif);font-weight:700;color:#f3c7ae}.gflow b{font-size:15px}.gflow small{font-size:12px;opacity:.8;line-height:1.4}
+.gsec{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,2.4vw,24px);margin-bottom:16px;scroll-margin-top:80px}
+.gsec>header{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.gsec>header>div{flex:1 1 220px}.gsec h2{margin:0}.gsec .hint{margin:2px 0 0}
+.gno{font-family:var(--serif);font-weight:700;font-size:28px;color:var(--acc);line-height:1}
+.gcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media (max-width:760px){.gcols{grid-template-columns:minmax(0,1fr)}}
+.gsteps{padding-left:1.4em;margin:0 0 10px}.gsteps li{margin:6px 0;padding-left:4px}
+.gdone{background:var(--seat);border-radius:8px;padding:8px 12px;font-size:15px}.gdone b{display:block;font-size:12px;color:var(--sea)}
+.gex{background:#f6f4ef;border-radius:var(--r);padding:14px;border:1px dashed #cfc8b8}
+.gex h3 small{display:block;font-family:var(--sans);font-weight:400;font-size:13px;color:var(--mute);margin-top:2px}
+.gex-body{font-size:15px;line-height:1.75}
+.gex img{display:block;max-width:100%;max-height:220px;margin-top:10px;border:1px solid var(--line)}
+.gex img:not([src]){display:none}
