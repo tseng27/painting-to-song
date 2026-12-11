@@ -77,6 +77,7 @@ const LIVE = {
   anaStatus: () => { const n = S.state.analyze.selected.filter((id) => T.principleHasEvidence(S.state, id)).length; const m = S.state.analyze.selected.length; return m ? `已選 ${m} 項，其中 ${n} 項有具體畫面證據（位置＋構成元素）。${n ? '' : '請至少為一項補上位置與構成元素。'}` : '尚未選擇形式原則。'; },
   songQR: { html: () => qrPanel(S.state.share.songUrl, 'song') },
   pdfWho: { html: () => V.pdfWho(S.state) },
+  pfNameNote: { html: () => V.pfNameNote(S.state) },
 };
 ELEMENTS.forEach((e) => { LIVE['el-' + e.id] = () => T.elementText(S.state, e) || ''; });
 PRINCIPLES.forEach((p) => { LIVE['pr-' + p.id] = () => T.principleText(S.state, p); LIVE['ev-' + p.id] = () => (T.principleHasEvidence(S.state, p.id) ? '✓ 已有具體畫面證據' : '請補上「位置」與「構成元素」作為畫面證據'); });
@@ -391,7 +392,8 @@ function pfTexts(st) {
 const pfInk = () => (S.state.pf.ink === '黑色' ? '#222222' : '#1d3f9b');
 function pfMissing(d) {
   const m = [];
-  if (!d.student || !d.cls || !d.seat) m.push('學生姓名、班級、座號（在「01 選作品」最上方）');
+  const who = [['學生姓名', d.student], ['班級', d.cls], ['座號', d.seat]].filter(([, v]) => !v).map(([k]) => k);
+  if (who.length) m.push(`${who.join('、')}（填在「一、基本資料：學生」，也可在 01 填）`);
   if (!d.overview) m.push('二、成果概述'); if (!d.learning) m.push('三、學習內容'); if (!d.reflection) m.push('四、心得與省思');
   if (!d.photos.some((p) => p.src)) m.push('五、佐證資料（至少 1 張照片）');
   return m;

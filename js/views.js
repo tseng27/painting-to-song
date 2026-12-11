@@ -121,7 +121,7 @@ export function m1(hasArt) {
   return `${head('m1')}
   <div class="card" id="student">${tag('core')}<h2>學生基本資料</h2>
     <div class="grid3">${field('basic.className', '班級', { type: 'select', options: classOptions() })}${field('basic.seat', '座號', { type: 'text', placeholder: '例如：12' })}${field('basic.name', '姓名')}</div>
-    ${field('share.publicName', '公開展示用藝名／署名（選填）', { placeholder: '例如：海風', hint: '用在 CD 封面與實體展架，保護個資。' })}
+    ${field('share.publicName', '公開展示用藝名／署名（選填，不是姓名）', { placeholder: '例如：海風', hint: '只用在 CD 封面與實體展架，保護個資；不會印在「學生姓名」。真實姓名請填在上面的「姓名」。' })}
     <p class="hint">班級、座號、姓名會印在 A4 學習成果的頁首，方便老師收件；資料只存在這台裝置。</p>
   </div>
   <div class="card">${tag('core')}<h2>上傳作品圖片</h2>
@@ -363,7 +363,7 @@ export function m7(has) {
       <div class="cover-ctl">
         <div class="layouts" role="radiogroup" aria-label="版面樣式">${COVER_LAYOUTS.map((l, i) => `<button type="button" role="radio" aria-checked="${c.layout === l.id}" data-act="layout" data-v="${l.id}"><b>${i + 1}. ${l.name}</b><span>${l.desc}</span></button>`).join('')}</div>
         ${field('song.title', '歌曲名稱')}
-        ${field('share.publicName', '創作者姓名或藝名', { hint: '公開展示建議使用藝名。' })}
+        ${field('share.publicName', '創作者藝名或署名（不是姓名）', { hint: '公開展示建議使用藝名；真實姓名請填在 01 或 08 的「姓名」。' })}
         <div class="grid2">
           <div class="field"><label for="f-cover-font">字體樣式</label><select id="f-cover-font" data-bind="cover.font">${COVER_FONTS.map((f) => `<option value="${f.id}"${f.id === c.font ? ' selected' : ''}>${f.name}</option>`).join('')}</select></div>
           ${range('cover.size', '字體大小', 60, 160, 1, '%')}
@@ -404,13 +404,18 @@ export function m8(has = {}) {
     <h3>聆聽我的歌曲</h3>${field('share.songUrl', '歌曲分享網址', { type: 'url', placeholder: 'https://suno.com/song/…' })}<div class="qrbox" data-live="songQR"></div>
     ${details('歌曲分享網址要怎麼取得？', `<ol><li>在 Suno 打開你選定的那一首歌。</li><li>按「分享（Share）」→「複製連結（Copy link）」。</li><li>貼到上方，網站會自動產生 QR Code，請按「開啟連結測試」確認別人也打得開。</li></ol><p class="note">網址必須是公開可開啟的 https 連結；網站不會替你產生網址，也不會產生假的 QR Code。</p>`, true)}
     <div class="card inset"><h3>公開展示的署名</h3>
-      ${field('share.publicName', '藝名或經核可的署名', { placeholder: '例如：海風', hint: '展架上只顯示這個署名，不會出現班級、座號與姓名。' })}
+      ${field('share.publicName', '藝名或經核可的署名（不是姓名）', { placeholder: '例如：海風', hint: '展架上只顯示這個署名，不會出現班級、座號與姓名。真實姓名請填在下方成果檔案的「姓名」或 01。' })}
       <label class="ck"><input type="checkbox" data-bind="share.hidePersonal"${s.share.hidePersonal ? ' checked' : ''}> 要公開分享（例如上傳後做成 QR Code）的 A4 成果：隱藏班級、座號、姓名，只顯示署名</label>
       <p class="note">繳交給老師的 A4 成果請保持<b>不勾選</b>，頁首會印出班級、座號、姓名。個資保護：公開展示時不要公開班級、座號及完整姓名。</p>
     </div>
   </div>
   <section class="card portfolio" id="portfolio">${tag('core')}<h2>課程學習成果檔案（完整版）</h2>
-    <p class="hint">學校統一格式：A4 兩頁，一、基本資料／二、成果概述／三、學習內容／四、心得與省思／五、佐證資料。班級、座號、姓名會從「01 選作品」最上方帶入。</p>
+    <p class="hint">學校統一格式：A4 兩頁，一、基本資料／二、成果概述／三、學習內容／四、心得與省思／五、佐證資料。</p>
+    <div class="card inset" id="pfwho"><h3>一、基本資料：學生</h3>
+      <div class="grid3">${field('basic.className', '班級', { type: 'select', options: classOptions() })}${field('basic.seat', '座號', { type: 'text', placeholder: '例如：12' })}${field('basic.name', '姓名')}</div>
+      <p class="hint">這三格和「01 選作品」最上方是同一份資料，在這裡或在 01 改都會同步。</p>
+      <div data-live="pfNameNote">${pfNameNote(s)}</div>
+    </div>
     <div class="grid2">${field('pf.courseTime', '課程時間', { placeholder: LESSON.portfolio.term })}${field('pf.teacher', '指導教師', { placeholder: LESSON.portfolio.teacher || '老師姓名' })}</div>
     <div class="row"><button type="button" class="btn ghost" data-act="pfDraft">用我前面寫的內容帶入草稿</button><span class="hint">只整理你在 01～08 自己寫過的內容，不會替你編故事；帶入後請改成自己的話。</span></div>
     ${field('pf.overview', `二、成果概述（建議 ${PF_LIMITS.overview} 字內）`, { type: 'textarea', rows: 4, hint: '用一小段話，介紹這堂課學了什麼，以及完成了什麼作品。' })}
@@ -457,11 +462,16 @@ export function m8(has = {}) {
     <p class="hint">下載後請依老師指定的方式繳交（例如上傳到 Google Classroom 或 Padlet）。網站不會自動幫你繳交。下載前可按上方「預覽」先檢查內容。</p>
   </section>`;
 }
+// 姓名空白、但有填署名時，提醒兩者不同（不會自動把署名當姓名印出）
+export function pfNameNote(s) {
+  if (!String(s.basic.name || '').trim() && String(s.share.publicName || '').trim()) return `<p class="note">你填了藝名／署名「${esc(s.share.publicName)}」，但「姓名」還是空白。藝名／署名只用在公開展示（CD 封面、展架），不會印在課程學習成果檔案的「學生姓名」，請在上面的「姓名」填真實姓名。</p>`;
+  return '';
+}
 export function pdfWho(s) {
   const b = s.basic;
   if (s.share.hidePersonal) return `<p>PDF 頁首會顯示：<b>署名 ${esc(s.share.publicName || '（未填寫）')}</b>（已選擇隱藏班級、座號、姓名）</p>`;
   const miss = [['班級', b.className], ['座號', b.seat], ['姓名', b.name]].filter(([, v]) => !String(v || '').trim()).map(([k]) => k);
-  return `<p>PDF 頁首會顯示：<b>班級 ${esc(b.className || '＿＿')}　座號 ${esc(b.seat || '＿＿')}　姓名 ${esc(b.name || '＿＿')}</b></p>${miss.length ? `<p class="warn">還沒填：${miss.join('、')}。請到 <a href="#m1">01 選作品</a> 最上方「學生基本資料」填寫。</p>` : ''}`;
+  return `<p>PDF 頁首會顯示：<b>班級 ${esc(b.className || '＿＿')}　座號 ${esc(b.seat || '＿＿')}　姓名 ${esc(b.name || '＿＿')}</b></p>${miss.length ? `<p class="warn">還沒填：${miss.join('、')}。請到上方「課程學習成果檔案」的「一、基本資料：學生」，或 <a href="#m1">01 選作品</a> 最上方「學生基本資料」填寫。</p>` : ''}`;
 }
 function out(code, name, desc, act, prev) {
   return `<div class="out"><span class="code">${code}</span><div><b>${name}</b><small>${desc}</small></div><div class="row">${prev ? `<button type="button" class="btn small ghost" data-act="${prev}">預覽</button>` : ''}<button type="button" class="btn small primary" data-act="${act}">${act.startsWith('copy') ? '複製' : act.startsWith('print') ? '列印／PDF' : act.startsWith('pdf') ? '下載 PDF' : '下載'}</button></div></div>`;
