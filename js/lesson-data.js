@@ -12,6 +12,8 @@ export const LESSON = {
   textbook: '《高中美術（上）》（泰宇版）',
   unit: '第四單元〈臺灣美術．海闊天空〉',
   periods: '兩節課，共 100 分鐘',
+  // 課程學習成果檔案（學校格式）的基本資料預設值；老師可直接改這裡
+  portfolio: { subject: '美術', grade: '一年級', term: '115學年度第1學期', teacher: '' },
   // 教材頁碼：依授課教師依課本目錄及各節起始頁整理（2026-12-11 提供）
   refs: {
     elements: { page: 'P.8–14', label: '1-2 美的形式元素' },

@@ -5,7 +5,9 @@ import * as V from './views.js';
 import * as T from './text.js';
 import * as QR from './qr.js';
 import { drawCover, coverBlob, coverDataUrl, ensureFonts } from './cover.js';
-import { summaryHTML, fullHTML, printHTML, runHeadHTML } from './print.js';
+import { fullHTML, printHTML, runHeadHTML, displayHTML, portfolioDraft, pfDefaultCaption } from './print.js';
+import { renderPortfolio, portfolioPDF } from './portfolio.js';
+import { LESSON } from './lesson-data.js';
 import { summaryPDF, fullPDF } from './pdf.js';
 import { mainSVG, prismSVG } from './stand.js';
 import { buildDemo, demoImages } from './demo.js';
@@ -108,7 +110,7 @@ async function render() {
   const view = document.getElementById('view');
   const p = progress();
   const h = has();
-  const views = { guide: G.guidePage, home: () => V.home(p), m1: () => V.m1(h.artwork), m2: V.m2, m3: V.m3, m4: V.m4, m5: V.m5, m6: V.m6, m7: () => V.m7(h), m8: V.m8 };
+  const views = { guide: G.guidePage, home: () => V.home(p), m1: () => V.m1(h.artwork), m2: V.m2, m3: V.m3, m4: V.m4, m5: V.m5, m6: V.m6, m7: () => V.m7(h), m8: () => V.m8(h) };
   view.innerHTML = views[route]();
   const showArt = ['m2', 'm3', 'm4', 'm5', 'm6', 'm7'].includes(route);
   document.body.classList.toggle('with-art', showArt);
@@ -179,6 +181,7 @@ async function onUpload(e) {
   try {
     if (key === 'artwork') await store.putImage('artwork', await store.compress(f, 1800, 0.88));
     else if (key === 'coverCustom') await store.putImage('coverCustom', await store.compress(f, 2000, 0.92));
+    else if (key === 'evidence') { await store.putImage('evidence', await store.compress(f, 1600, 0.86)); if (![1, 2, 3, 4].some((i) => S.state.pf[`p${i}`] === '自選照片')) S.state.pf.p4 = '自選照片'; }
     else {
       // 手繪原始照片：8 MB 以內原檔保存；過大才等比縮小（不改變內容）
       const keep = f.size <= 8 * 1024 * 1024 && f.type !== 'image/gif' ? f : await store.compress(f, 3200, 0.95);
@@ -253,14 +256,24 @@ const ACT = {
   },
   dlQR1: async () => dlQR(S.state.share.songUrl, '歌曲QR'),
   // 輸出
-  previewSummary: async () => previewSheet('summary'),
-  previewFull: async () => previewSheet('full'),
+  previewDisplay: async () => previewSheet('display'),
+  previewPortfolio: async () => previewPortfolio(),
   previewStand: async () => previewSheet('stand'),
   previewPrism: async () => previewSheet('prism'),
   previewPrismB4: async () => previewSheet('prismB4'),
-  pdfSummary: async (a) => makePDF('summary', a),
-  pdfFull: async (a) => makePDF('full', a),
-  printSummary: async () => printHTML('summary', summaryHTML(S.state, await printImgs())),
+  pdfDisplay: async (a) => makePDF('display', a),
+  pdfPortfolio: async (a) => makePortfolio(a),
+  printDisplay: async () => printHTML('summary', displayHTML(S.state, await printImgs())),
+  pfDraft: async () => {
+    const pf = S.state.pf, d = portfolioDraft(S.state);
+    const filled = ['overview', 'learning', 'reflection'].filter((k) => (pf[k] || '').trim());
+    if (filled.length) {
+      const ok = await modal({ title: '要覆蓋已寫的內容嗎？', body: '<p>成果概述、學習內容、心得與省思已經有內容。帶入草稿會<b>取代</b>這些文字。</p>', actions: [{ label: '取消', value: false, cls: 'ghost' }, { label: '只補空白的欄位', value: 'blank', cls: 'ghost' }, { label: '全部取代', value: true }] });
+      if (!ok) return;
+      for (const k of Object.keys(d)) if (ok === true || !(pf[k] || '').trim()) pf[k] = d[k];
+    } else Object.assign(pf, d);
+    changed(); rerender(); toast('已帶入草稿，請改成自己的話', 'ok');
+  },
   printFull: async () => printHTML('full', fullHTML(S.state, await printImgs())),
   printStand: async () => printHTML('stand', `<div class="diesheet">${mainSVG(await standData())}</div>`),
   printPrism: async () => printHTML('stand', `<div class="diesheet">${prismSVG(await standData())}</div>`),
@@ -317,8 +330,8 @@ async function printImgs() {
 let pdfBusy = false;
 function pdfName(kind) {
   const b = S.state.basic, sh = S.state.share;
-  const who = sh.hidePersonal ? (sh.publicName || '') : [b.className, b.seat && `${b.seat}號`, b.name].filter(Boolean).join('');
-  return `從畫到歌_${kind === 'summary' ? 'A4精華版' : '完整學習歷程'}_${fileSafe(who || '未署名')}.pdf`;
+  const who = sh.hidePersonal && kind !== 'portfolio' ? (sh.publicName || '') : [b.className, b.seat && `${b.seat}號`, b.name].filter(Boolean).join('');
+  return `從畫到歌_${{ display: 'A4平面展示版', portfolio: '課程學習成果檔案', full: '完整學習歷程' }[kind] || kind}_${fileSafe(who || '未署名')}.pdf`;
 }
 async function makePDF(kind, btn) {
   if (pdfBusy) return toast('PDF 製作中，請稍候');
@@ -327,8 +340,8 @@ async function makePDF(kind, btn) {
   pdfBusy = true;
   const label = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = '製作中…'; }
   try {
-    const html = kind === 'summary' ? summaryHTML(S.state, await printImgs()) : fullHTML(S.state, await printImgs());
-    const r = kind === 'summary' ? await summaryPDF(html) : await fullPDF(html, runHeadHTML(S.state));
+    const html = kind === 'display' ? displayHTML(S.state, await printImgs()) : fullHTML(S.state, await printImgs());
+    const r = kind === 'display' ? await summaryPDF(html) : await fullPDF(html, runHeadHTML(S.state));
     window.__p2s.lastPDF = { kind, pages: r.pages, size: r.blob.size, name: pdfName(kind) };
     download(r.blob, pdfName(kind));
     toast(`已產生 PDF（${r.pages} 頁）`, 'ok');
@@ -345,14 +358,63 @@ async function standData() {
   const dk = imgs.drawingAdjusted || imgs.drawingOriginal;
   return { drawing: dk ? await toDataUrl(dk) : null, artwork: imgs.artwork ? await toDataUrl(imgs.artwork) : null, cover: await coverSrc(1500), front: imgs.coverCustom ? await toDataUrl(imgs.coverCustom) : null, title: s.song.title, name: s.share.publicName || '', artRef: s.basic.artist || s.basic.title ? `原作靈感：${s.basic.artist || ''}《${s.basic.title || ''}》` : '', concept: (s.song.concept || '').trim(), drawingConcept: (s.drawing.concept || '').trim(), author: s.share.hidePersonal ? (s.share.publicName || '') : (s.basic.name || s.share.publicName || ''), art: { artist: s.basic.artist, title: s.basic.title, year: s.basic.year, medium: s.basic.medium, size: s.basic.size, collection: s.basic.collection, imageSource: s.basic.imageSource, sourceUrl: s.basic.sourceUrl }, songUrl: s.share.songUrl, resultUrl: s.share.resultUrl };
 }
+// 課程學習成果檔案（學校格式）
+async function portfolioData() {
+  const st = S.state, b = st.basic, pf = st.pf, P = LESSON.portfolio;
+  const pic = { '鑑賞的原作': imgs.artwork, '手繪原始照片': imgs.drawingOriginal, '校正後手繪': imgs.drawingAdjusted || imgs.drawingOriginal, 'CD 封面': null, '自選照片': imgs.evidence };
+  const photos = [];
+  for (const i of [1, 2, 3, 4]) {
+    const k = pf[`p${i}`];
+    const src = k === 'CD 封面' ? await coverSrc(1200) : pic[k] ? await toDataUrl(pic[k]) : null;
+    photos.push({ src, cap: src ? ((pf[`c${i}`] || '').trim() || pfDefaultCaption(st, k)) : (pf[`c${i}`] || '').trim() });
+  }
+  const cls = (b.className || '').trim();
+  return {
+    subject: P.subject, unit: `${LESSON.title}（${LESSON.unit}）`, grade: P.grade,
+    courseTime: (pf.courseTime || '').trim() || P.term, teacher: (pf.teacher || '').trim() || P.teacher,
+    student: (b.name || '').trim(), cls: cls.replace(/^高一(\d+)班$/, (m, n) => `1${String(n).padStart(2, '0')}班`), seat: (b.seat || '').trim(),
+    overview: (pf.overview || '').trim(), learning: (pf.learning || '').trim(), reflection: (pf.reflection || '').trim(), photos,
+  };
+}
+const pfInk = () => (S.state.pf.ink === '黑色' ? '#222222' : '#1d3f9b');
+function pfMissing(d) {
+  const m = [];
+  if (!d.student || !d.cls || !d.seat) m.push('學生姓名、班級、座號（在「01 選作品」最上方）');
+  if (!d.overview) m.push('二、成果概述'); if (!d.learning) m.push('三、學習內容'); if (!d.reflection) m.push('四、心得與省思');
+  if (!d.photos.some((p) => p.src)) m.push('五、佐證資料（至少 1 張照片）');
+  return m;
+}
+async function makePortfolio(btn) {
+  if (pdfBusy) return toast('PDF 製作中，請稍候');
+  pdfBusy = true;
+  const label = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = '製作中…'; }
+  try {
+    const d = await portfolioData();
+    const miss = pfMissing(d); if (miss.length) toast('提醒：還沒填 ' + miss.join('、'), 'warn');
+    const r = await portfolioPDF(d, pfInk());
+    const name = pdfName('portfolio');
+    window.__p2s.lastPDF = { kind: 'portfolio', pages: r.pages, size: r.blob.size, name, overflow: r.overflow };
+    download(r.blob, name);
+    toast(`已產生課程學習成果檔案（${r.pages} 頁）${r.overflow.length ? '；' + r.overflow.join('、') + ' 字數太多，有部分文字放不下，請精簡' : ''}`, r.overflow.length ? 'warn' : 'ok');
+  } catch (e) { console.warn(e); toast('PDF 製作失敗：' + e.message, 'warn'); }
+  finally { pdfBusy = false; if (btn) { btn.disabled = false; btn.textContent = label; } }
+}
+async function previewPortfolio() {
+  const d = await portfolioData();
+  const { pages, overflow } = await renderPortfolio(d, pfInk());
+  const miss = pfMissing(d);
+  const warn = [miss.length ? `<p class="warn">還沒填：${miss.join('、')}</p>` : '', overflow.length ? `<p class="warn">${overflow.join('、')} 字數太多，有部分文字放不下，請精簡。</p>` : ''].join('');
+  const v = await modal({ title: '課程學習成果檔案預覽（A4 兩頁）', body: `${warn}<div class="sheetprev portfolio">${pages.map((c, i) => `<img src="${c.toDataURL('image/jpeg', 0.82)}" alt="第 ${i + 1} 頁">`).join('')}</div>`, wide: true, actions: [{ label: '返回修改', value: null, cls: 'ghost' }, { label: '下載 PDF', value: 'pdf' }] });
+  if (v === 'pdf') makePortfolio();
+}
 async function previewSheet(kind) {
   let html;
-  if (kind === 'summary') html = summaryHTML(S.state, await printImgs());
+  if (kind === 'display') html = displayHTML(S.state, await printImgs());
   else if (kind === 'full') html = fullHTML(S.state, await printImgs());
   else if (kind === 'prismB4') html = `<div class="diesheet b4">${prismSVG(await standData(), 'B4')}</div>`;
   else html = `<div class="diesheet">${(kind === 'prism' ? prismSVG : mainSVG)(await standData())}</div>`;
-  const act = { summary: 'printSummary', full: 'printFull', stand: 'printStand', prism: 'printPrism', prismB4: 'printPrismB4' }[kind];
-  const v = await modal({ title: { summary: 'A4 精華版預覽', full: 'A4 完整學習歷程預覽', stand: '一體式背腳展架刀模預覽（需卡紙）', prism: 'A4 直立三角柱展架預覽（影印紙即可）', prismB4: 'B4 直立三角柱展架預覽（影印紙即可）' }[kind], body: `<div class="sheetprev ${kind}">${html}</div>${kind === 'stand' || kind === 'prism' || kind === 'prismB4' ? '<p class="note">列印時請選「實際大小／100%」，不要選「符合頁面」。印出後先用校正尺確認 50 mm。尚未經實體測試。</p>' : ''}`, wide: true, actions: [{ label: '關閉', value: null, cls: 'ghost' }, ...(kind === 'summary' || kind === 'full' ? [{ label: '列印', value: 'p', cls: 'ghost' }, { label: '下載 PDF', value: 'pdf' }] : [{ label: '列印／另存 PDF', value: 'p' }])] });
+  const act = { display: 'printDisplay', full: 'printFull', stand: 'printStand', prism: 'printPrism', prismB4: 'printPrismB4' }[kind];
+  const v = await modal({ title: { display: 'A4 平面展示版預覽', full: 'A4 完整學習歷程預覽', stand: '一體式背腳展架刀模預覽（需卡紙）', prism: 'A4 直立三角柱展架預覽（影印紙即可）', prismB4: 'B4 直立三角柱展架預覽（影印紙即可）' }[kind], body: `<div class="sheetprev ${kind}">${html}</div>${kind === 'stand' || kind === 'prism' || kind === 'prismB4' ? '<p class="note">列印時請選「實際大小／100%」，不要選「符合頁面」。印出後先用校正尺確認 50 mm。尚未經實體測試。</p>' : ''}`, wide: true, actions: [{ label: '關閉', value: null, cls: 'ghost' }, ...(kind === 'display' || kind === 'full' ? [{ label: '列印', value: 'p', cls: 'ghost' }, { label: '下載 PDF', value: 'pdf' }] : [{ label: '列印／另存 PDF', value: 'p' }])] });
   if (v === 'p') ACT[act]();
   if (v === 'pdf') makePDF(kind);
 }

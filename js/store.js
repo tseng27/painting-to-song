@@ -52,6 +52,7 @@ export function blankState() {
     drawing: { prep: {}, adjust: { rot: 0, fine: 0, zoom: 1, dx: 0, dy: 0 } },
     cover: { layout: 'museum', font: 'serif', size: 100, color: '#1d1d1b', bg: '#f4f1ea', pos: 'bottom', margin: 10, border: true },
     reflect: { vocab: {}, ai: [] },
+    pf: { courseTime: '', teacher: '', overview: '', learning: '', reflection: '', ink: '藍色', p1: '鑑賞的原作', p2: '手繪原始照片', p3: 'CD 封面', p4: '', c1: '', c2: '', c3: '', c4: '' },
     share: { songUrl: '', resultUrl: '', publicName: '', hidePersonal: false },
   };
 }
@@ -130,7 +131,7 @@ export function blobToDataURL(blob) {
 export async function dataURLToBlob(u) { const r = await fetch(u); return r.blob(); }
 
 // ───── JSON 備份 ─────
-export const IMAGE_KEYS = ['artwork', 'drawingOriginal', 'drawingAdjusted', 'coverCustom'];
+export const IMAGE_KEYS = ['artwork', 'drawingOriginal', 'drawingAdjusted', 'coverCustom', 'evidence'];
 export async function exportBackup(state) {
   const images = {};
   for (const k of IMAGE_KEYS) { const b = await getImage(k); if (b) images[k] = await blobToDataURL(b); }

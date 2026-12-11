@@ -4,6 +4,8 @@ import { LESSON, MODULES, REASONS, ELEMENTS, PRINCIPLES, PRINCIPLE_VOCAB, INTERP
 import { principleText, principleHasEvidence, styleDraft } from './text.js';
 import { principleSVG } from './svg-principles.js';
 import { MAIN, PRISM, mainGeometry, prismGeometry } from './stand.js';
+import { PF_SOURCES } from './print.js';
+import { PF_LIMITS } from './portfolio.js';
 
 const st = () => S.state;
 const mode = (k) => st().modes[k] || 'B';
@@ -377,9 +379,8 @@ function range(path, label, min, max, step, unit) {
 }
 
 // ═════ 08 學習省思與成果輸出 ═════
-export function m8() {
+export function m8(has = {}) {
   const s = st(); const ai = s.reflect.ai.length ? s.reflect.ai : [{}];
-  const g = mainGeometry(MAIN), pg = prismGeometry(PRISM);
   return `${head('m8')}
   <div class="card">${tag('core')}<h2>學習省思</h2><p class="hint">簡短具體就好，可以先選詞彙再補一句話。</p>
     ${REFLECT.questions.map((q, i) => `<div class="grp"><h4>${i + 1}. ${q.label}</h4>${chips(`reflect.vocab.${q.id}`, q.vocab)}${field(`reflect.${q.id}`, '補充說明', { type: 'textarea', rows: 2 })}</div>`).join('')}
@@ -399,11 +400,24 @@ export function m8() {
       <p class="note">繳交給老師的 A4 成果請保持<b>不勾選</b>，頁首會印出班級、座號、姓名。個資保護：公開展示時不要公開班級、座號及完整姓名。</p>
     </div>
   </div>
+  <section class="card portfolio" id="portfolio">${tag('core')}<h2>課程學習成果檔案（完整版）</h2>
+    <p class="hint">學校統一格式：A4 兩頁，一、基本資料／二、成果概述／三、學習內容／四、心得與省思／五、佐證資料。班級、座號、姓名會從「01 選作品」最上方帶入。</p>
+    <div class="grid2">${field('pf.courseTime', '課程時間', { placeholder: LESSON.portfolio.term })}${field('pf.teacher', '指導教師', { placeholder: LESSON.portfolio.teacher || '老師姓名' })}</div>
+    <div class="row"><button type="button" class="btn ghost" data-act="pfDraft">用我前面寫的內容帶入草稿</button><span class="hint">只整理你在 01～08 自己寫過的內容，不會替你編故事；帶入後請改成自己的話。</span></div>
+    ${field('pf.overview', `二、成果概述（建議 ${PF_LIMITS.overview} 字內）`, { type: 'textarea', rows: 4, hint: '用一小段話，介紹這堂課學了什麼，以及完成了什麼作品。' })}
+    ${field('pf.learning', `三、學習內容（建議 ${PF_LIMITS.learning} 字內）`, { type: 'textarea', rows: 7, hint: '用自己的順序，記錄從開始到完成的學習過程。可以用 1. 2. 3. 條列。' })}
+    ${field('pf.reflection', `四、心得與省思（建議 ${PF_LIMITS.reflection} 字內）`, { type: 'textarea', rows: 5, hint: '這裡最重要的是你的真實想法，而不只是「我覺得很有趣」。' })}
+    <h3>五、佐證資料（4 張照片）</h3>
+    <div class="pfphotos">${[1, 2, 3, 4].map((i) => `<div class="pfph"><b>照片 ${i}</b>${field(`pf.p${i}`, '圖片來源', { type: 'select', options: PF_SOURCES })}${field(`pf.c${i}`, '照片說明', { placeholder: '空白時自動帶入預設說明' })}</div>`).join('')}</div>
+    <div class="row"><label class="btn file">${has.evidence ? '替換自選照片' : '上傳自選照片（上課過程、展架等）'}<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="evidence" hidden></label>${has.evidence ? '<button type="button" class="btn ghost danger" data-act="delImage" data-k="evidence">刪除自選照片</button>' : ''}</div>
+    <div class="grid2">${field('pf.ink', 'PDF 字跡顏色', { type: 'select', options: ['藍色', '黑色'] })}</div>
+  </section>
   <section class="card outputs" id="outputs">${tag('core')}<h2>成果輸出中心</h2>
-    <p class="hint">即使還沒全部完成，也可以先下載目前的學習成果。精華版會直接下載成 PDF；展架請按「列印」，紙張選 B4、縮放 100%（實際大小）。在上方貼上歌曲網址後，精華版與展架都會自動產生歌曲 QR Code。</p>
+    <p class="hint">PDF 會直接下載；展架請按「列印」，紙張選 B4、縮放 100%（實際大小）。在上方貼上歌曲網址後，展示版與展架都會自動產生歌曲 QR Code。</p>
     <div class="outgrid">
       ${out('A', 'CD 封面 PNG', '2000×2000 px 高解析圖片', 'dlCover')}
-      ${out('B', 'A4 學習成果精華版 PDF', '單頁：班級座號姓名、原畫與封面、四步驟摘要、歌曲 QR Code', 'pdfSummary', 'previewSummary')}
+      ${out('B', 'A4 平面展示版 PDF', '單頁：CD 封面、手繪作品、歌曲 QR Code、畫作參考資料、創作理念（同 B4 展架內容）', 'pdfDisplay', 'previewDisplay')}
+      ${out('C', '課程學習成果檔案 PDF', 'A4 兩頁：學校統一格式（完整版）', 'pdfPortfolio', 'previewPortfolio')}
       ${out('D3', 'B4 直立三角柱展架', 'B4 影印紙（257×364 mm），不用剪：摺三次、黏一次', 'printPrismB4', 'previewPrismB4')}
       ${out('G', '學習資料備份 JSON', '含圖片；可在其他裝置匯入', 'exportJSON')}
       ${out('H', 'Padlet 繳交內容', '一鍵複製文字，貼到 Padlet', 'copyPadlet', 'previewPadlet')}
@@ -428,8 +442,8 @@ export function m8() {
     <p class="kicker">最後一步</p><h2>完成！下載我的學習成果</h2>
     <div class="finwho" data-live="pdfWho">${pdfWho(s)}</div>
     <div class="finbtns">
-      <button type="button" class="finbtn" data-act="pdfSummary"><b>下載精華版 PDF</b><small>A4 單頁｜含班級、座號、姓名</small></button>
-      <button type="button" class="finbtn alt" data-act="pdfFull"><b>下載完整版 PDF</b><small>A4 多頁｜完整學習歷程</small></button>
+      <button type="button" class="finbtn" data-act="pdfPortfolio"><b>下載課程學習成果檔案 PDF</b><small>完整版｜A4 兩頁學校格式</small></button>
+      <button type="button" class="finbtn alt" data-act="pdfDisplay"><b>下載 A4 平面展示版 PDF</b><small>單頁｜同 B4 展架內容</small></button>
     </div>
     <p class="hint">下載後請依老師指定的方式繳交（例如上傳到 Google Classroom 或 Padlet）。網站不會自動幫你繳交。下載前可按上方「預覽」先檢查內容。</p>
   </section>`;

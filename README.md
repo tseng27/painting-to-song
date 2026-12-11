@@ -22,7 +22,8 @@ js/views.js           八個學習模組的畫面
 js/text.js            即時整理文字、AI 提示詞、Padlet 內容
 js/store.js           IndexedDB／localStorage 保存、圖片壓縮、JSON 備份
 js/cover.js           CD 封面編輯器（Canvas，五種版面，2000 px 輸出）
-js/print.js           A4 精華版／完整學習歷程版
+js/print.js           A4 平面展示版（同 B4 展架內容）與成果檔案草稿整理
+js/portfolio.js       國立屏北高中「課程學習成果檔案」A4 兩頁 PDF（學校格式）
 js/stand.js           A4 直立三角柱展架（影印紙、免裁切）與一體式背腳展架（SVG，mm 單位）
 js/svg-principles.js  十項形式原則的 SVG 示意
 js/qr.js              QR Code（qrcode-generator, MIT）
@@ -58,7 +59,7 @@ npx http-server -p 8080 -c-1 . &
 node tests/func.mjs      # 30 項功能測試
 node tests/print.mjs     # 產生四種 PDF 並檢查頁數
 node tests/guide.mjs     # 操作流程與範本頁（三種螢幕尺寸）
-node tests/pdf.mjs       # 直接下載 PDF：精華版 1 頁、完整版分頁、班級座號姓名、隱藏個資
+node tests/pdf.mjs       # 直接下載 PDF：A4 展示版 1 頁、課程學習成果檔案 2 頁、隱藏個資
 ```
 （測試需安裝 playwright。）
 

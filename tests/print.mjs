@@ -11,7 +11,7 @@ await p.evaluate(() => { const s = window.__p2s.S.state; s.share.songUrl = 'http
 await p.goto(U + '#m8'); await p.waitForTimeout(800);
 await p.evaluate(() => { window.print = () => {}; });
 const out = {};
-for (const [act, name] of [['printSummary', 'summary'], ['printFull', 'full'], ['printStand', 'stand'], ['printPrism', 'prism'], ['printPrismB4', 'prismB4']]) {
+for (const [act, name] of [['printDisplay', 'display'], ['printFull', 'full'], ['printStand', 'stand'], ['printPrism', 'prism'], ['printPrismB4', 'prismB4']]) {
   await p.evaluate((a) => window.__p2s.ACT[a](), act); await p.waitForTimeout(1700);
   const ov = await p.evaluate(() => { const s = document.querySelector('#print-root .sheet'); if (!s) return null; const kids = [...s.children]; const bottom = Math.max(...kids.map((k) => k.getBoundingClientRect().bottom)); return { sheetBottom: s.getBoundingClientRect().bottom, contentBottom: bottom, over: [...s.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 2 && getComputedStyle(e).overflow !== 'visible').length }; });
   await p.evaluate(() => document.body.classList.add('printing'));

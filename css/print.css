@@ -94,3 +94,28 @@
 .guideprint .grefs{font-size:7.8pt;color:#1f5568;margin:.5mm 0 0}
 
 .runhead{display:flex;justify-content:space-between;font-family:"Noto Sans TC",sans-serif;font-size:7.5pt;color:#6b665c;border-bottom:.5pt solid #bbb;padding:0 0 1mm;background:#fff}
+/* A4 平面展示版（內容同 B4 展架） */
+.sheet.display{gap:4mm;padding:13mm 15mm 11mm}
+.display .dh{border-bottom:1.2pt solid #1d1d1b;padding-bottom:2.5mm;display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:6mm}
+.display .dh .kicker{grid-column:1/-1;font-size:7.5pt;color:#6b665c;margin:0 0 1mm}
+.display .dh h1{font-size:24pt}
+.display .dh .by{margin:0;font-size:9pt;color:#6b665c}
+.display .dh .by b{font-family:"Noto Serif TC",serif;font-size:13pt;color:#1d1d1b;border-bottom:.6pt solid #1d1d1b;padding:0 1.5mm}
+.dhero{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.pa.big .pbox,.pa.big .pa-empty{height:82mm;background:#f3f1ec}
+.dsong{display:grid;grid-template-columns:1fr 30mm;gap:5mm;align-items:center;background:#faf8f3;border-left:2pt solid #1f5568;padding:2.5mm 4mm}
+.dsong .small{font-size:8pt;color:#4b4842;margin:1mm 0 0}
+.dsong .pq{width:28mm}
+.dref{display:grid;grid-template-columns:58mm 1fr auto;gap:4mm;align-items:start;border-top:.4pt solid #ccc;padding-top:3mm}
+.pa.dimg .pbox,.pa.dimg .pa-empty{height:40mm}
+.pa.dimg figcaption{display:none}
+.dt{border-collapse:collapse;font-size:8.6pt;width:100%;margin-top:4mm}
+.dt th{text-align:left;color:#6b665c;font-weight:700;padding:.6mm 3mm .6mm 0;white-space:nowrap;vertical-align:top}
+.dt td{padding:.6mm 0;border-bottom:.3pt solid #e2ddd2}
+.pq.sm{width:22mm;margin-top:4mm}
+.dconcept{flex:1;min-height:0;overflow:hidden}
+.dconcept p{font-size:8.8pt;line-height:1.6}
+.dconcept p b{display:inline-block;color:#fff;background:#1f5568;font-size:7.5pt;padding:0 1.6mm;border-radius:1mm;margin-right:2mm}
+.sheetprev.portfolio img{width:100%;display:block;border:1px solid #ddd;margin-bottom:10px}
+.dsong .pq svg{width:28mm;height:28mm}
+.pq.sm svg{width:22mm;height:22mm}

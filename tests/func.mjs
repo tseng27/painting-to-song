@@ -110,6 +110,10 @@ await p.fill('#f-share-songUrl', 'https://suno.com/song/abc'); await p.waitForTi
 const [dq] = await Promise.all([p.waitForEvent('download'), p.click('[data-live=songQR] [data-act=dlQR1]')]); await dq.saveAs('/tmp/qr1.png');
 ok('歌曲 QR Code 圖片下載', fs.statSync('/tmp/qr1.png').size > 1000);
 ok('已移除學習成果 QR Code', !(await p.$('#f-share-resultUrl')) && !(await p.$('[data-act=dlQR2]')));
+await p.click('[data-act=pfDraft]'); await p.waitForTimeout(400);
+const pfd = await p.evaluate(() => window.__p2s.S.state.pf);
+ok('成果檔案可用自己寫過的內容帶入草稿', pfd.overview.includes('測試藝術家') && /^1\. /.test(pfd.learning), pfd.overview.slice(0, 40));
+ok('成果輸出中心只有 A、B、C、D3、G、H', (await p.$$eval('.outputs .code', (e) => e.map((x) => x.textContent).join(','))) === 'A,B,C,D3,G,H');
 await p.click('[data-act=copyPadlet]'); await p.waitForTimeout(200);
 const pad = await p.evaluate(() => navigator.clipboard.readText());
 ok('Padlet 繳交內容一鍵複製', ['藝術作品資料', '藝術鑑賞摘要', '歌曲名稱', 'Style', '歌曲網址', '手繪作品創作理念', 'CD 封面設計省思', 'AI 使用說明', '學習省思'].every((x) => pad.includes(x)));
@@ -129,10 +133,13 @@ await p.setInputFiles('#importfile', '/tmp/backup.json'); await p.click('.modal 
 await p.reload(); await ready();
 const restored = await p.evaluate(async () => [window.__p2s.S.state.basic.artist, !!(await window.__p2s.store.getImage('artwork'))]);
 ok('JSON 匯入恢復文字與圖片', restored[0] === '測試藝術家' && restored[1]);
-// 未完成時也能輸出：空白狀態產生精華版
+// 未完成時也能輸出：空白狀態預覽 A4 展示版與課程學習成果檔案
 await p.evaluate(async () => { await window.__p2s.store.clearAll(); });
 await p.reload(); await ready(); await p.goto(U + '#m8'); await ready();
-await p.click('[data-act=previewSummary]'); await p.waitForTimeout(500);
-ok('資料全空時仍可預覽／輸出精華版', !!(await p.$('.sheetprev .sheet')));
+await p.click('[data-act=previewDisplay]'); await p.waitForTimeout(500);
+ok('資料全空時仍可預覽 A4 平面展示版', !!(await p.$('.sheetprev .sheet.display')));
+await p.click('.modal .btn.ghost'); await p.waitForTimeout(300);
+await p.click('[data-act=previewPortfolio]'); await p.waitForSelector('.modal .sheetprev.portfolio img');
+ok('資料全空時仍可預覽課程學習成果檔案', (await p.locator('.modal .sheetprev.portfolio img').count()) === 2);
 console.log(JSON.stringify({ R, errs }, null, 1));
 await b.close();
