@@ -23,7 +23,7 @@ js/text.js            即時整理文字、AI 提示詞、Padlet 內容
 js/store.js           IndexedDB／localStorage 保存、圖片壓縮、JSON 備份
 js/cover.js           CD 封面編輯器（Canvas，五種版面，2000 px 輸出）
 js/print.js           A4 精華版／完整學習歷程版
-js/stand.js           A4 一體式背腳展架與三角帳篷刀模（SVG，mm 單位）
+js/stand.js           A4 直立三角柱展架（影印紙、免裁切）與一體式背腳展架（SVG，mm 單位）
 js/svg-principles.js  十項形式原則的 SVG 示意
 js/qr.js              QR Code（qrcode-generator, MIT）
 js/guide.js           學生操作流程與範本（#guide 頁與各步驟按鈕）

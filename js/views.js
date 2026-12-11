@@ -3,7 +3,7 @@ import { S, esc, field, chips, details, arr, txt, getPath } from './ui.js';
 import { LESSON, MODULES, REASONS, ELEMENTS, PRINCIPLES, PRINCIPLE_VOCAB, INTERPRET, JUDGE, MUSIC, TRANSLATIONS, DRAWING_PREP, REFLECT, COVER_LAYOUTS, COVER_FONTS, AI_TOOLS } from './lesson-data.js';
 import { principleText, principleHasEvidence, styleDraft } from './text.js';
 import { principleSVG } from './svg-principles.js';
-import { MAIN, TENT, mainGeometry, tentGeometry } from './stand.js';
+import { MAIN, PRISM, mainGeometry, prismGeometry } from './stand.js';
 
 const st = () => S.state;
 const mode = (k) => st().modes[k] || 'B';
@@ -374,7 +374,7 @@ function range(path, label, min, max, step, unit) {
 // ═════ 08 學習省思與成果輸出 ═════
 export function m8() {
   const s = st(); const ai = s.reflect.ai.length ? s.reflect.ai : [{}];
-  const g = mainGeometry(MAIN), tg = tentGeometry(TENT);
+  const g = mainGeometry(MAIN), pg = prismGeometry(PRISM);
   return `${head('m8')}
   <div class="card">${tag('core')}<h2>學習省思</h2><p class="hint">簡短具體就好，可以先選詞彙再補一句話。</p>
     ${REFLECT.questions.map((q, i) => `<div class="grp"><h4>${i + 1}. ${q.label}</h4>${chips(`reflect.vocab.${q.id}`, q.vocab)}${field(`reflect.${q.id}`, '補充說明', { type: 'textarea', rows: 2 })}</div>`).join('')}
@@ -398,13 +398,13 @@ export function m8() {
     </div>
   </div>
   <section class="card outputs" id="outputs">${tag('core')}<h2>成果輸出中心</h2>
-    <p class="hint">即使還沒全部完成，也可以先下載目前的學習成果。兩份 A4 成果會直接下載成 PDF 檔；刀模請用「列印」，紙張 A4、縮放 100%。</p>
+    <p class="hint">即使還沒全部完成，也可以先下載目前的學習成果。兩份 A4 成果會直接下載成 PDF 檔；展架請用「列印」，紙張 A4、縮放 100%（實際大小）。</p>
     <div class="outgrid">
       ${out('A', 'CD 封面 PNG', '2000×2000 px 高解析圖片', 'dlCover')}
       ${out('B', 'A4 學習成果精華版 PDF', '單頁：班級座號姓名、原畫與封面、四步驟摘要、QR Code', 'pdfSummary', 'previewSummary')}
       ${out('C', 'A4 完整學習歷程版 PDF', '依內容自動分頁：鑑賞、AI 紀錄、歌與畫', 'pdfFull', 'previewFull')}
-      ${out('D', 'A4 立體展示刀模', '一體式背腳展架（原型）', 'printStand', 'previewStand')}
-      ${out('D2', '備用：三角帳篷式刀模', '一體式結構測試失敗時使用', 'printTent', 'previewTent')}
+      ${out('D', 'A4 直立三角柱展架', '一般影印紙即可，不用剪：摺三次、黏一次', 'printPrism', 'previewPrism')}
+      ${out('D2', '進階：一體式背腳展架', '需卡紙與裁切（原型）', 'printStand', 'previewStand')}
       ${out('E', '歌曲 QR Code 圖片', 'PNG，1024 px', 'dlQR1')}
       ${out('F', '學習成果 QR Code 圖片', 'PNG，1024 px', 'dlQR2')}
       ${out('G', '學習資料備份 JSON', '含圖片；可在其他裝置匯入', 'exportJSON')}
@@ -412,26 +412,28 @@ export function m8() {
     </div>
   </section>
   <section class="card stand">${tag('ext')}<h2>實體展示｜A4 紙製立體展架</h2>
-    <p class="note"><b>這是尚未經實體測試的原型刀模。</b>請老師先用 180～200 g/m² 卡紙試印、試組；不能保證結構穩固。</p>
     <div class="grid2">
-      <div><h3>一體式背腳展架</h3><ul class="plain small">
-        <li>作品 120×120 mm，上、左、右三邊裁切，下緣與標籤台相連（不摺）。</li>
-        <li>兩側肩部以上的紙（背腳）向後翻成支架，頂端舌片插入底板插槽鎖定。</li>
-        <li>標籤台 ${MAIN.plinth} mm 高，放歌名、署名與兩個 QR Code（含靜區 28 mm，碼區約 23 mm）。</li>
-        <li>設計後傾 ${MAIN.lean}°，作品頂端離桌約 ${g.topH.toFixed(0)} mm，底板插槽距摺線 ${g.d.toFixed(1)} mm。</li></ul>
+      <div><h3>A4 直立三角柱展架（建議使用）</h3>
+        <p class="small"><b>一般 A4 影印紙就能做，不用剪刀</b>：印出來、摺三次、黏一次，立起來就是三角柱。</p>
+        <ol class="small">
+          <li>用 A4 影印紙，選「實際大小 100%」列印（按上方 D）。</li>
+          <li>把紙橫放，沿三條藍色直線向背面摺，印刷面朝外，用指甲壓實。</li>
+          <li>最右邊的黏貼舌片塗膠水或貼雙面膠，黏在正面左緣的內側。</li>
+          <li>立起來：CD 封面那一面朝向觀眾。</li></ol>
         <table class="checks-t"><tbody>
-          <tr><td>裁切後仍為一體</td><td>✓ 作品僅三邊裁切；背腳經肩部、底板經標籤台下緣相連</td></tr>
-          <tr><td>QR Code 不被遮擋</td><td>✓ 標籤台在作品正下方朝向觀眾，背腳位於兩側後方</td></tr>
-          <tr><td>重心在底座內（計算估計）</td><td>${g.ok.comInside ? '✓' : '✗'} 估計重心在正面後方約 ${g.comX.toFixed(0)} mm，支撐深度 ${g.d.toFixed(0)} mm</td></tr>
-          <tr><td>背腳可以碰到底板</td><td>${g.ok.legReaches ? '✓' : '✗'} 背腳長 ${g.L} mm</td></tr>
-          <tr><td>不超出 A4、方向正確</td><td>✓ 全部在 210×297 mm 內；作品上方朝紙張上緣，立起後為正向</td></tr>
-          <tr><td>實體測試</td><td>未測：需老師試印確認（特別是作品下緣是否會向後彎）</td></tr>
+          <tr><td>尺寸</td><td>直立正三角柱：高 ${pg.height} mm、每面寬 ${PRISM.face} mm</td></tr>
+          <tr><td>第 1 面（正面）</td><td>CD 封面 ${PRISM.cover}×${PRISM.cover} mm、歌名、署名、原作靈感</td></tr>
+          <tr><td>第 2 面</td><td>兩個 QR Code（各 ${PRISM.qr} mm，比較好掃）</td></tr>
+          <tr><td>第 3 面</td><td>作品說明（創作理念）、組裝方式與校正尺</td></tr>
+          <tr><td>方向</td><td>✓ 圖文都轉成直立方向，站起來後是正的</td></tr>
+          <tr><td>需要裁切</td><td>不需要（整張 A4 就是展開圖）</td></tr>
+          <tr><td>實體測試</td><td>未測：請老師先試印一張確認</td></tr>
         </tbody></table>
       </div>
-      <div><h3>備用：三角帳篷式</h3><ul class="plain small">
-        <li>背面 ${TENT.back} mm、正面 ${TENT.front} mm、底面 ${TENT.base} mm、舌片 ${TENT.tab} mm，合計 ${tg.total} mm。</li>
-        <li>QR Code 放在作品兩側，不壓到畫面。</li>
-        <li>正面後傾約 ${tg.tilt.toFixed(0)}°，底面深 ${TENT.base} mm。</li></ul>
+      <div><h3>進階：一體式背腳展架（需卡紙）</h3><ul class="plain small">
+        <li>作品 120×120 mm 立起，需要 180～200 g/m² 卡紙與美工刀裁切。</li>
+        <li>背腳向後翻成支架，舌片插入底板插槽；設計後傾 ${MAIN.lean}°。</li>
+        <li>重心估計：${g.ok.comInside ? '✓ 在底座內' : '✗ 超出底座'}；尚未經實體測試，不保證穩固。</li></ul>
         <div class="assembly">${assemblySVG()}</div>
       </div>
     </div>
