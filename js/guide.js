@@ -9,7 +9,7 @@ const nl = (s) => esc(s).replace(/\n/g, '<br>');
 
 export const FLOW = {
   m1: {
-    steps: ['從課本第四課〈臺灣美術・海闊天空〉選一件你喜歡或有感受的作品。', '按「選擇圖片」，上傳清晰的作品圖片或自己拍的課本照片。', '填寫藝術家、作品名稱等資料；不確定的寫「待查證」。', '點選「選擇這幅作品的原因」，再用一句話補充。'],
+    steps: ['從課本第四單元〈臺灣美術．海闊天空〉（P.82–105）選一件你喜歡或有感受的作品。', '按「選擇圖片」，上傳清晰的作品圖片或自己拍的課本照片。', '填寫藝術家、作品名稱等資料；不確定的寫「待查證」。', '點選「選擇這幅作品的原因」，再用一句話補充。'],
     done: '上傳圖片，並填好藝術家或作品名稱。',
     tip: '圖片上傳一次就好，之後每一步都會在左側（手機在上方）顯示。',
     example: () => `${T.artLine(D)}\n選擇原因：${D.basic.reasons.join('、')}\n${D.basic.reasonText}`,
@@ -62,7 +62,7 @@ export function sectionHTML(id, { link = true } = {}) {
   const m = MODULES.find((x) => x.id === id); const f = FLOW[id];
   let ex = ''; try { ex = f.example(); } catch { ex = ''; }
   return `<section class="gsec" id="g-${id}">
-    <header><span class="gno">${m.no}</span><div><h2>${m.name}</h2><p class="hint">${m.time}｜${m.q}</p></div>${link ? `<a class="btn small primary" href="#${id}">前往這一步 →</a>` : ''}</header>
+    <header><span class="gno">${m.no}</span><div><h2>${m.name}</h2><p class="hint">${m.time}｜${m.q}</p><p class="grefs">${(m.refs || []).map((k) => LESSON.refs[k]).filter(Boolean).map((r) => `課本 ${esc(r.page)} ${esc(r.label)}`).join('　')}</p></div>${link ? `<a class="btn small primary" href="#${id}">前往這一步 →</a>` : ''}</header>
     <div class="gcols">
       <div><h3>操作步驟</h3><ol class="gsteps">${f.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
         <p class="gdone"><b>完成標準</b>${f.done}</p><p class="note">${f.tip}</p></div>
@@ -86,5 +86,6 @@ export function guidePage() {
 
 export function guidePrintHTML() {
   return `<section class="flow guideprint"><header class="ph"><div><p class="kicker">${esc(LESSON.school)}｜${esc(LESSON.course)}｜${esc(LESSON.unit)}</p><h1>${esc(LESSON.title)}｜學生操作流程與範本</h1></div></header>
+  <p class="small">教材來源：${esc(LESSON.textbook)}　${LESSON.sources.map((x) => `${esc(x.unit)}（${esc(x.page)}，${esc(x.role)}）`).join('；')}</p>
   ${MODULES.map((m) => sectionHTML(m.id, { link: false })).join('')}</section>`;
 }

@@ -157,7 +157,7 @@ ${finalOrAuto(st, 'judge', judgeText(st)) || '（未完成）'}`;
 ・不要捏造藝術家生平、作品年代、媒材或典藏資料；不確定時請直接說「需要查證」。
 ・不要直接替我重寫整份答案。
 ・請使用繁體中文，語氣像一位友善的高中美術老師。
-・本課程參考：${LESSON.refs.elements.page}美的形式元素（色彩、造形、構成、光影、材質／媒材、創作形式）、${LESSON.refs.principles.page}美的形式原則、${LESSON.refs.steps.page}藝術鑑賞四步驟。`;
+・本課程參考課本：${LESSON.refs.elements.page} 美的形式元素（色彩、造形、構成、光影、材質／媒材、創作形式）、${LESSON.refs.principles.page} 美的形式原則、${LESSON.refs.steps.page} 鑑賞活動（描述、分析、詮釋、判斷）、${LESSON.refs.meaning.page} 探尋藝術作品的內涵。`;
   if (mode === 'organize') return `你是一位高中美術老師。我是高一學生，文字表達比較困難。我已經實際觀看作品，並自己選擇了觀察到的特徵與感受，內容如下。
 
 ${body}

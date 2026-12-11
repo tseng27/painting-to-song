@@ -7,12 +7,12 @@ import { MAIN, TENT, mainGeometry, tentGeometry } from './stand.js';
 
 const st = () => S.state;
 const mode = (k) => st().modes[k] || 'B';
-const ref = (k) => { const r = LESSON.refs[k]; return r ? `<span class="ref">${esc(r.page)}｜${esc(r.label)}</span>` : ''; };
+export const refBadges = (keys = []) => keys.map((k) => LESSON.refs[k]).filter(Boolean).map((r) => `<span class="ref">課本 ${esc(r.page)}｜${esc(r.label)}</span>`).join('');
 const tag = (k) => `<span class="tag tag-${k}">${{ core: '核心必做', vocab: '參考詞彙', ext: '延伸探索', ai: 'AI 協助' }[k]}</span>`;
 
 export function head(id) {
   const m = MODULES.find((x) => x.id === id);
-  return `<header class="mhead"><button type="button" class="btn small guidebtn" data-act="showGuide" data-m="${id}">看這一步的做法與範本</button><p class="mno">${m.no}<span>${m.time}</span></p><h1>${m.name}${m.en ? ` <em>${m.en}</em>` : ''}</h1><p class="mq">${m.q}</p>${m.ref ? `<p class="refline">${ref(m.ref)}</p>` : ''}</header>`;
+  return `<header class="mhead"><button type="button" class="btn small guidebtn" data-act="showGuide" data-m="${id}">看這一步的做法與範本</button><p class="mno">${m.no}<span>${m.time}</span></p><h1>${m.name}${m.en ? ` <em>${m.en}</em>` : ''}</h1><p class="mq">${m.q}</p>${m.refs?.length ? `<p class="refline">${refBadges(m.refs)}</p>` : ''}</header>`;
 }
 
 export function modeBar(key) {
@@ -78,6 +78,9 @@ export function home(progress) {
       <tr><td>5′</td><td>聆聽歌曲與創作構思</td></tr><tr><td>25′</td><td>正方形手繪創作（約 12×12 cm）</td></tr><tr><td>10′</td><td>CD 封面設計</td></tr><tr><td>10′</td><td>成果整理與 PDF 輸出</td></tr>
       </tbody></table>
       <p class="hint">實體展架的列印與組裝由老師另行安排。</p>
+      <h2 style="margin-top:24px">教材來源</h2>
+      <table class="plan srcs"><tbody>${LESSON.sources.map((x) => `<tr><td>${esc(x.page)}</td><td>${esc(x.unit)}<br><small class="muted">${esc(x.role)}</small></td></tr>`).join('')}</tbody></table>
+      <p class="hint">${esc(LESSON.textbook)}。頁碼依課本目錄及各節起始頁整理。</p>
     </div>
     <div><h2>你的資料在哪裡？</h2>
       <ul class="plain">

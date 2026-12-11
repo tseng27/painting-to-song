@@ -51,7 +51,7 @@ export function summaryHTML(st, img) {
     </div>
     <div class="qrs">${qrFig(st.share.songUrl, '聆聽我的歌曲')}${qrFig(st.share.resultUrl, '閱讀我的學習成果')}</div>
   </div>
-  <footer class="pf">教材：${esc(LESSON.textbook)} ${esc(LESSON.unit)}｜作品圖片僅供課堂學習使用｜輸出日期 ${new Date().toLocaleDateString('zh-TW')}</footer>
+  <footer class="pf">教材：${esc(LESSON.textbook)} 第一單元 P.8–25、第二單元 P.46–49、第四單元 P.82–105、第七單元 P.210–211｜作品圖片僅供課堂學習使用｜輸出日期 ${new Date().toLocaleDateString('zh-TW')}</footer>
 </section>`;
 }
 
@@ -109,7 +109,7 @@ export function fullHTML(st, img) {
   <ol class="refl">${REFLECT.questions.map((q) => `<li><b>${esc(q.label)}</b><br>${esc(reflectAnswer(st, q.id) || '—')}</li>`).join('')}</ol>
   <h3 class="st">AI 使用紀錄</h3>
   <table class="ailog"><thead><tr><th>使用工具</th><th>AI 協助內容</th><th>我實際修改或確認的內容</th></tr></thead><tbody>${(st.reflect.ai || []).filter((x) => x.tool || x.help || x.mine).map((x) => `<tr><td>${esc(x.tool)}</td><td>${nl(x.help)}</td><td>${nl(x.mine)}</td></tr>`).join('') || '<tr><td colspan="3">—</td></tr>'}</tbody></table>
-  <footer class="pf">教材：${esc(LESSON.textbook)} ${esc(LESSON.unit)}｜作品圖片僅供課堂學習使用｜輸出日期 ${new Date().toLocaleDateString('zh-TW')}</footer>
+  <footer class="pf">教材：${esc(LESSON.textbook)} 第一單元 P.8–25、第二單元 P.46–49、第四單元 P.82–105、第七單元 P.210–211｜作品圖片僅供課堂學習使用｜輸出日期 ${new Date().toLocaleDateString('zh-TW')}</footer>
 </section>`;
 }
 

@@ -269,3 +269,6 @@ table{border-collapse:collapse;width:100%}
 .gex-body{font-size:15px;line-height:1.75}
 .gex img{display:block;max-width:100%;max-height:220px;margin-top:10px;border:1px solid var(--line)}
 .gex img:not([src]){display:none}
+.refline{display:flex;flex-wrap:wrap;gap:6px}
+.grefs{font-size:13px;color:var(--sea);margin:4px 0 0}
+.plan.srcs td:first-child{white-space:nowrap;width:6.5em}

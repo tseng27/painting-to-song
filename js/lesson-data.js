@@ -9,31 +9,44 @@ export const LESSON = {
   english: 'From Painting to Music, From Music to Painting',
   school: '國立屏北高中',
   course: '高一美術',
-  textbook: '泰宇版高中美術（上）',
-  unit: '第四課〈臺灣美術・海闊天空〉',
+  textbook: '《高中美術（上）》（泰宇版）',
+  unit: '第四單元〈臺灣美術．海闊天空〉',
   periods: '兩節課，共 100 分鐘',
+  // 教材頁碼：依授課教師依課本目錄及各節起始頁整理（2026-12-11 提供）
   refs: {
-    elements: { page: '課本第 8 頁', label: '第一課：美的形式元素' },
-    principles: { page: '課本第 15 頁', label: '第一課 1-3：美的形式原則' },
-    steps: { page: '課本第 24 頁', label: '藝術鑑賞四步驟（可參考課本梵谷《星夜》及黑白攝影作品鑑賞範例）' },
-    unit: { page: '課本第四課', label: '〈臺灣美術・海闊天空〉臺灣美術史相關作品' },
+    elements: { page: 'P.8–14', label: '1-2 美的形式元素' },
+    principles: { page: 'P.15–22', label: '1-3 美的形式原則' },
+    nature: { page: 'P.23', label: '創作活動：尋找大自然之美' },
+    steps: { page: 'P.24–25', label: '創作活動：鑑賞活動（藝術鑑賞四步驟）' },
+    meaning: { page: 'P.46–49', label: '2-3 探尋藝術作品的內涵' },
+    tw1: { page: 'P.84–88', label: '4-1 誰的臺灣美術史？' },
+    tw2: { page: 'P.89–97', label: '4-2 臺灣美術發展的關鍵元素？' },
+    tw3: { page: 'P.98–100', label: '4-3 山高水深是哪裡？' },
+    cross: { page: 'P.210–211', label: '7-6 藝術的跨界合作是一種潮流' },
   },
+  // 教材來源（單元層級）：第四單元為核心，第一單元為鑑賞基礎，第七單元為跨領域延伸
+  sources: [
+    { unit: '第一單元：美術學習旅程', page: 'P.8–25', role: '藝術鑑賞基礎' },
+    { unit: '第二單元：藝術創作之路', page: 'P.46–49', role: '作品意涵與情感表達' },
+    { unit: '第四單元：臺灣美術．海闊天空', page: 'P.82–105', role: '核心教材' },
+    { unit: '第七單元：媒體與科技藝術', page: 'P.210–211', role: '跨領域創作延伸' },
+  ],
 };
 
 export const MODULES = [
-  { id: 'm1', no: '01', name: '我選的藝術作品', short: '選作品', q: '哪一件臺灣藝術作品打動了我？', ref: 'unit', time: '第一節・5 分鐘' },
-  { id: 'm2', no: '02', name: '描述', en: 'Description', short: '描述', q: '我在這幅作品中看到了什麼？', ref: 'elements', time: '第一節・鑑賞四步驟共 15 分鐘' },
-  { id: 'm3', no: '03', name: '分析', en: 'Analysis', short: '分析', q: '藝術家如何組織視覺元素，產生這樣的美感？', ref: 'principles', time: '第一節' },
-  { id: 'm4', no: '04', name: '詮釋', en: 'Interpretation', short: '詮釋', q: '這幅作品可能想表達什麼？它與我的生活有什麼關係？', ref: 'steps', time: '第一節' },
-  { id: 'm5', no: '05', name: '判斷', en: 'Judgment', short: '判斷', q: '我如何評價這幅作品？', ref: 'steps', time: '第一節・含 AI 檢視 10 分鐘' },
-  { id: 'm6', no: '06', name: '我的歌', short: '我的歌', q: '如果這幅畫是一首歌，它會是什麼樣的音樂？', time: '第一節・Suno 15 分鐘＋整理 5 分鐘' },
-  { id: 'm7', no: '07', name: '我的畫與 CD 封面', short: '畫與封面', q: '從原畫與歌曲出發，畫出屬於我的畫面。', time: '第二節・構思 5＋手繪 25＋封面 10 分鐘' },
-  { id: 'm8', no: '08', name: '學習省思與成果輸出', short: '省思與輸出', q: '我學到了什麼？我的作品要怎麼被看見？', time: '第二節・10 分鐘' },
+  { id: 'm1', no: '01', name: '我選的藝術作品', short: '選作品', q: '哪一件臺灣藝術作品打動了我？', refs: ['tw1', 'tw2', 'tw3'], time: '第一節・5 分鐘' },
+  { id: 'm2', no: '02', name: '描述', en: 'Description', short: '描述', q: '我在這幅作品中看到了什麼？', refs: ['elements', 'steps', 'nature'], time: '第一節・鑑賞四步驟共 15 分鐘' },
+  { id: 'm3', no: '03', name: '分析', en: 'Analysis', short: '分析', q: '藝術家如何組織視覺元素，產生這樣的美感？', refs: ['principles', 'steps'], time: '第一節' },
+  { id: 'm4', no: '04', name: '詮釋', en: 'Interpretation', short: '詮釋', q: '這幅作品可能想表達什麼？它與我的生活有什麼關係？', refs: ['meaning', 'steps'], time: '第一節' },
+  { id: 'm5', no: '05', name: '判斷', en: 'Judgment', short: '判斷', q: '我如何評價這幅作品？', refs: ['steps'], time: '第一節・含 AI 檢視 10 分鐘' },
+  { id: 'm6', no: '06', name: '我的歌', short: '我的歌', q: '如果這幅畫是一首歌，它會是什麼樣的音樂？', refs: ['cross'], time: '第一節・Suno 15 分鐘＋整理 5 分鐘' },
+  { id: 'm7', no: '07', name: '我的畫與 CD 封面', short: '畫與封面', q: '從原畫與歌曲出發，畫出屬於我的畫面。', refs: ['elements', 'principles', 'cross'], time: '第二節・構思 5＋手繪 25＋封面 10 分鐘' },
+  { id: 'm8', no: '08', name: '學習省思與成果輸出', short: '省思與輸出', q: '我學到了什麼？我的作品要怎麼被看見？', refs: ['steps', 'cross'], time: '第二節・10 分鐘' },
 ];
 
 export const REASONS = ['色彩吸引我', '畫面很特別', '讓我想到家鄉', '令人感動', '構圖有趣', '具有故事性', '讓我感到平靜', '充滿生命力', '與自己的生活經驗有關'];
 
-// ───────── 模組02 六項美的形式元素（課本第8頁） ─────────
+// ───────── 模組02 六項美的形式元素（課本 P.8–14） ─────────
 export const ELEMENTS = [
   {
     id: 'color', name: '色彩', en: 'Color',
@@ -122,7 +135,7 @@ export const ELEMENTS = [
   },
 ];
 
-// ───────── 模組03 十項美的形式原則（課本第15頁） ─────────
+// ───────── 模組03 十項美的形式原則（課本 P.15–22） ─────────
 export const PRINCIPLES = [
   { id: 'balance', name: '均衡', en: 'Balance', def: '畫面不同部分的視覺重量形成平衡。', q: '畫面左右或上下的「重量感」是否互相平衡？' },
   { id: 'rhythm', name: '律動', en: 'Rhythm', def: '透過線條、形狀、色彩及排列，產生流動感或節奏感。', q: '你的視線會不會沿著某些線條或形狀流動？' },
