@@ -124,6 +124,7 @@ export function fullHTML(st, img) {
 const PAGE_CSS = {
   summary: '@page{size:A4 portrait;margin:0}',
   stand: '@page{size:A4 portrait;margin:0}',
+  standB4: '@page{size:257mm 364mm;margin:0}',
   full: '@page{size:A4 portrait;margin:14mm 14mm 16mm}',
 };
 export async function printHTML(kind, html) {

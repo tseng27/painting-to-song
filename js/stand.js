@@ -59,9 +59,9 @@ function legend(x, y) {
   <line x1="${x + 30}" y1="${y}" x2="${x + 40}" y2="${y}" ${MOUNTAIN}/><text x="${x + 42}" y="${y + 1}">山摺（印刷面朝外凸起）</text>
   <line x1="${x + 82}" y1="${y}" x2="${x + 92}" y2="${y}" ${VALLEY}/><text x="${x + 94}" y="${y + 1}">谷摺（印刷面朝內凹）</text></g>`;
 }
-function ruler(x, y) {
-  let s = `<g ${FONT} font-size="2.3" fill="#333"><line x1="${x}" y1="${y}" x2="${x + 50}" y2="${y}" stroke="#000" stroke-width="0.3"/>`;
-  for (let i = 0; i <= 50; i += 5) s += `<line x1="${x + i}" y1="${y}" x2="${x + i}" y2="${y - (i % 10 === 0 ? 2.5 : 1.4)}" stroke="#000" stroke-width="0.25"/>`;
+function ruler(x, y, u = 1) {
+  let s = `<g ${FONT} font-size="2.3" fill="#333"><line x1="${x}" y1="${y}" x2="${x + 50 * u}" y2="${y}" stroke="#000" stroke-width="0.3"/>`;
+  for (let i = 0; i <= 50; i += 5) s += `<line x1="${x + i * u}" y1="${y}" x2="${x + i * u}" y2="${y - (i % 10 === 0 ? 2.5 : 1.4)}" stroke="#000" stroke-width="0.25"/>`;
   return s + `<text x="${x}" y="${y + 3.6}">校正尺：此線應為 50 mm（不是請改 100% 實際大小重印）</text></g>`;
 }
 
@@ -204,59 +204,63 @@ export function tentSVG({ cover, title, name, songUrl, resultUrl }, t = TENT) {
 // ───── A4 直立三角柱展架（一般影印紙即可，不用裁切） ─────
 // 紙張橫放（297×210）：由左到右 正面 94｜QR 面 94｜說明面 94｜黏貼舌片 15 mm，三條直摺線。
 // 摺成正三角柱後「站立」：高 210 mm、每面寬 94 mm。輸出時整張旋轉 90° 放進 A4 直式頁面。
-export const PRISM = { tab: 15, face: 94, cover: 80, qr: 38 };
+export const PRISM = { tab: 15, face: 94, cover: 70, qr: 32 };
 export function prismGeometry(p = PRISM) {
   return { total: p.tab + p.face * 3, height: 210, side: p.face, depth: (p.face * Math.sqrt(3)) / 2 };
 }
-export function prismSVG({ cover, title, name, artRef, concept, songUrl, resultUrl }, p = PRISM) {
-  const LW = 297, LH = 210, F = p.face, x1 = F, x2 = 2 * F, x3 = 3 * F;
+export const PAPERS = { A4: { w: 210, h: 297, label: 'A4' }, B4: { w: 257, h: 364, label: 'B4' } };
+export function prismSVG({ cover, title, name, author, art = {}, concept, songUrl, resultUrl }, paper = 'A4', p = PRISM) {
+  const P = PAPERS[paper] || PAPERS.A4, k = P.w / 210, realH = P.w, realF = (P.h - p.tab * k) / 3;
+  const LW = 297, LH = 210, F = p.face, x1 = F, x2 = 2 * F, x3 = 3 * F, mid = F / 2;
   const img = (x, y, s) => (cover ? `<image href="${cover}" x="${x}" y="${y}" width="${s}" height="${s}" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#eee"/><text x="${x + s / 2}" y="${y + s / 2}" ${FONT} font-size="3" text-anchor="middle" fill="#999">尚未完成 CD 封面</text>`)
     + `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="none" stroke="#1d1d1b" stroke-width="0.25"/>`;
   const tl = wrapLines(title || '歌曲名稱', 11, 2);
-  const nm = (name || '創作者署名').slice(0, 16);
-  const ref = (artRef || '').slice(0, 28);
-  const mid = F / 2;
-  // 第 1 面：正面（CD 封面＋歌名）
-  const cx = (F - p.cover) / 2, cy = 36;
+  const au = (author || name || '（未填寫作者）').slice(0, 18);
+  // 第 1 面（正面）：CD 封面、歌名、作者、歌曲 QR Code
+  const cs = 70, cx = (F - cs) / 2, cy = 22, ty = cy + cs + 12, q1 = 32;
+  const ay = ty + (tl.length - 1) * 7.5 + 8.5, qy = ay + 7;
   const face1 = `<g ${FONT} fill="#1d1d1b" text-anchor="middle">
-    <text x="${mid}" y="20" font-size="3" fill="#1f5568" letter-spacing="0.4">從畫到歌，再從歌到畫</text>
-    ${img(cx, cy, p.cover)}
-    ${tl.map((l, i) => `<text x="${mid}" y="${cy + p.cover + 15 + i * 8}" font-size="6.6" font-weight="700" font-family="Noto Serif TC, serif">${esc(l)}</text>`).join('')}
-    <text x="${mid}" y="${cy + p.cover + 15 + tl.length * 8 + 2}" font-size="3.8">${esc(nm)}</text>
-    ${ref ? `<text x="${mid}" y="${cy + p.cover + 15 + tl.length * 8 + 9}" font-size="2.8" fill="#6b665c">${esc(ref)}</text>` : ''}
-    <line x1="${mid - 15}" y1="${LH - 20}" x2="${mid + 15}" y2="${LH - 20}" stroke="#d0582a" stroke-width="0.5"/>
-  </g>`;
-  // 第 2 面：兩個 QR Code
-  const qx = x1 + (F - p.qr) / 2;
-  const face2 = `<g ${FONT} fill="#1d1d1b" text-anchor="middle">
-    <text x="${x1 + mid}" y="22" font-size="4" font-weight="700">掃描聆聽與閱讀</text>
-    <text x="${x1 + mid}" y="28" font-size="2.7" fill="#6b665c">用手機相機對準 QR Code</text></g>
-    ${qrBlock(songUrl, qx, 40, p.qr, '聆聽我的歌曲')}
-    ${qrBlock(resultUrl, qx, 40 + p.qr + 22, p.qr, '閱讀我的學習成果')}`;
-  // 第 3 面：作品說明＋組裝方式＋校正尺
-  const cl = wrapLines(concept || '', 24, 9);
-  const lx = x2 + 8;
-  const face3 = `<g ${FONT} fill="#1d1d1b">
-    <text x="${lx}" y="20" font-size="3" fill="#1f5568">作品說明</text>
-    <text x="${lx}" y="30" font-size="5" font-weight="700" font-family="Noto Serif TC, serif">${esc((title || '歌曲名稱').slice(0, 14))}</text>
-    <text x="${lx}" y="37" font-size="3.2">${esc(nm)}</text>
-    ${ref ? `<text x="${lx}" y="43" font-size="2.7" fill="#6b665c">${esc(ref)}</text>` : ''}
-    ${cl.map((l, i) => `<text x="${lx}" y="${53 + i * 5}" font-size="3">${esc(l)}</text>`).join('')}
+    <text x="${mid}" y="15" font-size="3" fill="#1f5568" letter-spacing="0.4">從畫到歌，再從歌到畫</text>
+    ${img(cx, cy, cs)}
+    ${tl.map((l, i) => `<text x="${mid}" y="${ty + i * 7.5}" font-size="6.4" font-weight="700" font-family="Noto Serif TC, serif">${esc(l)}</text>`).join('')}
+    <text x="${mid}" y="${ay}" font-size="3.9"><tspan fill="#6b665c" font-size="3">作者　</tspan>${esc(au)}</text>
   </g>
+  ${qrBlock(songUrl, (F - q1) / 2, qy, q1, '聆聽我的歌曲')}`;
+  // 第 2 面：畫作參考資料
+  const rows = [['藝術家', art.artist], ['作品名稱', art.title ? `〈${art.title}〉` : ''], ['創作年代', art.year], ['媒材', art.medium], ['尺寸', art.size], ['典藏單位', art.collection], ['資料來源', art.imageSource]];
+  const lx2 = x1 + 8;
+  const face2 = `<g ${FONT} fill="#1d1d1b">
+    <text x="${lx2}" y="18" font-size="3" fill="#1f5568">畫作參考資料</text>
+    <text x="${lx2}" y="28" font-size="5" font-weight="700" font-family="Noto Serif TC, serif">${esc((`${art.artist || '藝術家'}〈${art.title || '作品名稱'}〉`).slice(0, 16))}</text>
+    ${rows.map(([k, v], i) => `<text x="${lx2}" y="${40 + i * 7.6}" font-size="3.1"><tspan fill="#6b665c">${k}　</tspan>${esc(String(v || '—').slice(0, 20))}</text>`).join('')}
+    <line x1="${lx2}" y1="${40 + rows.length * 7.6}" x2="${x2 - 8}" y2="${40 + rows.length * 7.6}" stroke="#ccc" stroke-width="0.3"/>
+    <text x="${lx2}" y="${LH - 14}" font-size="2.5" fill="#8a8170">作品圖片僅供課堂學習使用，著作權屬原作者。</text>
+  </g>
+  ${qrBlock(art.sourceUrl, x1 + (F - q1) / 2, 40 + rows.length * 7.6 + 10, q1, '看原作（典藏單位網頁）')}`;
+  // 第 3 面：作品說明、學習成果 QR、組裝方式
+  const cl = wrapLines(concept || '', 24, 6);
+  const lx = x2 + 8, q3 = 30;
+  const face3 = `<g ${FONT} fill="#1d1d1b">
+    <text x="${lx}" y="18" font-size="3" fill="#1f5568">我的創作理念</text>
+    <text x="${lx}" y="28" font-size="5" font-weight="700" font-family="Noto Serif TC, serif">${esc((title || '歌曲名稱').slice(0, 14))}</text>
+    <text x="${lx}" y="35" font-size="3.2">${esc(au)}</text>
+    ${cl.map((l, i) => `<text x="${lx}" y="${45 + i * 5}" font-size="3">${esc(l)}</text>`).join('')}
+  </g>
+  ${qrBlock(resultUrl, x2 + (F - q3) / 2, 82, q3, '閱讀我的學習成果')}
   <g ${FONT} font-size="2.5" fill="#6b665c">
     <text x="${lx}" y="${LH - 52}" font-weight="700" fill="#333">組裝（影印紙即可，不用剪）</text>
-    <text x="${lx}" y="${LH - 47}">1. A4、實際大小 100% 列印。</text>
+    <text x="${lx}" y="${LH - 47}">1. ${P.label} 紙、實際大小 100% 列印。</text>
     <text x="${lx}" y="${LH - 43}">2. 三條藍色直線都向背面摺，印刷面朝外。</text>
     <text x="${lx}" y="${LH - 39}">3. 舌片塗膠水或雙面膠，黏在正面左緣內側。</text>
-    <text x="${lx}" y="${LH - 35}">4. 立起來就是三角柱（高 210 mm，每面 ${F} mm）。</text>
+    <text x="${lx}" y="${LH - 35}">4. 立起來就是三角柱（高 ${realH} mm，每面約 ${realF.toFixed(0)} mm）。</text>
     <text x="${lx}" y="${LH - 31}">原型，尚未經實體測試。</text>
   </g>
-  ${ruler(lx, LH - 18).replace('校正尺：此線應為 50 mm（不是請改 100% 實際大小重印）', '校正尺：應為 50 mm')}`;
+  ${ruler(lx, LH - 18, 1 / k).replace('校正尺：此線應為 50 mm（不是請改 100% 實際大小重印）', '校正尺：應為 50 mm')}`;
   const tab = `<rect x="${x3}" y="0" width="${p.tab}" height="${LH}" fill="url(#gluehatch)"/>
   <text transform="translate(${x3 + p.tab / 2 + 1.2} ${LH / 2}) rotate(-90)" ${FONT} font-size="3" text-anchor="middle" fill="#8a6d3b">黏貼處：塗膠水或雙面膠，黏在正面左緣內側</text>`;
   const folds = [x1, x2, x3].map((x, i) => `<line x1="${x}" y1="0" x2="${x}" y2="${LH}" ${MOUNTAIN}/><text x="${x - 1.5}" y="8" ${FONT} font-size="2.3" fill="#1f4e79" text-anchor="end">山摺 ${i + 1}</text>`).join('');
   const land = `${face1}${face2}${face3}${tab}${folds}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 ${W} ${H}" class="dieline">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${P.w}mm" height="${P.h}mm" viewBox="0 0 ${W} ${H}" class="dieline">
   <rect width="${W}" height="${H}" fill="#fff"/>
   <defs><pattern id="gluehatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#e0d6c2" stroke-width="0.8"/></pattern></defs>
   <g transform="translate(${W} 0) rotate(90)">${land}</g>

@@ -68,6 +68,7 @@
 /* 刀模 */
 .diesheet{width:210mm;height:297mm;background:#fff}
 .diesheet svg{display:block;width:210mm;height:297mm}
+.diesheet.b4{width:257mm;height:364mm}.diesheet.b4 svg{width:257mm;height:364mm}
 
 @media print{
   html,body{background:#fff!important}

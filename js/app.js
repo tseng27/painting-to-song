@@ -257,12 +257,14 @@ const ACT = {
   previewFull: async () => previewSheet('full'),
   previewStand: async () => previewSheet('stand'),
   previewPrism: async () => previewSheet('prism'),
+  previewPrismB4: async () => previewSheet('prismB4'),
   pdfSummary: async (a) => makePDF('summary', a),
   pdfFull: async (a) => makePDF('full', a),
   printSummary: async () => printHTML('summary', summaryHTML(S.state, await printImgs())),
   printFull: async () => printHTML('full', fullHTML(S.state, await printImgs())),
   printStand: async () => printHTML('stand', `<div class="diesheet">${mainSVG(await standData())}</div>`),
   printPrism: async () => printHTML('stand', `<div class="diesheet">${prismSVG(await standData())}</div>`),
+  printPrismB4: async () => printHTML('standB4', `<div class="diesheet b4">${prismSVG(await standData(), 'B4')}</div>`),
   exportJSON: async () => {
     const obj = await store.exportBackup(S.state);
     download(new Blob([JSON.stringify(obj)], { type: 'application/json' }), `從畫到歌_備份_${fileSafe(S.state.basic.name || S.state.share.publicName)}_${new Date().toISOString().slice(0, 10)}.json`);
@@ -332,15 +334,16 @@ async function makePDF(kind, btn) {
 }
 async function standData() {
   const s = S.state;
-  return { cover: drawingImg() ? await coverDataUrl(drawingImg(), coverOpt(), 1500) : null, title: s.song.title, name: s.share.publicName || '', artRef: s.basic.artist || s.basic.title ? `原作靈感：${s.basic.artist || ''}《${s.basic.title || ''}》` : '', concept: (s.song.concept || s.drawing.concept || '').trim(), songUrl: s.share.songUrl, resultUrl: s.share.resultUrl };
+  return { cover: drawingImg() ? await coverDataUrl(drawingImg(), coverOpt(), 1500) : null, title: s.song.title, name: s.share.publicName || '', artRef: s.basic.artist || s.basic.title ? `原作靈感：${s.basic.artist || ''}《${s.basic.title || ''}》` : '', concept: (s.song.concept || s.drawing.concept || '').trim(), author: s.share.hidePersonal ? (s.share.publicName || '') : (s.basic.name || s.share.publicName || ''), art: { artist: s.basic.artist, title: s.basic.title, year: s.basic.year, medium: s.basic.medium, size: s.basic.size, collection: s.basic.collection, imageSource: s.basic.imageSource, sourceUrl: s.basic.sourceUrl }, songUrl: s.share.songUrl, resultUrl: s.share.resultUrl };
 }
 async function previewSheet(kind) {
   let html;
   if (kind === 'summary') html = summaryHTML(S.state, await printImgs());
   else if (kind === 'full') html = fullHTML(S.state, await printImgs());
+  else if (kind === 'prismB4') html = `<div class="diesheet b4">${prismSVG(await standData(), 'B4')}</div>`;
   else html = `<div class="diesheet">${(kind === 'prism' ? prismSVG : mainSVG)(await standData())}</div>`;
-  const act = { summary: 'printSummary', full: 'printFull', stand: 'printStand', prism: 'printPrism' }[kind];
-  const v = await modal({ title: { summary: 'A4 精華版預覽', full: 'A4 完整學習歷程預覽', stand: '一體式背腳展架刀模預覽（需卡紙）', prism: 'A4 直立三角柱展架預覽（影印紙即可）' }[kind], body: `<div class="sheetprev ${kind}">${html}</div>${kind === 'stand' || kind === 'prism' ? '<p class="note">列印時請選「實際大小／100%」，不要選「符合頁面」。印出後先用校正尺確認 50 mm。尚未經實體測試。</p>' : ''}`, wide: true, actions: [{ label: '關閉', value: null, cls: 'ghost' }, ...(kind === 'summary' || kind === 'full' ? [{ label: '列印', value: 'p', cls: 'ghost' }, { label: '下載 PDF', value: 'pdf' }] : [{ label: '列印／另存 PDF', value: 'p' }])] });
+  const act = { summary: 'printSummary', full: 'printFull', stand: 'printStand', prism: 'printPrism', prismB4: 'printPrismB4' }[kind];
+  const v = await modal({ title: { summary: 'A4 精華版預覽', full: 'A4 完整學習歷程預覽', stand: '一體式背腳展架刀模預覽（需卡紙）', prism: 'A4 直立三角柱展架預覽（影印紙即可）', prismB4: 'B4 直立三角柱展架預覽（影印紙即可）' }[kind], body: `<div class="sheetprev ${kind}">${html}</div>${kind === 'stand' || kind === 'prism' || kind === 'prismB4' ? '<p class="note">列印時請選「實際大小／100%」，不要選「符合頁面」。印出後先用校正尺確認 50 mm。尚未經實體測試。</p>' : ''}`, wide: true, actions: [{ label: '關閉', value: null, cls: 'ghost' }, ...(kind === 'summary' || kind === 'full' ? [{ label: '列印', value: 'p', cls: 'ghost' }, { label: '下載 PDF', value: 'pdf' }] : [{ label: '列印／另存 PDF', value: 'p' }])] });
   if (v === 'p') ACT[act]();
   if (v === 'pdf') makePDF(kind);
 }

@@ -404,6 +404,7 @@ export function m8() {
       ${out('B', 'A4 學習成果精華版 PDF', '單頁：班級座號姓名、原畫與封面、四步驟摘要、QR Code', 'pdfSummary', 'previewSummary')}
       ${out('C', 'A4 完整學習歷程版 PDF', '依內容自動分頁：鑑賞、AI 紀錄、歌與畫', 'pdfFull', 'previewFull')}
       ${out('D', 'A4 直立三角柱展架', '一般影印紙即可，不用剪：摺三次、黏一次', 'printPrism', 'previewPrism')}
+      ${out('D3', 'B4 直立三角柱展架（大）', 'B4 影印紙（257×364 mm），立起高 257 mm', 'printPrismB4', 'previewPrismB4')}
       ${out('D2', '進階：一體式背腳展架', '需卡紙與裁切（原型）', 'printStand', 'previewStand')}
       ${out('E', '歌曲 QR Code 圖片', 'PNG，1024 px', 'dlQR1')}
       ${out('F', '學習成果 QR Code 圖片', 'PNG，1024 px', 'dlQR2')}
@@ -416,15 +417,15 @@ export function m8() {
       <div><h3>A4 直立三角柱展架（建議使用）</h3>
         <p class="small"><b>一般 A4 影印紙就能做，不用剪刀</b>：印出來、摺三次、黏一次，立起來就是三角柱。</p>
         <ol class="small">
-          <li>用 A4 影印紙，選「實際大小 100%」列印（按上方 D）。</li>
+          <li>用 A4（按上方 D）或 B4 影印紙（按 D3），選「實際大小 100%」列印；B4 要在列印視窗把紙張大小選成 B4。</li>
           <li>把紙橫放，沿三條藍色直線向背面摺，印刷面朝外，用指甲壓實。</li>
           <li>最右邊的黏貼舌片塗膠水或貼雙面膠，黏在正面左緣的內側。</li>
           <li>立起來：CD 封面那一面朝向觀眾。</li></ol>
         <table class="checks-t"><tbody>
-          <tr><td>尺寸</td><td>直立正三角柱：高 ${pg.height} mm、每面寬 ${PRISM.face} mm</td></tr>
-          <tr><td>第 1 面（正面）</td><td>CD 封面 ${PRISM.cover}×${PRISM.cover} mm、歌名、署名、原作靈感</td></tr>
-          <tr><td>第 2 面</td><td>兩個 QR Code（各 ${PRISM.qr} mm，比較好掃）</td></tr>
-          <tr><td>第 3 面</td><td>作品說明（創作理念）、組裝方式與校正尺</td></tr>
+          <tr><td>尺寸</td><td>A4：高 210 mm、每面寬 ${PRISM.face} mm；B4（D3）：高 257 mm、每面寬約 115 mm</td></tr>
+          <tr><td>第 1 面（正面）</td><td>CD 封面、歌名、作者姓名、歌曲 QR Code（${PRISM.qr} mm）</td></tr>
+          <tr><td>第 2 面</td><td>畫作參考資料：藝術家、作品、年代、媒材、尺寸、典藏單位，以及原作網頁 QR Code</td></tr>
+          <tr><td>第 3 面</td><td>我的創作理念、學習成果 QR Code、組裝方式與校正尺</td></tr>
           <tr><td>方向</td><td>✓ 圖文都轉成直立方向，站起來後是正的</td></tr>
           <tr><td>需要裁切</td><td>不需要（整張 A4 就是展開圖）</td></tr>
           <tr><td>實體測試</td><td>未測：請老師先試印一張確認</td></tr>
