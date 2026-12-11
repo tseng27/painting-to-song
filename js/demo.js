@@ -1,43 +1,47 @@
-// 完整示範學習資料。示範畫作由程式即時繪製，為虛構示範，不是真實藝術家或館藏作品。
+// 範本：以林玉山〈蓮池〉為例的完整示範學習資料。
+// 作品資料只使用已查證的公開資訊（見 DEMO_SOURCES）。〈蓮池〉仍受著作權保護，網站不收錄作品圖片；
+// 示範中的「作品圖片」是一張提示卡，請學生對照課本或國立臺灣美術館的圖片。
+// 示範學生的手繪作品與 CD 封面由程式即時繪製，是示範學生的再創作，不是〈蓮池〉的複製。
 import { blankState } from './store.js';
+
+export const DEMO_SOURCES = [
+  { name: '文化部（國寶指定資料）', url: 'https://www.moc.gov.tw/en/information_196_75520.html' },
+  { name: '關鍵評論網（作品圖說：1930，膠彩、絹，146.4×215.2 公分，國立臺灣美術館典藏）', url: 'https://www.thenewslens.com/article/183941' },
+  { name: '公視新聞網', url: 'https://news.pts.org.tw/article/297779' },
+];
 
 function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
-function paintArtwork() {
-  const W = 1600, H = 1200; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); const r = rnd(7);
-  const sky = g.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, '#e7a85e'); sky.addColorStop(0.6, '#f0d6a8'); sky.addColorStop(1, '#e9e2cf');
-  g.fillStyle = sky; g.fillRect(0, 0, W, H * 0.5);
-  g.fillStyle = '#f8ecd0'; g.beginPath(); g.arc(W * 0.72, H * 0.2, 70, 0, Math.PI * 2); g.fill();
-  for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(255,248,230,${0.15 + r() * 0.2})`; g.lineWidth = 6 + r() * 10; g.beginPath(); const y = 60 + r() * 380; const x = r() * W; g.moveTo(x, y); g.lineTo(x + 120 + r() * 200, y + (r() - 0.5) * 12); g.stroke(); }
-  const sea = g.createLinearGradient(0, H * 0.5, 0, H * 0.64); sea.addColorStop(0, '#5e8fa3'); sea.addColorStop(1, '#2b5d6e');
-  g.fillStyle = sea; g.fillRect(0, H * 0.5, W, H * 0.14);
-  for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(230,240,238,${0.25 + r() * 0.3})`; g.lineWidth = 3; g.beginPath(); const y = H * 0.51 + r() * H * 0.12; const x = r() * W; g.moveTo(x, y); g.quadraticCurveTo(x + 20, y - 6, x + 40 + r() * 30, y); g.stroke(); }
-  g.fillStyle = '#6f8f3a'; g.fillRect(0, H * 0.64, W, H * 0.36);
-  for (let row = 0; row < 14; row++) {
-    const y = H * 0.66 + row * row * 2.4 + row * 14; const len = 14 + row * 3;
-    for (let x = -20; x < W + 20; x += 22 + row * 2) { g.strokeStyle = row % 2 ? '#9bb75a' : '#c9cf6e'; g.lineWidth = 3 + row * 0.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y - 4); g.stroke(); }
-  }
-  // 房屋
-  g.fillStyle = '#efe4cf'; g.fillRect(1080, 720, 220, 120); g.fillStyle = '#b8432f'; g.beginPath(); g.moveTo(1060, 724); g.lineTo(1190, 650); g.lineTo(1320, 724); g.closePath(); g.fill();
-  g.fillStyle = '#5a4434'; g.fillRect(1170, 770, 40, 70);
-  // 三棵相似的樹（反覆）
-  [[260, 780, 1], [420, 760, 0.9], [570, 790, 0.8]].forEach(([x, y, s]) => { g.fillStyle = '#4b3a2a'; g.fillRect(x - 8 * s, y - 20, 16 * s, 120 * s); g.fillStyle = '#2f5e34'; g.beginPath(); g.ellipse(x, y - 60 * s, 70 * s, 90 * s, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(160,190,90,.5)'; g.beginPath(); g.ellipse(x + 20 * s, y - 80 * s, 30 * s, 40 * s, 0, 0, Math.PI * 2); g.fill(); });
-  // 小路（斜線引導）
-  g.strokeStyle = '#d9c08a'; g.lineWidth = 26; g.beginPath(); g.moveTo(780, H); g.quadraticCurveTo(900, 900, 1150, 845); g.stroke();
-  g.fillStyle = 'rgba(0,0,0,.55)'; g.font = '28px "Noto Sans TC", sans-serif'; g.fillText('示範用虛構畫作（非真實館藏）', 24, H - 24);
+function paintArtworkCard() {
+  const W = 1600, H = 1100; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#efe9da'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#b79a5a'; g.lineWidth = 6; g.strokeRect(60, 60, W - 120, H - 120);
+  g.fillStyle = '#1d1d1b'; g.textAlign = 'center';
+  g.font = '700 84px "Noto Serif TC", serif'; g.fillText('林玉山〈蓮池〉', W / 2, 380);
+  g.font = '44px "Noto Sans TC", sans-serif'; g.fillText('1930｜膠彩、絹｜146.4 × 215.2 cm｜國立臺灣美術館典藏', W / 2, 480);
+  g.fillStyle = '#6b5f49'; g.font = '40px "Noto Sans TC", sans-serif';
+  g.fillText('作品仍受著作權保護，網站不收錄圖片。', W / 2, 640);
+  g.fillText('請對照課本或國立臺灣美術館的作品圖片觀察；', W / 2, 700);
+  g.fillText('學生使用時，在「01 選作品」上傳自己拍的課本照片。', W / 2, 760);
   return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.9));
 }
 function paintDrawing() {
-  // 模擬「學生手繪照片」：略為傾斜、紙張外有桌面
-  const W = 1400, H = 1300; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); const r = rnd(11);
-  g.fillStyle = '#8b7a66'; g.fillRect(0, 0, W, H);
+  // 示範學生的手繪再創作照片：金色晨光、簡化的荷花與一隻白鷺鷥剪影；略為傾斜、紙張外有桌面
+  const W = 1400, H = 1300; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); const r = rnd(5);
+  g.fillStyle = '#7f6f5c'; g.fillRect(0, 0, W, H);
   g.save(); g.translate(W / 2 + 20, H / 2 + 10); g.rotate(-0.045);
   const S = 1080; g.fillStyle = '#f6f1e6'; g.fillRect(-S / 2, -S / 2, S, S);
-  const sky = g.createLinearGradient(0, -S / 2, 0, 0); sky.addColorStop(0, '#f2b067'); sky.addColorStop(1, '#f6dcb0'); g.fillStyle = sky; g.fillRect(-S / 2 + 30, -S / 2 + 30, S - 60, S / 2 - 30);
-  g.fillStyle = '#e46b3f'; g.beginPath(); g.arc(150, -260, 110, 0, Math.PI * 2); g.fill();
-  for (let i = 0; i < 7; i++) { g.strokeStyle = i % 2 ? '#2b5d6e' : '#4f86a0'; g.lineWidth = 16; g.beginPath(); const y = -10 + i * 34; g.moveTo(-S / 2 + 30, y); for (let x = -S / 2 + 30; x < S / 2 - 30; x += 60) g.quadraticCurveTo(x + 15, y - 22 + r() * 6, x + 30, y), g.quadraticCurveTo(x + 45, y + 22, x + 60, y); g.stroke(); }
-  for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#7fa34a' : '#a9c15f'; const x = -S / 2 + 40 + i * 112; g.beginPath(); g.moveTo(x, S / 2 - 30); g.lineTo(x + 56, 240 + r() * 30); g.lineTo(x + 112, S / 2 - 30); g.closePath(); g.fill(); }
-  g.strokeStyle = '#1d1d1b'; g.lineWidth = 6; g.beginPath(); for (let k = 0; k < 6; k++) { g.moveTo(-300 + k * 26, -180); g.lineTo(-260 + k * 26, -40); } g.stroke();
+  const sky = g.createLinearGradient(0, -S / 2 + 30, 0, S / 2 - 30); sky.addColorStop(0, '#f1d58f'); sky.addColorStop(0.55, '#d9b765'); sky.addColorStop(1, '#a88a4a');
+  g.fillStyle = sky; g.fillRect(-S / 2 + 30, -S / 2 + 30, S - 60, S - 60);
+  for (let i = 0; i < 9; i++) { g.strokeStyle = 'rgba(255,248,225,.55)'; g.lineWidth = 10; g.beginPath(); const y = 120 + i * 40; g.moveTo(-S / 2 + 40, y); for (let x = -S / 2 + 40; x < S / 2 - 40; x += 80) g.quadraticCurveTo(x + 20, y - 12, x + 40, y), g.quadraticCurveTo(x + 60, y + 12, x + 80, y); g.stroke(); }
+  for (let i = 0; i < 6; i++) { const x = -380 + i * 140, y = -300 + i * 95; g.fillStyle = i % 2 ? '#5f7f4a' : '#7d9a58'; g.beginPath(); g.ellipse(x, y, 120 - i * 6, 60 - i * 3, -0.3, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#3f5a33'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10, y + 260); g.stroke(); }
+  const bud = (x, y) => { g.fillStyle = '#e9a5b0'; g.beginPath(); g.ellipse(x, y, 26, 46, 0, 0, Math.PI * 2); g.fill(); };
+  const bloom = (x, y, s) => { for (let k = 0; k < 7; k++) { g.save(); g.translate(x, y); g.rotate(-1.2 + k * 0.4); g.fillStyle = k % 2 ? '#f4d6da' : '#eab3bd'; g.beginPath(); g.ellipse(0, -40 * s, 22 * s, 52 * s, 0, 0, Math.PI * 2); g.fill(); g.restore(); } g.fillStyle = '#e8c24f'; g.beginPath(); g.arc(x, y - 10 * s, 14 * s, 0, Math.PI * 2); g.fill(); };
+  bud(-360, -400); bloom(180, -40, 1.3); bloom(330, 120, 1.1); bloom(80, 210, 0.9);
+  g.fillStyle = '#c9a27a'; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(-250 + k * 26 + r() * 6, 420, 18, 8, 0.4, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(-150, 60, 70, 34, -0.4, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 12; g.beginPath(); g.moveTo(-200, 40); g.quadraticCurveTo(-240, -40, -200, -90); g.stroke();
+  g.strokeStyle = '#333'; g.lineWidth = 5; g.beginPath(); g.moveTo(-200, -90); g.lineTo(-150, -96); g.moveTo(-140, 90); g.lineTo(-150, 220); g.stroke();
   g.restore();
   return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.92));
 }
@@ -48,73 +52,83 @@ export function demoState() {
   s.modes = { describe: 'B', analyze: 'B', interpret: 'B', judge: 'B' };
   s.basic = {
     className: '101', seat: '00', name: '示範學生',
-    artist: '示範畫家（虛構）', title: '海岸稻浪', year: '示範資料', medium: '網站繪製的示範圖', size: '—', collection: '無（虛構示範作品）',
-    imageSource: '老師提供', sourceUrl: '',
-    reasons: ['色彩吸引我', '讓我想到家鄉', '讓我感到平靜'], reasonText: '畫面裡的稻田和海，讓我想到暑假回阿嬤家時看到的景色。',
+    artist: '林玉山', title: '蓮池', year: '1930', medium: '膠彩、絹', size: '146.4 × 215.2 cm', collection: '國立臺灣美術館',
+    imageSource: '課本翻拍', sourceUrl: '',
+    reasons: ['色彩吸引我', '讓我感到平靜', '充滿生命力'], reasonText: '整片金色的池水很安靜，但荷花從含苞到凋零都在同一個畫面裡，讓我覺得很有生命力。',
   };
   s.describe = {
     focus: ['色彩', '構成'],
     mine: '',
     color: {
-      tone: { temp: ['冷暖並置'], value: ['明亮'], chroma: ['柔和'], relation: ['對比色搭配'] },
-      swatches: [{ name: '橘', hex: '#e7a85e', ratio: '約30%' }, { name: '藍', hex: '#2b5d6e', ratio: '約20%' }, { name: '綠', hex: '#6f8f3a', ratio: '主要色' }, { name: '紅', hex: '#b8432f', ratio: '點綴色' }],
-      three: { hue: ['色相種類少'], val: ['整體明亮'], chr: ['整體柔和'] },
-      visual: ['明亮', '和諧', '清新'], feel: ['溫暖', '寧靜', '懷舊'],
-      why: '上方的橘黃天空和下方的綠色稻田一暖一冷，中間的藍色海面把它們接起來，讓我覺得安心。',
-      evidence: '天空佔畫面上半部，稻田佔下方三分之一，紅色屋頂在右下。',
+      tone: { temp: ['暖色調'], value: ['中間明度'], chroma: ['柔和'], relation: ['近似色搭配'] },
+      swatches: [{ name: '金黃', hex: '#c9a650', ratio: '主要色' }, { name: '綠', hex: '#5f7f4a', ratio: '次要色' }, { name: '白', hex: '#f5f3ee', ratio: '點綴色' }, { name: '粉紅', hex: '#e7b3bb', ratio: '點綴色' }],
+      three: { hue: ['有明顯的主色相'], val: ['明暗變化柔和'], chr: ['整體柔和'] },
+      visual: ['柔和', '沉穩', '優雅'], feel: ['寧靜', '溫暖'],
+      why: '大面積的金色池水，讓綠色的荷葉和淡色的荷花看起來很柔和，不刺眼。',
+      evidence: '池水大多是金黃色調，白鷺鷥是畫面中最亮的白色。',
     },
     el: {
-      shape: { groups: { objects: ['植物', '建築', '田野'], features: ['具象', '簡化', '圓潤'], lines: ['水平', '曲線'] }, feel: ['穩定'], evidence: '三棵樹的樹冠都是圓潤的橢圓形。' },
-      comp: { groups: { layout: ['前景', '中景', '背景', '水平構圖', '遠近層次'], effect: ['開闊', '平穩'] }, feel: ['開闊'], focus: '右下角紅色屋頂的房子，因為它是畫面裡唯一的紅色。', evidence: '' },
-      light: { groups: { source: ['自然光', '光源不明顯'], features: ['明亮', '柔和'] }, feel: ['溫暖'] },
-      material: { groups: { medium: ['不確定'], texture: ['具有筆觸'] }, basis: '依圖片推測（不確定）', feel: [] },
-      form: { groups: { type: ['平面', '繪畫'], style: ['具象', '簡約'] }, feel: ['親切'] },
+      shape: { groups: { objects: ['植物', '動物'], features: ['具象', '有機形'], lines: ['曲線', '細膩', '斜線'] }, feel: ['柔美'], evidence: '荷葉邊緣和荷花花瓣都是柔軟的曲線，畫得很細。' },
+      comp: { groups: { layout: ['斜線構圖', '視覺焦點', '疏密'], effect: ['流動', '具有秩序'] }, feel: ['平靜'], focus: '白鷺鷥，因為牠是白色的，在一片金色和綠色中特別明顯。', evidence: '荷花從左上方延伸到右下方，右半部的荷花比較密集。' },
+      light: { groups: { source: ['自然光'], features: ['柔和', '光線均勻'] }, feel: ['安靜'], evidence: '整個池面都籠罩在金色的光裡，看不出強烈的陰影。' },
+      material: { groups: { medium: ['膠彩'], texture: ['細膩', '平整'] }, basis: '依典藏資料', feel: ['精緻'] },
+      form: { groups: { type: ['平面', '繪畫'], style: ['寫實', '細膩描寫'] }, feel: ['自然'] },
     },
   };
   s.analyze = {
-    selected: ['repetition', 'contrast'],
+    selected: ['gradation', 'contrast'],
     d: {
-      repetition: { where: ['前景', '畫面左側'], whereText: '左下方的三棵樹', what: ['樹木', '筆觸'], whatText: '三棵樹以相似的方式排列，稻田也用一排排短筆觸', effect: ['節奏感', '平穩'], feel: ['寧靜'] },
-      contrast: { where: ['畫面右側'], whereText: '右下角的房子', what: ['色彩'], whatText: '紅色屋頂和大片綠色稻田', effect: ['鮮明', '集中'], feel: ['溫暖'] },
+      gradation: { where: ['整個畫面'], whereText: '從含苞、盛開到凋零的荷花', what: ['造形'], whatText: '同一種花在不同階段的樣子同時出現', effect: ['有層次', '流動感'], feel: ['感動'] },
+      contrast: { where: [], whereText: '白鷺鷥所在的位置', what: ['色彩'], whatText: '白色的鷺鷥和金色、綠色的池面', effect: ['集中', '鮮明'], feel: ['寧靜'] },
     },
   };
   s.interpret = {
-    q1: '可能想記錄海邊農村平靜的傍晚。', q2: '天空是傍晚的橘色，田裡沒有人，房子安靜地站在路的盡頭。',
-    themes: ['家鄉', '土地', '回憶'], emotions: ['寧靜', '懷舊', '溫暖'], q4: '暑假傍晚和阿嬤騎車經過稻田，聽得到遠方的海。',
-    sounds: ['海浪', '風聲', '蟲鳴'], soundText: '風吹過稻穗沙沙的聲音', sentence: '風把稻浪吹向海，也把我吹回阿嬤家。',
+    q1: '可能想記錄蓮池在光線照耀下最安靜的時刻，以及生命從開始到結束的過程。',
+    q2: '荷花有的含苞、有的盛開、有的凋零，池水是一片溫暖的金色。',
+    themes: ['自然', '生命', '時間', '家鄉'], emotions: ['寧靜', '溫暖', '感動'],
+    q4: '早上騎腳踏車經過學校附近的水池，陽光照在水面上亮亮的。',
+    sounds: ['鳥鳴', '流水', '安靜'], soundText: '白鷺鷥慢慢踩過水面的聲音',
+    sentence: '花開花落都被溫柔地照亮。',
+    background: '林玉山在嘉義市北郊牛稠山的大蓮池觀察寫生後完成此作；1930 年獲第四回臺灣美術展覽會特選，2015 年由文化部指定為國寶。',
+    bgSource: '文化部國寶指定資料（moc.gov.tw）；公視新聞網（news.pts.org.tw/article/297779）',
   };
   s.judge = {
-    stance: '我很喜歡這件作品', best: '天空到稻田的色彩變化', attract: ['色彩', '反覆'], vocab: ['色彩和諧', '富有節奏', '個人共鳴'],
-    why: '藝術家用一排排相似的短筆觸畫稻田，讓畫面有規律的節奏，看久了很放鬆。',
-    learn: '用少量顏色就能營造整體氣氛。', keep: '橘色天空和藍綠色的對比，以及反覆的筆觸。',
+    stance: '我很喜歡這件作品', best: '荷花從含苞到凋零同時出現在畫面中', attract: ['色彩', '漸變（漸層）', '對比'], vocab: ['色彩和諧', '表現細膩', '具有情感'],
+    why: '藝術家用一致的金色調統一整個畫面，又用白鷺鷥的白色製造焦點，讓畫面安靜但不單調。',
+    learn: '用同一種主題的不同階段來表現時間。', keep: '溫暖的金色調，以及含苞、盛開、凋零的變化。',
   };
-  s.stepAI = { describe: { look: true, feat: true, feel: true, reply: '（示範）這幅作品以冷暖並置、明亮柔和的色調為主，上方是橘色的天空，下方是綠色的稻田……', confirmed: '', ok: false } };
-  s.review = { mode: 'check', reply: '（示範：貼上 AI 的建議）你正確使用了「冷暖並置」「反覆」「對比」等詞彙。建議回到畫面，再觀察天空的筆觸方向……', revised: '我補充了天空的筆觸是橫向的，和稻田的方向一致，讓畫面更統一。', newWords: '「統一」：不同區域的筆觸方向一致，讓我看出整幅畫是一個整體。' };
+  s.stepAI = { describe: { look: true, feat: true, feel: true, reply: '（範本：貼上 AI 依你的選擇整理的句子）這幅作品以暖色調為主，主要由金黃、綠、白與粉紅構成……', confirmed: '', ok: false } };
+  s.review = {
+    mode: 'check',
+    reply: '（範本：貼上 AI 的建議）你正確使用了「暖色調」「斜線構圖」「對比」「漸變」等詞彙。建議回到畫面，再觀察荷葉的顏色是否也有深淺變化……',
+    revised: '我補充：荷葉也有深淺不同的綠，和荷花的開落一起形成「漸變」。',
+    newWords: '「漸變」：同一種元素一步步改變。它讓我發現藝術家把時間放進了一張畫裡。',
+  };
   s.song = {
-    material: [{ k: '畫面景物', v: '稻田' }, { k: '畫面景物', v: '海' }, { k: '主要色彩', v: '橘色天空' }, { k: '情緒感受', v: '寧靜' }, { k: '聲音意象', v: '風吹稻穗' }, { k: '生活經驗', v: '暑假傍晚和阿嬤騎車經過稻田' }, { k: '我的一句話', v: '風把稻浪吹向海，也把我吹回阿嬤家。' }],
-    intent: '想念阿嬤家的夏天，和那份什麼都不用擔心的安靜。', lang: '華語',
-    music: { genre: ['民謠', '抒情'], mood: ['溫暖', '懷舊'], tempo: ['中速', '舒緩'], inst: ['木吉他', '鋼琴'], vocal: ['柔和女聲'], timbre: ['溫暖', '開闊'] },
-    trans: { t1: { use: true, mine: '' }, t4: { use: true, mine: '用木吉他反覆的分解和弦代表一排排稻浪' }, t8: { use: true, mine: '' } },
-    transOwn: '紅色屋頂是畫面焦點，我想在副歌加入一個比較高的音當作「家」的記號。',
-    lyrics: '[Verse]\n橘色的天 慢慢落在田邊\n一排一排的稻 跟著風在點頭\n[Chorus]\n風把稻浪吹向海\n也把我 吹回阿嬤家\n紅色屋頂 在路的盡頭\n等我回家\n（示範歌詞：由示範資料撰寫，非 AI 生成）',
-    style: 'Folk ballad, warm, nostalgic, moderate tempo, gentle acoustic guitar, piano, soft female vocals, spacious',
-    title: '稻浪的歌', concept: '把畫裡反覆的稻田筆觸變成反覆的吉他和弦，用溫暖的女聲唱出對阿嬤家的想念。', versionWhy: '第二個版本的副歌比較開闊，像站在田邊看到海。',
+    material: [{ k: '畫面景物', v: '蓮池' }, { k: '畫面景物', v: '白鷺鷥' }, { k: '主要色彩', v: '金黃' }, { k: '作品主題', v: '生命' }, { k: '作品主題', v: '時間' }, { k: '情緒感受', v: '寧靜' }, { k: '生活經驗', v: '早上騎車經過水池，陽光照在水面上' }, { k: '我的一句話', v: '花開花落都被溫柔地照亮。' }],
+    intent: '每個階段都有它的美，不用急著長大，也不用害怕結束。', lang: '華語',
+    music: { genre: ['抒情', '環境音樂'], mood: ['寧靜', '溫暖'], tempo: ['緩慢', '舒緩'], inst: ['鋼琴', '弦樂', '長笛'], vocal: ['輕柔氣聲'], timbre: ['柔和', '空靈'] },
+    trans: { t1: { use: true, mine: '' }, t5: { use: true, mine: '從一個鋼琴音慢慢加入弦樂，像荷花一朵朵打開' }, t7: { use: true, mine: '' } },
+    transOwn: '白鷺鷥是畫面焦點，我想在副歌用長笛吹出一段比較高的旋律代表牠。',
+    lyrics: '[Verse]\n金色的水 還沒醒來\n一朵花 悄悄打開\n[Chorus]\n花開花落 都被照亮\n白色的鳥 停在光上\n不用急著 長大\n每一刻 都在發光\n（範本歌詞：由範本資料撰寫，非 AI 生成）',
+    style: 'Ambient ballad, peaceful, warm, slow tempo, gentle piano, soft strings, flute, airy vocals, ethereal',
+    title: '晨光蓮池', concept: '用鋼琴和弦樂慢慢堆疊，表現荷花從含苞到盛開的漸變，再用長笛代表白鷺鷥。', versionWhy: '第二個版本的前奏比較安靜，更像清晨的池塘。',
     imagine: '',
   };
   s.drawing = {
-    prep: { keep: '橘色天空、反覆的稻田', scene: '傍晚的海浪和太陽', tone: '暖橘色加藍綠色', feel: '溫暖、懷念', tools: '反覆的波浪線、對比的紅色太陽' },
+    prep: { keep: '金色調、斜向排列的荷葉、不同階段的荷花', scene: '清晨的水面慢慢變亮', tone: '金黃色加柔和的粉紅與綠', feel: '寧靜、溫暖', tools: '漸變（荷花的變化）、對比（白色的鳥）' },
     adjust: { rot: 0, fine: 2.5, zoom: 1.32, dx: -1.5, dy: -0.8 },
-    concept: '我把原畫的稻田簡化成三角形，海浪變成反覆的曲線，太陽改成紅橘色，代表歌裡「回家」的溫暖。',
+    concept: '我沒有臨摹原畫，而是把荷花簡化成圓形花瓣，保留含苞、盛開、凋零三個階段，並用白色剪影表現白鷺鷥，呼應歌詞「白色的鳥停在光上」。',
   };
-  s.cover = { layout: 'museum', font: 'serif', size: 100, color: '#1d1d1b', bg: '#efe8da', pos: 'bottom', align: '', margin: 8, border: true, why: '藝術典藏風格讓手繪作品像被展示在美術館。', echo: '米色底和明體字呼應歌曲的懷舊感，也不搶走畫的顏色。' };
+  s.cover = { layout: 'museum', font: 'serif', size: 100, color: '#1d1d1b', bg: '#efe8da', pos: 'bottom', align: '', margin: 8, border: true, why: '藝術典藏風格讓手繪作品像在美術館展出，也呼應原畫是美術館的典藏。', echo: '米色底和明體字安靜、不搶色，和歌曲緩慢寧靜的感覺一致。' };
   s.reflect = {
-    vocab: { r1: ['藝術鑑賞四步驟', '反覆', '對比'], r2: ['把反覆轉成節奏', '保留原畫的色調'], r3: ['色調選擇'], r4: ['觀察與詞彙選擇由我完成', '手繪作品由我完成', 'AI 協助產生歌詞初稿', '音樂由 Suno 生成'], r5: ['我偏好柔和色調'] },
-    r1: '以前只會說「好看」，現在會說「冷暖並置」和「反覆」。', r3: '保留橘色天空，因為那是我最有感覺的地方。',
-    ai: [{ tool: 'ChatGPT', help: '依我的素材產生歌詞初稿與 Style', mine: '改寫副歌最後兩句，加入阿嬤家' }, { tool: 'Suno', help: '生成歌曲', mine: '從兩個版本中選擇第二版' }],
+    vocab: { r1: ['藝術鑑賞四步驟', '漸變', '對比', '構成'], r2: ['把色彩轉成音色', '保留原畫的色調'], r3: ['色調選擇'], r4: ['觀察與詞彙選擇由我完成', '手繪作品由我完成', 'AI 協助產生歌詞初稿', '音樂由 Suno 生成'], r5: ['我偏好柔和色調'] },
+    r1: '學會用「漸變」說明荷花從含苞到凋零的變化。', r3: '保留金色調，因為那是我對這幅畫最深的印象。',
+    ai: [{ tool: 'ChatGPT', help: '依我的素材產生歌詞初稿與 Style', mine: '改寫副歌，加入「不用急著長大」' }, { tool: 'Suno', help: '生成歌曲', mine: '從兩個版本中選擇第二版' }],
   };
-  s.share = { songUrl: '', resultUrl: '', publicName: '海風', showClass: false };
+  s.share = { songUrl: '', resultUrl: '', publicName: '晨光', showClass: false };
   s.updatedAt = new Date().toISOString();
   return s;
 }
-export async function demoImages() { return { artwork: await paintArtwork(), drawingOriginal: await paintDrawing() }; }
+export async function demoImages() { return { artwork: await paintArtworkCard(), drawingOriginal: await paintDrawing() }; }
 export async function buildDemo() { return { state: demoState(), images: await demoImages() }; }

@@ -66,13 +66,13 @@ export function sectionHTML(id, { link = true } = {}) {
     <div class="gcols">
       <div><h3>操作步驟</h3><ol class="gsteps">${f.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
         <p class="gdone"><b>完成標準</b>${f.done}</p><p class="note">${f.tip}</p></div>
-      <div class="gex"><h3>範本 <small>示範同學的作法，請用自己的觀察與感受作答</small></h3><div class="gex-body">${nl(ex)}</div>${id === 'm1' || id === 'm7' ? `<img data-guideimg="${id === 'm1' ? 'artwork' : 'drawingOriginal'}" alt="${id === 'm1' ? '示範作品（虛構）' : '示範手繪照片'}">` : ''}</div>
+      <div class="gex"><h3>範本 <small>以林玉山〈蓮池〉為例的示範作法，請用自己的觀察與感受作答</small></h3><div class="gex-body">${nl(ex)}</div>${id === 'm1' || id === 'm7' ? `<img data-guideimg="${id === 'm1' ? 'artwork' : 'drawingOriginal'}" alt="${id === 'm1' ? '林玉山〈蓮池〉作品資料卡' : '示範學生的手繪照片'}">` : ''}</div>
     </div>
   </section>`;
 }
 
 export function guidePage() {
-  return `<header class="mhead"><p class="mno">操作流程與範本</p><h1>八個步驟，一次看懂</h1><p class="mq">每一步都有「怎麼做」和「範本」。範本只供參考，不會改到你的資料。</p>
+  return `<header class="mhead"><p class="mno">操作流程與範本</p><h1>八個步驟，一次看懂</h1><p class="mq">每一步都有「怎麼做」和「範本」。範本以<b>林玉山〈蓮池〉</b>為例，只供參考，不會改到你的資料。</p><p class="hint">〈蓮池〉：1930，膠彩、絹，146.4 × 215.2 cm，國立臺灣美術館典藏；1930 年獲第四回臺展特選，2015 年指定為國寶。作品圖片請對照課本或國立臺灣美術館網站，網站不收錄圖片。</p>
     <div class="row"><button type="button" class="btn ghost" data-act="printGuide">列印／另存講義 PDF</button></div></header>
   <ol class="gflow">${MODULES.map((m) => `<li><button type="button" data-act="gscroll" data-id="g-${m.id}"><span>${m.no}</span><b>${m.short}</b><small>${m.time.replace(/^第.節・?/, '') || ''}</small></button></li>`).join('')}</ol>
   <div class="gfirst card notice"><h3>開始之前</h3><ul class="plain">
@@ -86,6 +86,7 @@ export function guidePage() {
 
 export function guidePrintHTML() {
   return `<section class="flow guideprint"><header class="ph"><div><p class="kicker">${esc(LESSON.school)}｜${esc(LESSON.course)}｜${esc(LESSON.unit)}</p><h1>${esc(LESSON.title)}｜學生操作流程與範本</h1></div></header>
+  <p class="small">範本作品：林玉山〈蓮池〉，1930，膠彩、絹，146.4 × 215.2 cm，國立臺灣美術館典藏。示範學生的觀察、歌曲與手繪為範本撰寫，僅供參考。</p>
   <p class="small">教材來源：${esc(LESSON.textbook)}　${LESSON.sources.map((x) => `${esc(x.unit)}（${esc(x.page)}，${esc(x.role)}）`).join('；')}</p>
   ${MODULES.map((m) => sectionHTML(m.id, { link: false })).join('')}</section>`;
 }

@@ -27,7 +27,7 @@ js/stand.js           A4 一體式背腳展架與三角帳篷刀模（SVG，mm �
 js/svg-principles.js  十項形式原則的 SVG 示意
 js/qr.js              QR Code（qrcode-generator, MIT）
 js/guide.js           學生操作流程與範本（#guide 頁與各步驟按鈕）
-js/demo.js            完整示範學習資料（示範畫作為程式繪製的虛構作品）
+js/demo.js            範本資料：林玉山〈蓮池〉（不收錄受著作權保護的作品圖片）
 vendor/qrcode.mjs     qrcode-generator 2.0.4（MIT, Kazuhiko Arase）
 tests/                自動化測試腳本（Playwright）與 jsQR（Apache-2.0，僅測試用）
 ```

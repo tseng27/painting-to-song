@@ -266,7 +266,7 @@ const ACT = {
   },
   importJSON: () => document.getElementById('importfile').click(),
   loadDemo: async () => {
-    const ok = await modal({ title: '載入完整示範學習資料？', body: '<p>示範資料會<b>取代</b>目前這台裝置上的學習內容。若已有自己的內容，請先下載 JSON 備份。</p><p class="hint">示範作品為網站自行繪製的虛構示範畫作，不是真實藝術家或館藏；示範內容僅供參考，請用自己的觀察作答。</p>', actions: [{ label: '取消', value: false, cls: 'ghost' }, { label: '載入示範', value: true }] });
+    const ok = await modal({ title: '載入完整範本（林玉山〈蓮池〉）？', body: '<p>示範資料會<b>取代</b>目前這台裝置上的學習內容。若已有自己的內容，請先下載 JSON 備份。</p><p class="hint">範本以林玉山〈蓮池〉（1930，國立臺灣美術館典藏）為例。作品仍受著作權保護，網站不收錄圖片，以資料卡代替；示範學生的手繪與封面為網站繪製的再創作。範本僅供參考，請用自己的觀察作答。</p>', actions: [{ label: '取消', value: false, cls: 'ghost' }, { label: '載入示範', value: true }] });
     if (!ok) return;
     const { state, images } = await buildDemo();
     await store.clearAll();
