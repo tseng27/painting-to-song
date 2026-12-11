@@ -25,7 +25,7 @@ async function refreshImage(key) {
 }
 async function refreshImages() { for (const k of store.IMAGE_KEYS) await refreshImage(k); }
 function paintImages() { document.querySelectorAll('[data-img]').forEach((el) => { const u = imgs[el.dataset.img]; if (u) el.src = u; }); }
-const has = () => ({ artwork: !!imgs.artwork, drawingOriginal: !!imgs.drawingOriginal, drawingAdjusted: !!imgs.drawingAdjusted });
+const has = () => ({ artwork: !!imgs.artwork, drawingOriginal: !!imgs.drawingOriginal, drawingAdjusted: !!imgs.drawingAdjusted, coverCustom: !!imgs.coverCustom });
 const drawingImg = () => imgEls.drawingAdjusted || imgEls.drawingOriginal || null;
 
 // ───────── 儲存 ─────────
@@ -179,6 +179,7 @@ async function onUpload(e) {
   toast('處理圖片中…');
   try {
     if (key === 'artwork') await store.putImage('artwork', await store.compress(f, 1800, 0.88));
+    else if (key === 'coverCustom') await store.putImage('coverCustom', await store.compress(f, 2000, 0.92));
     else {
       // 手繪原始照片：8 MB 以內原檔保存；過大才等比縮小（不改變內容）
       const keep = f.size <= 8 * 1024 * 1024 && f.type !== 'image/gif' ? f : await store.compress(f, 3200, 0.95);
@@ -229,7 +230,7 @@ const ACT = {
   delAI: (a) => { S.state.reflect.ai.splice(+a.dataset.i, 1); changed(); rerender(); },
   delImage: async (a) => {
     const k = a.dataset.k;
-    const ok = await modal({ title: '刪除圖片？', body: `<p>${k === 'artwork' ? '作品圖片' : '手繪原始照片與校正後圖片'}會從這台裝置刪除，無法復原。</p>`, actions: [{ label: '取消', value: false, cls: 'ghost' }, { label: '刪除', value: true, cls: 'danger' }] });
+    const ok = await modal({ title: '刪除圖片？', body: `<p>${k === 'artwork' ? '作品圖片' : k === 'coverCustom' ? '上傳的 CD 封面設計圖' : '手繪原始照片與校正後圖片'}會從這台裝置刪除，無法復原。</p>`, actions: [{ label: '取消', value: false, cls: 'ghost' }, { label: '刪除', value: true, cls: 'danger' }] });
     if (!ok) return;
     await store.delImage(k); if (k === 'drawingOriginal') await store.delImage('drawingAdjusted');
     await refreshImages(); changed(true); rerender(); toast('已刪除');
@@ -246,6 +247,7 @@ const ACT = {
   // 封面
   layout: (a) => { S.state.cover.layout = a.dataset.v; changed(); document.querySelectorAll('[data-act="layout"]').forEach((b) => b.setAttribute('aria-checked', b.dataset.v === a.dataset.v)); renderCoverPreview(); },
   dlCover: async () => {
+    if (imgs.coverCustom) { const bl = await (await fetch(imgs.coverCustom)).blob(); return download(bl, `CD封面_${fileSafe(S.state.song.title)}_上傳版.${bl.type.includes('png') ? 'png' : 'jpg'}`); }
     if (!drawingImg()) toast('還沒有上傳手繪作品，下載的封面會是空白版面', 'warn');
     const b = await coverBlob(drawingImg(), coverOpt());
     download(b, `CD封面_${fileSafe(S.state.song.title)}_2000px.png`);
@@ -307,8 +309,12 @@ async function dlQR(url, name) {
   download(await QR.pngBlob(url, 1024), `${name}_${fileSafe(S.state.song.title || S.state.share.publicName)}.png`);
 }
 const coverOpt = () => ({ ...S.state.cover, title: S.state.song.title || '', name: S.state.share.publicName || S.state.basic.name || '' });
+async function coverSrc(px) {
+  if (imgs.coverCustom) return toDataUrl(imgs.coverCustom);
+  return drawingImg() ? coverDataUrl(drawingImg(), coverOpt(), px) : null;
+}
 async function printImgs() {
-  return { artwork: imgs.artwork, drawing: imgs.drawingAdjusted || imgs.drawingOriginal, drawingOriginal: imgs.drawingOriginal, cover: drawingImg() ? await coverDataUrl(drawingImg(), coverOpt(), 1400) : null };
+  return { artwork: imgs.artwork, drawing: imgs.drawingAdjusted || imgs.drawingOriginal, drawingOriginal: imgs.drawingOriginal, cover: await coverSrc(1400) };
 }
 let pdfBusy = false;
 function pdfName(kind) {
@@ -338,7 +344,8 @@ async function toDataUrl(url) {
 }
 async function standData() {
   const s = S.state;
-  return { artwork: imgs.artwork ? await toDataUrl(imgs.artwork) : null, cover: drawingImg() ? await coverDataUrl(drawingImg(), coverOpt(), 1500) : null, title: s.song.title, name: s.share.publicName || '', artRef: s.basic.artist || s.basic.title ? `原作靈感：${s.basic.artist || ''}《${s.basic.title || ''}》` : '', concept: (s.song.concept || s.drawing.concept || '').trim(), author: s.share.hidePersonal ? (s.share.publicName || '') : (s.basic.name || s.share.publicName || ''), art: { artist: s.basic.artist, title: s.basic.title, year: s.basic.year, medium: s.basic.medium, size: s.basic.size, collection: s.basic.collection, imageSource: s.basic.imageSource, sourceUrl: s.basic.sourceUrl }, songUrl: s.share.songUrl, resultUrl: s.share.resultUrl };
+  const dk = imgs.drawingAdjusted || imgs.drawingOriginal;
+  return { drawing: dk ? await toDataUrl(dk) : null, artwork: imgs.artwork ? await toDataUrl(imgs.artwork) : null, cover: await coverSrc(1500), front: imgs.coverCustom ? await toDataUrl(imgs.coverCustom) : null, title: s.song.title, name: s.share.publicName || '', artRef: s.basic.artist || s.basic.title ? `原作靈感：${s.basic.artist || ''}《${s.basic.title || ''}》` : '', concept: (s.song.concept || s.drawing.concept || '').trim(), author: s.share.hidePersonal ? (s.share.publicName || '') : (s.basic.name || s.share.publicName || ''), art: { artist: s.basic.artist, title: s.basic.title, year: s.basic.year, medium: s.basic.medium, size: s.basic.size, collection: s.basic.collection, imageSource: s.basic.imageSource, sourceUrl: s.basic.sourceUrl }, songUrl: s.share.songUrl, resultUrl: s.share.resultUrl };
 }
 async function previewSheet(kind) {
   let html;

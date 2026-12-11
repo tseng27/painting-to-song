@@ -209,19 +209,21 @@ export function prismGeometry(p = PRISM) {
   return { total: p.tab + p.face * 3, height: 210, side: p.face, depth: (p.face * Math.sqrt(3)) / 2 };
 }
 export const PAPERS = { A4: { w: 210, h: 297, label: 'A4' }, B4: { w: 257, h: 364, label: 'B4' } };
-export function prismSVG({ cover, artwork, title, name, author, art = {}, concept, songUrl, resultUrl }, paper = 'A4', p = PRISM) {
+export function prismSVG({ cover, front, drawing, artwork, title, name, author, art = {}, concept, songUrl, resultUrl }, paper = 'A4', p = PRISM) {
   const P = PAPERS[paper] || PAPERS.A4, k = P.w / 210, realH = P.w, realF = (P.h - p.tab * k) / 3;
   const LW = 297, LH = 210, F = p.face, x1 = F, x2 = 2 * F, x3 = 3 * F, mid = F / 2;
   const img = (x, y, s) => (cover ? `<image href="${cover}" x="${x}" y="${y}" width="${s}" height="${s}" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#eee"/><text x="${x + s / 2}" y="${y + s / 2}" ${FONT} font-size="3" text-anchor="middle" fill="#999">尚未完成 CD 封面</text>`)
     + `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="none" stroke="#1d1d1b" stroke-width="0.25"/>`;
+  // 正面放到最大：優先用學生上傳的 CD 封面設計圖，其次是手繪作品，最後才是網站排版的封面
+  const frontImg = (x, y, sz) => (front ? `<image href="${front}" x="${x}" y="${y}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid slice"/><rect x="${x}" y="${y}" width="${sz}" height="${sz}" fill="none" stroke="#1d1d1b" stroke-width="0.25"/>` : drawing ? `<image href="${drawing}" x="${x}" y="${y}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid slice"/><rect x="${x}" y="${y}" width="${sz}" height="${sz}" fill="none" stroke="#1d1d1b" stroke-width="0.25"/>` : img(x, y, sz));
   const tl = wrapLines(title || '歌曲名稱', 11, 2);
   const au = (author || name || '（未填寫作者）').slice(0, 18);
   // 第 1 面（正面）：CD 封面、歌名、作者、歌曲 QR Code
-  const cs = 70, cx = (F - cs) / 2, cy = 22, ty = cy + cs + 12, q1 = 32;
+  const cs = 88, cx = (F - cs) / 2, cy = 19, ty = cy + cs + 10, q1 = 30;
   const ay = ty + (tl.length - 1) * 7.5 + 8.5, qy = ay + 7;
   const face1 = `<g ${FONT} fill="#1d1d1b" text-anchor="middle">
-    <text x="${mid}" y="15" font-size="3" fill="#1f5568" letter-spacing="0.4">從畫到歌，再從歌到畫</text>
-    ${img(cx, cy, cs)}
+    <text x="${mid}" y="14" font-size="3" fill="#1f5568" letter-spacing="0.4">從畫到歌，再從歌到畫</text>
+    ${frontImg(cx, cy, cs)}
     ${tl.map((l, i) => `<text x="${mid}" y="${ty + i * 7.5}" font-size="6.4" font-weight="700" font-family="Noto Serif TC, serif">${esc(l)}</text>`).join('')}
     <text x="${mid}" y="${ay}" font-size="3.9"><tspan fill="#6b665c" font-size="3">作者　</tspan>${esc(au)}</text>
   </g>

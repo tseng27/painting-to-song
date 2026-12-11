@@ -130,7 +130,7 @@ export function blobToDataURL(blob) {
 export async function dataURLToBlob(u) { const r = await fetch(u); return r.blob(); }
 
 // ───── JSON 備份 ─────
-export const IMAGE_KEYS = ['artwork', 'drawingOriginal', 'drawingAdjusted'];
+export const IMAGE_KEYS = ['artwork', 'drawingOriginal', 'drawingAdjusted', 'coverCustom'];
 export async function exportBackup(state) {
   const images = {};
   for (const k of IMAGE_KEYS) { const b = await getImage(k); if (b) images[k] = await blobToDataURL(b); }

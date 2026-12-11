@@ -343,7 +343,12 @@ export function m7(has) {
   <div class="card">${tag('core')}<h2>C. CD 封面編輯器</h2>
     <div class="cover-ed">
       <div class="cover-stage"><canvas id="covercanvas" width="900" height="900" aria-label="CD 封面即時預覽"></canvas><p class="hint">1:1 即時預覽。下載尺寸 2000×2000 px，適合 12 cm 列印。手繪作品為固定圖層，完整顯示、不裁切、不變形。</p>
-        <div class="row"><button type="button" class="btn primary" data-act="dlCover">下載高解析 PNG</button></div></div>
+        <div class="row"><button type="button" class="btn primary" data-act="dlCover">下載高解析 PNG</button></div>
+        <div class="card inset"><h3>已在其他工具完成封面設計？（選填）</h3>
+          <p class="hint">可上傳自己設計好的正方形 CD 封面圖。上傳後，A4 成果與展架都會改用這張封面；刪除後恢復使用上方編輯器。</p>
+          ${has.coverCustom ? '<img class="upimg" data-img="coverCustom" alt="上傳的 CD 封面" style="max-width:220px">' : ''}
+          <div class="row"><label class="btn file">${has.coverCustom ? '替換封面圖' : '上傳封面圖'}<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="coverCustom" hidden></label>${has.coverCustom ? '<button type="button" class="btn ghost danger" data-act="delImage" data-k="coverCustom">刪除</button>' : ''}</div>
+        </div></div>
       <div class="cover-ctl">
         <div class="layouts" role="radiogroup" aria-label="版面樣式">${COVER_LAYOUTS.map((l, i) => `<button type="button" role="radio" aria-checked="${c.layout === l.id}" data-act="layout" data-v="${l.id}"><b>${i + 1}. ${l.name}</b><span>${l.desc}</span></button>`).join('')}</div>
         ${field('song.title', '歌曲名稱')}
@@ -423,7 +428,7 @@ export function m8() {
           <li>立起來：CD 封面那一面朝向觀眾。</li></ol>
         <table class="checks-t"><tbody>
           <tr><td>尺寸</td><td>A4：高 210 mm、每面寬 ${PRISM.face} mm；B4（D3）：高 257 mm、每面寬約 115 mm</td></tr>
-          <tr><td>第 1 面（正面）</td><td>CD 封面、歌名、作者姓名、歌曲 QR Code（${PRISM.qr} mm）</td></tr>
+          <tr><td>第 1 面（正面）</td><td>我的創作作品（放到最大）、歌名、作者姓名、歌曲 QR Code</td></tr>
           <tr><td>第 2 面</td><td>畫作參考資料：藝術家、作品、年代、媒材、尺寸、典藏單位，以及原作網頁 QR Code</td></tr>
           <tr><td>第 3 面</td><td>我的創作理念、學習成果 QR Code、組裝方式與校正尺</td></tr>
           <tr><td>方向</td><td>✓ 圖文都轉成直立方向，站起來後是正的</td></tr>
