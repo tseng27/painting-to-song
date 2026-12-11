@@ -5,7 +5,7 @@ import * as V from './views.js';
 import * as T from './text.js';
 import * as QR from './qr.js';
 import { drawCover, coverBlob, coverDataUrl, ensureFonts } from './cover.js';
-import { summaryHTML, fullHTML, printHTML } from './print.js';
+import { summaryHTML, fullHTML, printHTML, runHeadHTML } from './print.js';
 import { summaryPDF, fullPDF } from './pdf.js';
 import { mainSVG, tentSVG } from './stand.js';
 import { buildDemo, demoImages } from './demo.js';
@@ -317,12 +317,12 @@ function pdfName(kind) {
 async function makePDF(kind, btn) {
   if (pdfBusy) return toast('PDF 製作中，請稍候');
   const b = S.state.basic;
-  if (!S.state.share.hidePersonal && !(b.className && b.seat && b.name)) toast('提醒：還沒填完班級、座號、姓名（在「01 選作品」最下方），PDF 上會留空白', 'warn');
+  if (!S.state.share.hidePersonal && !(b.className && b.seat && b.name)) toast('提醒：還沒填完班級、座號、姓名（在「01 選作品」最上方），PDF 上會留空白', 'warn');
   pdfBusy = true;
   const label = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = '製作中…'; }
   try {
     const html = kind === 'summary' ? summaryHTML(S.state, await printImgs()) : fullHTML(S.state, await printImgs());
-    const r = await (kind === 'summary' ? summaryPDF : fullPDF)(html);
+    const r = kind === 'summary' ? await summaryPDF(html) : await fullPDF(html, runHeadHTML(S.state));
     window.__p2s.lastPDF = { kind, pages: r.pages, size: r.blob.size, name: pdfName(kind) };
     download(r.blob, pdfName(kind));
     toast(`已產生 PDF（${r.pages} 頁）`, 'ok');

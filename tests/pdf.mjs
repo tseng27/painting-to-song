@@ -25,12 +25,12 @@ check('空白狀態可下載精華版 PDF（1 頁）', pages(r.f) === 1, r.name)
 await p.goto(U);
 await p.click('.hero [data-act=loadDemo]'); await p.click('.modal .btn:last-child'); await p.waitForFunction(() => location.hash === '#m1'); await p.waitForTimeout(1500);
 await p.goto(U + '#m8'); await p.waitForTimeout(800);
-check('完成卡顯示班級座號姓名', /101.*00.*示範學生/.test(await p.locator('#finish .finwho').innerText()));
+check('完成卡顯示班級座號姓名', /高一1班.*00.*示範學生/.test(await p.locator('#finish .finwho').innerText()));
 r = await dl('#finish [data-act=pdfSummary]');
 fs.copyFileSync(r.f, '/tmp/dl_summary.pdf');
 check('精華版 PDF 為 1 頁 A4', pages(r.f) === 1 && /595\.\d* x 841/.test(execFileSync('pdfinfo', [r.f]).toString()), r.name);
 const s1 = await p.evaluate(() => window.__p2s.lastPDF);
-check('檔名含班級座號姓名', /101.*00號.*示範學生/.test(s1.name), s1.name);
+check('檔名含班級座號姓名', /高一1班.*00號.*示範學生/.test(s1.name), s1.name);
 r = await dl('#finish [data-act=pdfFull]');
 fs.copyFileSync(r.f, '/tmp/dl_full.pdf');
 const nFull = pages(r.f);

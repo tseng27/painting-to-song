@@ -107,8 +107,15 @@ function heroSVG() {
 }
 
 // ═════ 01 我選的藝術作品 ═════
+const CLASSES = Array.from({ length: 11 }, (_, i) => `高一${i + 1}班`);
+function classOptions() { const v = (S.state.basic.className || '').trim(); return v && !CLASSES.includes(v) ? [v, ...CLASSES] : CLASSES; }
 export function m1(hasArt) {
   return `${head('m1')}
+  <div class="card" id="student">${tag('core')}<h2>學生基本資料</h2>
+    <div class="grid3">${field('basic.className', '班級', { type: 'select', options: classOptions() })}${field('basic.seat', '座號', { type: 'text', placeholder: '例如：12' })}${field('basic.name', '姓名')}</div>
+    ${field('share.publicName', '公開展示用藝名／署名（選填）', { placeholder: '例如：海風', hint: '用在 CD 封面與實體展架，保護個資。' })}
+    <p class="hint">班級、座號、姓名會印在 A4 學習成果的頁首，方便老師收件；資料只存在這台裝置。</p>
+  </div>
   <div class="card">${tag('core')}<h2>上傳作品圖片</h2>
     <p class="hint">可上傳網路上找到的清晰作品圖片，或自己拍攝的課本作品。圖片會壓縮後只存在這台裝置；之後每一步都會持續顯示，不需重複上傳。</p>
     <div class="upload" data-drop="artwork">
@@ -131,10 +138,6 @@ export function m1(hasArt) {
   <div class="card">${tag('core')}<h2>選擇這幅作品的原因</h2>
     ${chips('basic.reasons', REASONS, { label: '選擇原因' })}
     ${field('basic.reasonText', '用自己的話補充（選填）', { type: 'textarea', rows: 2 })}
-  </div>
-  <div class="card">${tag('core')}<h2>學生基本資料</h2>
-    <div class="grid3">${field('basic.className', '班級')}${field('basic.seat', '座號')}${field('basic.name', '姓名')}</div>
-    <p class="hint">基本資料只用在你自己下載的學習成果上。公開展示時，可在「08 成果輸出」改用藝名或經核可的署名。</p>
   </div>`;
 }
 
@@ -447,7 +450,7 @@ export function pdfWho(s) {
   const b = s.basic;
   if (s.share.hidePersonal) return `<p>PDF 頁首會顯示：<b>署名 ${esc(s.share.publicName || '（未填寫）')}</b>（已選擇隱藏班級、座號、姓名）</p>`;
   const miss = [['班級', b.className], ['座號', b.seat], ['姓名', b.name]].filter(([, v]) => !String(v || '').trim()).map(([k]) => k);
-  return `<p>PDF 頁首會顯示：<b>班級 ${esc(b.className || '＿＿')}　座號 ${esc(b.seat || '＿＿')}　姓名 ${esc(b.name || '＿＿')}</b></p>${miss.length ? `<p class="warn">還沒填：${miss.join('、')}。請到 <a href="#m1">01 選作品</a> 最下方「學生基本資料」填寫。</p>` : ''}`;
+  return `<p>PDF 頁首會顯示：<b>班級 ${esc(b.className || '＿＿')}　座號 ${esc(b.seat || '＿＿')}　姓名 ${esc(b.name || '＿＿')}</b></p>${miss.length ? `<p class="warn">還沒填：${miss.join('、')}。請到 <a href="#m1">01 選作品</a> 最上方「學生基本資料」填寫。</p>` : ''}`;
 }
 function out(code, name, desc, act, prev) {
   return `<div class="out"><span class="code">${code}</span><div><b>${name}</b><small>${desc}</small></div><div class="row">${prev ? `<button type="button" class="btn small ghost" data-act="${prev}">預覽</button>` : ''}<button type="button" class="btn small primary" data-act="${act}">${act.startsWith('copy') ? '複製' : act.startsWith('print') ? '列印／PDF' : act.startsWith('pdf') ? '下載 PDF' : '下載'}</button></div></div>`;

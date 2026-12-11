@@ -51,7 +51,7 @@ export function demoState() {
   s.demo = true;
   s.modes = { describe: 'B', analyze: 'B', interpret: 'B', judge: 'B' };
   s.basic = {
-    className: '101', seat: '00', name: '示範學生',
+    className: '高一1班', seat: '00', name: '示範學生',
     artist: '林玉山', title: '蓮池', year: '1930', medium: '膠彩、絹', size: '146.4 × 215.2 cm', collection: '國立臺灣美術館',
     imageSource: '課本翻拍', sourceUrl: '',
     reasons: ['色彩吸引我', '讓我感到平靜', '充滿生命力'], reasonText: '整片金色的池水很安靜，但荷花從含苞到凋零都在同一個畫面裡，讓我覺得很有生命力。',

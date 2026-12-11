@@ -18,11 +18,18 @@ function qrFig(url, label) {
   if (url && QR.isUrl(url)) return `<figure class="pq">${QR.svg(url)}<figcaption>${esc(label)}</figcaption></figure>`;
   return `<figure class="pq empty"><div>尚未提供網址<br>不產生 QR Code</div><figcaption>${esc(label)}</figcaption></figure>`;
 }
-function artFig(src, cap, cls = '') {
-  return `<figure class="pa ${cls}">${src ? `<img src="${src}" alt="">` : '<div class="pa-empty">尚未上傳</div>'}<figcaption>${cap}</figcaption></figure>`;
+function artFig(src, cap, cls = '', label = '') {
+  return `<figure class="pa ${cls}">${label ? `<p class="palabel">${label}</p>` : ''}${src ? `<img src="${src}" alt="">` : '<div class="pa-empty">尚未上傳</div>'}<figcaption>${cap}</figcaption></figure>`;
 }
 function chosenElements(st) { return ELEMENTS.filter((e) => elementFilled(st, e)).map((e) => e.name); }
 function chosenPrinciples(st) { return st.analyze.selected.map((id) => PRINCIPLES.find((p) => p.id === id)?.name).filter(Boolean); }
+
+// 完整版 PDF 第 2 頁起的頁眉
+export function runHeadHTML(st) {
+  const b = st.basic, sh = st.share;
+  const w = sh.hidePersonal ? `署名 ${esc(t(sh.publicName) || '—')}` : `班級 ${esc(t(b.className) || '＿＿')}　座號 ${esc(t(b.seat) || '＿＿')}　姓名 ${esc(t(b.name) || '＿＿')}`;
+  return `<div class="runhead"><span>${esc(LESSON.title)}｜完整學習歷程</span><span>${w}</span></div>`;
+}
 
 export function summaryHTML(st, img) {
   const b = st.basic;
@@ -36,11 +43,11 @@ export function summaryHTML(st, img) {
   return `<section class="sheet summary">
   <header class="ph"><div><p class="kicker">${esc(LESSON.school)}｜${esc(LESSON.course)}｜${esc(LESSON.unit)}</p><h1>${esc(LESSON.title)}</h1><p class="en">${esc(LESSON.english)}</p></div>${who(st)}</header>
   <div class="dip">
-    ${artFig(img.artwork, `<b>原作</b>　${esc(b.artist || '藝術家')}《${esc(b.title || '作品名稱')}》${b.year ? '，' + esc(b.year) : ''}${b.medium ? '<br>' + esc(b.medium) : ''}${b.collection ? '｜' + esc(b.collection) : ''}`)}
+    ${artFig(img.artwork, `<b>${esc(b.artist || '藝術家')}《${esc(b.title || '作品名稱')}》</b>${b.year ? '，' + esc(b.year) : ''}${b.medium ? '<br>' + esc(b.medium) : ''}${b.collection ? '｜' + esc(b.collection) : ''}`, 'card a', '01 原畫起點')}
     <div class="arrow" aria-hidden="true">→ 歌 →</div>
-    ${artFig(img.cover, `<b>我的 CD 封面</b>　《${esc(st.song.title || '歌曲名稱')}》`, 'sq')}
+    ${artFig(img.cover, `<b>《${esc(st.song.title || '歌曲名稱')}》</b><br>手繪作品與 CD 封面`, 'sq card b', '02 我的歌與 CD 封面｜跨媒材再創')}
   </div>
-  <div class="steps4">${steps.map(([k, v]) => `<div><h3>${k}</h3><p>${nl(clip(v.replace(/\n/g, ' '), 150)) || '<span class="muted">尚未完成</span>'}</p></div>`).join('')}</div>
+  <div class="steps4">${steps.map(([k, v], i) => `<div class="s${i + 1}"><h3>${k}</h3><p>${nl(clip(v.replace(/\n/g, ' '), 135)) || '<span class="muted">尚未完成</span>'}</p></div>`).join('')}</div>
   <div class="tags"><span><b>形式元素</b>${esc(join(chosenElements(st), '、')) || '—'}</span><span><b>形式原則</b>${esc(join(chosenPrinciples(st), '、')) || '—'}</span></div>
   <div class="songrow">
     <div class="concept">

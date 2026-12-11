@@ -117,7 +117,7 @@ export async function summaryPDF(html) {
 }
 
 // 完整版：A4 多頁，上 14、左右 14、下 16 mm，依內容分頁
-export async function fullPDF(html) {
+export async function fullPDF(html, headHtml = '') {
   const M = { t: 14, l: 14, r: 14, b: 16 };
   const W = 210 - M.l - M.r, H = 297 - M.t - M.b;
   const { html2canvas, jsPDF } = await loadLibs();
@@ -129,11 +129,14 @@ export async function fullPDF(html) {
     // 整份畫一次再切頁；依長度調整解析度，避免平板瀏覽器的畫布尺寸上限
     const scale = Math.max(1.2, Math.min(2, Math.sqrt(14e6 / (flow.offsetWidth * flow.scrollHeight))));
     const all = await snap(html2canvas, flow, scale);
+    let head = null;
+    if (headHtml) { const hw = await stage(headHtml, W); try { head = await snap(html2canvas, hw.firstElementChild, 3); } finally { hw.remove(); } }
     for (let i = 0; i < pages.length; i++) {
       const [a, b] = pages[i];
       const c = crop(all, a, b - a, scale);
       if (i) doc.addPage('a4', 'portrait');
       addImage(doc, c, M.l, M.t, W, (b - a) / PX_PER_MM);
+      if (head && i) addImage(doc, head, M.l, 7, W, W * head.height / head.width);
       doc.setFontSize(8); doc.setTextColor(120);
       doc.text(`${i + 1} / ${pages.length}`, 210 - M.r, 297 - 8, { align: 'right' });
     }
