@@ -209,7 +209,7 @@ export function prismGeometry(p = PRISM) {
   return { total: p.tab + p.face * 3, height: 210, side: p.face, depth: (p.face * Math.sqrt(3)) / 2 };
 }
 export const PAPERS = { A4: { w: 210, h: 297, label: 'A4' }, B4: { w: 257, h: 364, label: 'B4' } };
-export function prismSVG({ cover, title, name, author, art = {}, concept, songUrl, resultUrl }, paper = 'A4', p = PRISM) {
+export function prismSVG({ cover, artwork, title, name, author, art = {}, concept, songUrl, resultUrl }, paper = 'A4', p = PRISM) {
   const P = PAPERS[paper] || PAPERS.A4, k = P.w / 210, realH = P.w, realF = (P.h - p.tab * k) / 3;
   const LW = 297, LH = 210, F = p.face, x1 = F, x2 = 2 * F, x3 = 3 * F, mid = F / 2;
   const img = (x, y, s) => (cover ? `<image href="${cover}" x="${x}" y="${y}" width="${s}" height="${s}" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#eee"/><text x="${x + s / 2}" y="${y + s / 2}" ${FONT} font-size="3" text-anchor="middle" fill="#999">尚未完成 CD 封面</text>`)
@@ -228,15 +228,16 @@ export function prismSVG({ cover, title, name, author, art = {}, concept, songUr
   ${qrBlock(songUrl, (F - q1) / 2, qy, q1, '聆聽我的歌曲')}`;
   // 第 2 面：畫作參考資料
   const rows = [['藝術家', art.artist], ['作品名稱', art.title ? `〈${art.title}〉` : ''], ['創作年代', art.year], ['媒材', art.medium], ['尺寸', art.size], ['典藏單位', art.collection], ['資料來源', art.imageSource]];
-  const lx2 = x1 + 8;
+  const lx2 = x1 + 8, AH = artwork ? 54 : 0, RS = artwork ? 6.4 : 7.6, ry = artwork ? 33 + AH + 7 : 40;
   const face2 = `<g ${FONT} fill="#1d1d1b">
     <text x="${lx2}" y="18" font-size="3" fill="#1f5568">畫作參考資料</text>
     <text x="${lx2}" y="28" font-size="5" font-weight="700" font-family="Noto Serif TC, serif">${esc((`${art.artist || '藝術家'}〈${art.title || '作品名稱'}〉`).slice(0, 16))}</text>
-    ${rows.map(([k, v], i) => `<text x="${lx2}" y="${40 + i * 7.6}" font-size="3.1"><tspan fill="#6b665c">${k}　</tspan>${esc(String(v || '—').slice(0, 20))}</text>`).join('')}
-    <line x1="${lx2}" y1="${40 + rows.length * 7.6}" x2="${x2 - 8}" y2="${40 + rows.length * 7.6}" stroke="#ccc" stroke-width="0.3"/>
+    ${artwork ? `<image href="${artwork}" x="${lx2}" y="33" width="${F - 16}" height="${AH}" preserveAspectRatio="xMidYMid meet"/>` : ''}
+    ${rows.map(([k, v], i) => `<text x="${lx2}" y="${ry + i * RS}" font-size="3.1"><tspan fill="#6b665c">${k}　</tspan>${esc(String(v || '—').slice(0, 20))}</text>`).join('')}
+    <line x1="${lx2}" y1="${ry + rows.length * RS - 3}" x2="${x2 - 8}" y2="${ry + rows.length * RS - 3}" stroke="#ccc" stroke-width="0.3"/>
     <text x="${lx2}" y="${LH - 14}" font-size="2.5" fill="#8a8170">作品圖片僅供課堂學習使用，著作權屬原作者。</text>
   </g>
-  ${qrBlock(art.sourceUrl, x1 + (F - q1) / 2, 40 + rows.length * 7.6 + 10, q1, '看原作（典藏單位網頁）')}`;
+  ${qrBlock(art.sourceUrl, x1 + (F - (artwork ? 28 : q1)) / 2, ry + rows.length * RS + 3, artwork ? 28 : q1, '看原作（典藏單位網頁）')}`;
   // 第 3 面：作品說明、學習成果 QR、組裝方式
   const cl = wrapLines(concept || '', 24, 6);
   const lx = x2 + 8, q3 = 30;

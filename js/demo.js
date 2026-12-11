@@ -108,27 +108,27 @@ export function demoState() {
   };
   s.song = {
     material: [{ k: '畫面景物', v: '蓮池' }, { k: '畫面景物', v: '白鷺鷥' }, { k: '主要色彩', v: '金黃' }, { k: '作品主題', v: '生命' }, { k: '作品主題', v: '時間' }, { k: '情緒感受', v: '寧靜' }, { k: '生活經驗', v: '早上騎車經過水池，陽光照在水面上' }, { k: '我的一句話', v: '花開花落都被溫柔地照亮。' }],
-    intent: '每個階段都有它的美，不用急著長大，也不用害怕結束。', lang: '華語',
-    music: { genre: ['抒情', '環境音樂'], mood: ['寧靜', '溫暖'], tempo: ['緩慢', '舒緩'], inst: ['鋼琴', '弦樂', '長笛'], vocal: ['輕柔氣聲'], timbre: ['柔和', '空靈'] },
-    trans: { t1: { use: true, mine: '' }, t5: { use: true, mine: '從一個鋼琴音慢慢加入弦樂，像荷花一朵朵打開' }, t7: { use: true, mine: '' } },
-    transOwn: '白鷺鷥是畫面焦點，我想在副歌用長笛吹出一段比較高的旋律代表牠。',
-    lyrics: '[Verse]\n金色的水 還沒醒來\n一朵花 悄悄打開\n[Chorus]\n花開花落 都被照亮\n白色的鳥 停在光上\n不用急著 長大\n每一刻 都在發光\n（範本歌詞：由範本資料撰寫，非 AI 生成）',
-    style: 'Ambient ballad, peaceful, warm, slow tempo, gentle piano, soft strings, flute, airy vocals, ethereal',
-    title: '晨光蓮池', concept: '用鋼琴和弦樂慢慢堆疊，表現荷花從含苞到盛開的漸變，再用長笛代表白鷺鷥。', versionWhy: '第二個版本的前奏比較安靜，更像清晨的池塘。',
+    intent: '金色晨光照在蓮池上的溫暖，就像記憶裡從未走遠的家鄉與童年。', lang: '華語',
+    music: { genre: ['華語流行', 'Bossa Nova'], mood: ['溫暖', '懷舊'], tempo: ['中慢板'], inst: ['原聲鋼琴', '大提琴'], vocal: ['溫柔'], timbre: ['溫暖', '柔和'] },
+    trans: { t1: { use: true, mine: '金黃色調 → 溫暖的原聲鋼琴和弦' }, t5: { use: true, mine: '荷花一朵朵綻放 → 大提琴旋律慢慢升高' }, t7: { use: true, mine: '' } },
+    transOwn: '畫面的金色晨光讓我想到溫暖的回憶，所以用 Bossa Nova 輕輕搖擺的節奏，像微風吹過池面。',
+    lyrics: '[Intro]\n[Warm acoustic piano chords and soulful cello melody, gentle 85 BPM Bossa Nova groove]\n\n[Verse 1]\n金黃色的水波 在清晨微光中閃耀\n翠綠寬大的蓮葉 一層層溫柔交疊\n粉白嬌嫩的蓮花 隨著微風輕輕綻放\n喚醒了沉睡已久的 嘉義牛稠山池畔\n\n[Pre-Chorus]\n守候在破曉時分 捕捉大地的呼吸\n膠彩與金箔之間 藏著對故鄉的深情\n每一道光影 都是生命的奇蹟\n在畫布上 永遠生生不息\n\n[Chorus]\n金色的晨光灑落心田\n記憶裡的溫暖從未走遠\n彷彿回到童年 純真的那一天\n微風吹過 帶著希望的笑臉\n\n[Verse 2]\n晨露在葉尖滑落 折射出璀璨光芒\n每一朵盛開的芬芳 都像家鄉的呼喚\n時光輕輕搖曳 哼著熟悉的旋律\n睜開雙眼 滿池都是溫暖的風景\n\n[Outro]\n晨光灑落 心田之間\n這份溫暖 從未走遠\n（示範歌曲：教師以 Suno 生成）',
+    style: 'Mandopop, Bossa Nova, warm acoustic piano, soulful cello, gentle 85 BPM, nostalgic, hopeful',
+    title: '晨光金蓮', concept: '以溫暖的原聲鋼琴和大提琴，配上輕柔的 Bossa Nova 節奏，唱出金色晨光灑在蓮池上的畫面，以及對故鄉與童年的溫暖記憶。', versionWhy: '這個版本的大提琴間奏最能表現晨光慢慢灑落的感覺。',
     imagine: '',
   };
   s.drawing = {
-    prep: { keep: '金色調、斜向排列的荷葉、不同階段的荷花', scene: '清晨的水面慢慢變亮', tone: '金黃色加柔和的粉紅與綠', feel: '寧靜、溫暖', tools: '漸變（荷花的變化）、對比（白色的鳥）' },
+    prep: { keep: '金色調、層層交疊的荷葉、綻放的粉白荷花', scene: '破曉時分，金色晨光灑在蓮池上', tone: '金黃色加青綠與粉白', feel: '溫暖、懷舊、充滿希望', tools: '漸變（晨光由亮到暗）、反覆（交疊的荷葉）' },
     adjust: { rot: 0, fine: 2.5, zoom: 1.32, dx: -1.5, dy: -0.8 },
-    concept: '我沒有臨摹原畫，而是把荷花簡化成圓形花瓣，保留含苞、盛開、凋零三個階段，並用白色剪影表現白鷺鷥，呼應歌詞「白色的鳥停在光上」。',
+    concept: '我沒有臨摹原畫的構圖，而是用寫意水墨的方式，以濃淡變化畫出層層交疊的荷葉，用淡淡的粉色畫出綻放的荷花，再用金黃色表現歌詞「金色的晨光灑落心田」。',
   };
   s.cover = { layout: 'museum', font: 'serif', size: 100, color: '#1d1d1b', bg: '#efe8da', pos: 'bottom', align: '', margin: 8, border: true, why: '藝術典藏風格讓手繪作品像在美術館展出，也呼應原畫是美術館的典藏。', echo: '米色底和明體字安靜、不搶色，和歌曲緩慢寧靜的感覺一致。' };
   s.reflect = {
     vocab: { r1: ['藝術鑑賞四步驟', '漸變', '對比', '構成'], r2: ['把色彩轉成音色', '保留原畫的色調'], r3: ['色調選擇'], r4: ['觀察與詞彙選擇由我完成', '手繪作品由我完成', 'AI 協助產生歌詞初稿', '音樂由 Suno 生成'], r5: ['我偏好柔和色調'] },
     r1: '學會用「漸變」說明荷花從含苞到凋零的變化。', r3: '保留金色調，因為那是我對這幅畫最深的印象。',
-    ai: [{ tool: 'ChatGPT', help: '依我的素材產生歌詞初稿與 Style', mine: '改寫副歌，加入「不用急著長大」' }, { tool: 'Suno', help: '生成歌曲', mine: '從兩個版本中選擇第二版' }],
+    ai: [{ tool: 'ChatGPT', help: '依我的素材產生歌詞初稿與 Style', mine: '改寫副歌，加入「記憶裡的溫暖從未走遠」' }, { tool: 'Suno', help: '生成歌曲', mine: '從兩個版本中選擇第二版' }],
   };
-  s.share = { songUrl: '', resultUrl: '', publicName: '晨光', hidePersonal: false };
+  s.share = { songUrl: 'https://suno.com/song/0e437cb9-6422-423d-98dc-26bb0d128515', resultUrl: '', publicName: '晨光', hidePersonal: false };
   s.updatedAt = new Date().toISOString();
   return s;
 }

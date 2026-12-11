@@ -332,9 +332,13 @@ async function makePDF(kind, btn) {
     console.warn(e); toast('PDF 製作失敗，請改用「預覽」→「列印／另存 PDF」', 'warn');
   } finally { pdfBusy = false; if (btn) { btn.disabled = false; btn.textContent = label; } }
 }
+async function toDataUrl(url) {
+  const b = await (await fetch(url)).blob();
+  return new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+}
 async function standData() {
   const s = S.state;
-  return { cover: drawingImg() ? await coverDataUrl(drawingImg(), coverOpt(), 1500) : null, title: s.song.title, name: s.share.publicName || '', artRef: s.basic.artist || s.basic.title ? `原作靈感：${s.basic.artist || ''}《${s.basic.title || ''}》` : '', concept: (s.song.concept || s.drawing.concept || '').trim(), author: s.share.hidePersonal ? (s.share.publicName || '') : (s.basic.name || s.share.publicName || ''), art: { artist: s.basic.artist, title: s.basic.title, year: s.basic.year, medium: s.basic.medium, size: s.basic.size, collection: s.basic.collection, imageSource: s.basic.imageSource, sourceUrl: s.basic.sourceUrl }, songUrl: s.share.songUrl, resultUrl: s.share.resultUrl };
+  return { artwork: imgs.artwork ? await toDataUrl(imgs.artwork) : null, cover: drawingImg() ? await coverDataUrl(drawingImg(), coverOpt(), 1500) : null, title: s.song.title, name: s.share.publicName || '', artRef: s.basic.artist || s.basic.title ? `原作靈感：${s.basic.artist || ''}《${s.basic.title || ''}》` : '', concept: (s.song.concept || s.drawing.concept || '').trim(), author: s.share.hidePersonal ? (s.share.publicName || '') : (s.basic.name || s.share.publicName || ''), art: { artist: s.basic.artist, title: s.basic.title, year: s.basic.year, medium: s.basic.medium, size: s.basic.size, collection: s.basic.collection, imageSource: s.basic.imageSource, sourceUrl: s.basic.sourceUrl }, songUrl: s.share.songUrl, resultUrl: s.share.resultUrl };
 }
 async function previewSheet(kind) {
   let html;
