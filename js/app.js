@@ -35,8 +35,54 @@ function changed(immediate = false) {
   S.state.demo = S.state.demo && true;
   setSaveStatus('儲存中…');
   clearTimeout(saveTimer);
-  const go = async () => { const ok = await store.saveState(S.state); setSaveStatus(ok ? `已自動儲存 ${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}` : '⚠ 無法儲存，請下載 JSON 備份'); updateProgress(); };
+  const go = async () => { const ok = await store.saveState(S.state); updateProfBtn(); setSaveStatus(ok ? `已自動儲存 ${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}` : '⚠ 無法儲存，請下載 JSON 備份'); updateProgress(); };
   if (immediate) go(); else saveTimer = setTimeout(go, 350);
+}
+function updateProfBtn() {
+  const b = document.getElementById('profbtn'); if (!b) return;
+  const lab = store.profileLabel(S.state);
+  b.textContent = '目前學生：' + (lab || '未填姓名');
+}
+// ───────── 切換學生（一台平板多位學生） ─────────
+async function askPin(label) {
+  const v = await modal({ title: `輸入 ${esc(label || '這位學生')} 的密碼`, body: '<p>這份資料設了 4 位數密碼。</p><input type="password" inputmode="numeric" maxlength="4" id="pinin" aria-label="密碼" autocomplete="off">', actions: [{ label: '取消', value: null, cls: 'ghost' }, { label: '開啟', get: (w) => w.querySelector('#pinin').value.trim() }] });
+  return v;
+}
+async function openProfile(id) {
+  const info = store.profileInfo(id);
+  if (info.pin) {
+    const pin = await askPin(info.label);
+    if (pin === null) return false;
+    if ((await store.hashPin(pin)) !== info.pin) { toast('密碼不對，請再試一次', 'warn'); return false; }
+  }
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; await store.saveState(S.state); }
+  store.switchProfile(id); location.hash = '#home'; location.reload(); return true;
+}
+async function switchStudent() {
+  const cur = store.currentProfile();
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; await store.saveState(S.state); }
+  const list = store.listProfiles().filter((p) => p.id === cur || p.label || p.updatedAt);
+  const row = (p) => `<li class="prof-row${p.id === cur ? ' cur' : ''}"><div><b>${esc(p.label || '（尚未填班級座號姓名）')}</b>${p.pin ? ' <span class="lock">🔒</span>' : ''}<small>${p.updatedAt ? '最後儲存 ' + new Date(p.updatedAt).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '尚未開始'}</small></div>${p.id === cur ? '<span class="tagcur">使用中</span>' : `<button type="button" class="btn small primary" data-v="open:${p.id}">開啟</button>`}<button type="button" class="btn small ghost danger" data-v="del:${p.id}" aria-label="刪除">刪除</button></li>`;
+  const v = await modal({ title: '切換學生', wide: true, body: `<p class="hint">這台裝置上的學生資料。每位學生的回答與圖片分開保存，互不覆蓋。點自己那一列的「開啟」；第一次使用請按「新增學生」。</p><ul class="prof-list">${list.map(row).join('')}</ul><p class="note">資料只存在這台裝置的這個瀏覽器。學期結束或換裝置前，請先在 08 按 G 下載 JSON 備份。</p>`, actions: [{ label: '關閉', value: null, cls: 'ghost' }, { label: '＋ 新增學生', value: 'new' }] });
+  if (!v) return;
+  if (v === 'new') {
+    const pin = await modal({ title: '新增學生', body: '<p>會開啟一份全新的空白資料，前一位同學的資料仍會保留。</p><label for="newpin">設定 4 位數密碼（選填，設了之後別人打不開你的資料）</label><input type="password" inputmode="numeric" maxlength="4" id="newpin" autocomplete="off" placeholder="不設密碼可留空">', actions: [{ label: '取消', value: null, cls: 'ghost' }, { label: '開始', get: (w) => w.querySelector('#newpin').value.trim() }] });
+    if (pin === null) return;
+    if (pin && !/^\d{4}$/.test(pin)) return toast('密碼請輸入 4 位數字', 'warn');
+    const id = store.newProfile(pin ? await store.hashPin(pin) : '');
+    store.switchProfile(id); location.hash = '#m1'; location.reload(); return;
+  }
+  const [op, id] = v.split(':');
+  if (op === 'open') return openProfile(id);
+  if (op === 'del') {
+    const info = store.profileInfo(id);
+    if (info.pin) { const pin = await askPin(info.label); if (pin === null) return; if ((await store.hashPin(pin)) !== info.pin) return toast('密碼不對，資料未刪除', 'warn'); }
+    const c = await modal({ title: `刪除「${esc(info.label || '未填姓名')}」的資料？`, body: '<p>會刪除這位學生在這台裝置上的<b>所有回答與圖片</b>，無法復原。請先確認已下載 JSON 備份與 PDF。</p><p>請輸入「刪除」兩個字確認。</p><input type="text" id="confirmdel" aria-label="輸入刪除">', actions: [{ label: '取消', value: null, cls: 'ghost' }, { label: '永久刪除', cls: 'danger', get: (w) => w.querySelector('#confirmdel').value.trim() }] });
+    if (c !== '刪除') { if (c !== null) toast('沒有輸入「刪除」，資料未刪除', 'warn'); return; }
+    await store.deleteProfile(id);
+    if (id === cur) { const next = store.listProfiles().find((p) => p.id !== id && (p.label || p.updatedAt)); store.switchProfile(next ? next.id : 'default'); location.hash = '#home'; location.reload(); return; }
+    toast('已刪除', 'ok'); return switchStudent();
+  }
 }
 function setSaveStatus(t) { const el = document.getElementById('savestatus'); if (el) el.textContent = t; }
 
@@ -306,13 +352,14 @@ const ACT = {
     changed(true); location.hash = '#m1'; rerender(); toast('已載入示範資料', 'ok');
   },
   clearAll: async () => {
-    const step1 = await modal({ title: '清除所有學習資料？', body: '<p>這會刪除這台裝置上的<b>所有回答與圖片</b>，無法復原。建議先下載 JSON 備份。</p>', actions: [{ label: '取消', value: false, cls: 'ghost' }, { label: '先下載備份', value: 'backup', cls: 'ghost' }, { label: '繼續', value: true, cls: 'danger' }] });
+    const step1 = await modal({ title: '清除目前學生的資料？', body: '<p>這會刪除<b>目前這位學生</b>在這台裝置上的所有回答與圖片，無法復原（其他學生的資料不受影響）。建議先下載 JSON 備份。</p>', actions: [{ label: '取消', value: false, cls: 'ghost' }, { label: '先下載備份', value: 'backup', cls: 'ghost' }, { label: '繼續', value: true, cls: 'danger' }] });
     if (step1 === 'backup') return ACT.exportJSON();
     if (step1 !== true) return;
     const step2 = await modal({ title: '最後確認', body: '<p>請輸入「清除」兩個字，確認要刪除全部資料。</p><input type="text" id="confirmclear" aria-label="輸入清除">', actions: [{ label: '取消', value: null, cls: 'ghost' }, { label: '永久刪除', cls: 'danger', get: (w) => w.querySelector('#confirmclear').value.trim() }] });
     if (step2 !== '清除') { if (step2 !== null) toast('沒有輸入「清除」，資料未刪除', 'warn'); return; }
     await store.clearAll(); S.state = store.blankState(); await refreshImages(); location.hash = '#home'; rerender(); toast('已清除全部資料');
   },
+  switchStudent: () => switchStudent(),
   showGuide: async (a) => { setTimeout(paintGuideImages, 0); const v = await modal({ title: '這一步的做法與範本', body: G.sectionHTML(a.dataset.m, { link: false }), wide: true, actions: [{ label: '看全部流程', value: 'all', cls: 'ghost' }, { label: '知道了，開始做', value: null }] }); if (v === 'all') location.hash = '#guide'; },
   gscroll: (a) => document.getElementById(a.dataset.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
   printGuide: async () => { await paintGuideImages(); const html = G.guidePrintHTML().replace(/data-guideimg="(\w+)"/g, (m, k) => `src="${guideImgs[k]}" ${m}`); await printHTML('full', html); },
@@ -506,6 +553,17 @@ function renderCoverPreview() { const c = document.getElementById('covercanvas')
 // ───────── 啟動 ─────────
 async function init() {
   shell();
+  // 有密碼的學生資料：每次開啟網站先輸入密碼
+  const me = store.profileInfo(store.currentProfile());
+  let unlocked = false; try { unlocked = sessionStorage.getItem('p2s-unlocked') === me.id; } catch {}
+  if (me.pin && !unlocked) {
+    for (;;) {
+      const v = await modal({ title: `這是「${esc(me.label || '一位同學')}」的資料`, body: '<p>請輸入密碼；不是你的話，請按「切換學生」。</p><input type="password" inputmode="numeric" maxlength="4" id="pinin" aria-label="密碼" autocomplete="off">', actions: [{ label: '切換學生', value: 'switch', cls: 'ghost' }, { label: '開啟', get: (w) => w.querySelector('#pinin').value.trim() }] });
+      if (v && v !== 'switch' && (await store.hashPin(v)) === me.pin) { try { sessionStorage.setItem('p2s-unlocked', me.id); } catch {} break; }
+      if (v === 'switch' || v === null) { await switchStudent(); continue; }
+      toast('密碼不對，請再試一次', 'warn');
+    }
+  }
   const loaded = await store.loadState();
   S.state = loaded || store.blankState();
   S.lastRoute = store.getPref('route', 'm1');
@@ -526,6 +584,7 @@ async function init() {
   window.addEventListener('beforeunload', () => { if (saveTimer) { clearTimeout(saveTimer); store.saveState(S.state); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) { clearTimeout(saveTimer); saveTimer = null; store.saveState(S.state); } });
   setSaveStatus(S.state.updatedAt ? `上次儲存 ${new Date(S.state.updatedAt).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : '尚未開始');
+  updateProfBtn();
   if (inFrame) document.body.classList.add('in-frame');
   await render();
   document.documentElement.dataset.ready = '1';

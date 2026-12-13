@@ -82,7 +82,9 @@ export function modal({ title, body, actions = [{ label: '關閉', value: null }
     const close = (v) => { wrap.remove(); prev?.focus?.(); res(v); };
     wrap.addEventListener('click', (e) => {
       const b = e.target.closest('[data-i]');
+      const bv = e.target.closest('[data-v]');
       if (b) { const a = actions[+b.dataset.i]; close(a.get ? a.get(wrap) : a.value); }
+      else if (bv) close(bv.dataset.v);
       else if (e.target === wrap) close(null);
     });
     wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(null); });

@@ -59,6 +59,7 @@ npx http-server -p 8080 -c-1 . &
 node tests/func.mjs      # 30 項功能測試
 node tests/print.mjs     # 產生四種 PDF 並檢查頁數
 node tests/guide.mjs     # 操作流程與範本頁（三種螢幕尺寸）
+node tests/profiles.mjs  # 一台平板多位學生：新增、切換、密碼、刪除
 node tests/pdf.mjs       # 直接下載 PDF：A4 展示版 1 頁、課程學習成果檔案 2 頁、隱藏個資
 ```
 （測試需安裝 playwright。）

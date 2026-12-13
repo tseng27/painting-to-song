@@ -19,13 +19,15 @@
     <a class="brand" href="#home"><b>從畫到歌</b><span>再從歌到畫｜臺灣藝術鑑賞 × AI 跨媒材創作工作室</span></a>
     <div class="topright">
       <span id="savestatus" class="save" aria-live="polite"></span>
+      <button type="button" id="profbtn" class="btn small light prof" data-act="switchStudent" title="切換學生">目前學生</button>
       <button type="button" id="menubtn" class="btn ghost small light" data-act="menu" aria-expanded="false" aria-controls="menu">資料與備份</button>
       <div id="menu" class="menu" hidden>
         <button type="button" data-act="exportJSON">下載 JSON 備份</button>
         <button type="button" data-act="importJSON">匯入 JSON 備份</button>
         <button type="button" data-act="loadDemo">載入完整示範資料</button>
         <a href="teacher.html">教師說明</a>
-        <button type="button" data-act="clearAll" class="danger">清除所有資料</button>
+        <button type="button" data-act="switchStudent">切換學生／新增學生</button>
+        <button type="button" data-act="clearAll" class="danger">清除目前學生的資料</button>
       </div>
       <input type="file" id="importfile" accept="application/json,.json" hidden>
     </div>

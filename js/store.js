@@ -1,7 +1,44 @@
 // 資料保存：學習內容與圖片存在本機瀏覽器的 IndexedDB；設定與進度存在 localStorage。
 // 不會傳送到任何伺服器。
 
-const DB_NAME = 'p2s-studio';
+// ───── 多位學生共用一台裝置：每位學生一個獨立的資料庫 ─────
+const PROFILES_KEY = 'p2s-profiles', CURRENT_KEY = 'p2s-current';
+export function currentProfile() { try { return localStorage.getItem(CURRENT_KEY) || 'default'; } catch { return 'default'; } }
+const PID = currentProfile();
+const P = PID === 'default' ? '' : PID + '-';
+const DB_NAME = PID === 'default' ? 'p2s-studio' : 'p2s-studio-' + PID;
+export function listProfiles() {
+  let a = [];
+  try { a = JSON.parse(localStorage.getItem(PROFILES_KEY) || '[]'); } catch {}
+  if (!a.some((x) => x.id === 'default')) a.unshift({ id: 'default', label: '', updatedAt: null });
+  return a;
+}
+function writeProfiles(a) { try { localStorage.setItem(PROFILES_KEY, JSON.stringify(a)); } catch {} }
+export function profileInfo(id = PID) { return listProfiles().find((x) => x.id === id) || { id, label: '' }; }
+export function updateProfile(id, patch) { const a = listProfiles(); const i = a.findIndex((x) => x.id === id); if (i < 0) a.push({ id, ...patch }); else a[i] = { ...a[i], ...patch }; writeProfiles(a); }
+export function newProfile(pinHash = '') {
+  const id = 's' + Date.now().toString(36);
+  updateProfile(id, { label: '', pin: pinHash, updatedAt: null, createdAt: new Date().toISOString() });
+  return id;
+}
+export function switchProfile(id) { try { localStorage.setItem(CURRENT_KEY, id); sessionStorage.setItem('p2s-unlocked', id); } catch {} }
+export async function deleteProfile(id) {
+  const name = id === 'default' ? 'p2s-studio' : 'p2s-studio-' + id;
+  if (id === PID && dbp) { (await dbp).close(); dbp = null; }
+  await new Promise((res) => { const r = indexedDB.deleteDatabase(name); r.onsuccess = r.onerror = r.onblocked = () => res(); });
+  const pre = id === 'default' ? 'p2s-pref-' : 'p2s-pref-' + id + '-';
+  try { Object.keys(localStorage).filter((k) => k.startsWith(pre) && (id !== 'default' || !/^p2s-pref-s[0-9a-z]+-/.test(k))).forEach((k) => localStorage.removeItem(k)); } catch {}
+  writeProfiles(listProfiles().filter((x) => x.id !== id || id === 'default').map((x) => (x.id === id ? { id, label: '', updatedAt: null } : x)));
+}
+export async function hashPin(pin) {
+  const d = new TextEncoder().encode('p2s:' + pin);
+  try { const h = await crypto.subtle.digest('SHA-256', d); return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+  catch { let h = 0; for (const b of d) h = (h * 31 + b) | 0; return 'x' + h; }
+}
+export function profileLabel(st) {
+  const b = st?.basic || {};
+  return [b.className, b.seat && `${b.seat}號`, b.name].filter(Boolean).join(' ');
+}
 const DB_VER = 1;
 const STATE_KEY = 'current';
 export const SCHEMA = 1;
@@ -79,7 +116,7 @@ export async function loadState() {
     return s ? normalize(s) : null;
   } catch (e) {
     // IndexedDB 不可用時，退回 localStorage（不含圖片）
-    try { const raw = localStorage.getItem('p2s-state-fallback'); return raw ? normalize(JSON.parse(raw)) : null; } catch { return null; }
+    try { const raw = localStorage.getItem('p2s-state-fallback' + (P ? '-' + PID : '')); return raw ? normalize(JSON.parse(raw)) : null; } catch { return null; }
   }
 }
 
@@ -88,9 +125,10 @@ export async function saveState(s) {
   try {
     await tx('state', 'readwrite', (st) => st.put(JSON.parse(JSON.stringify(s)), STATE_KEY));
     setPref('lastSaved', s.updatedAt);
+    updateProfile(PID, { label: profileLabel(s), updatedAt: s.updatedAt });
     return true;
   } catch (e) {
-    try { localStorage.setItem('p2s-state-fallback', JSON.stringify(s)); return true; } catch { return false; }
+    try { localStorage.setItem('p2s-state-fallback' + (P ? '-' + PID : ''), JSON.stringify(s)); return true; } catch { return false; }
   }
 }
 
@@ -112,12 +150,14 @@ export async function delImage(key) { await tx('images', 'readwrite', (st) => st
 export async function clearAll() {
   await tx('state', 'readwrite', (st) => st.clear());
   await tx('images', 'readwrite', (st) => st.clear());
-  try { Object.keys(localStorage).filter((k) => k.startsWith('p2s')).forEach((k) => localStorage.removeItem(k)); } catch {}
+  // 只清除目前這位學生的設定，不動其他學生
+  try { const pre = 'p2s-pref-' + P; Object.keys(localStorage).filter((k) => k.startsWith(pre) && (P || !/^p2s-pref-s[0-9a-z]+-/.test(k))).forEach((k) => localStorage.removeItem(k)); localStorage.removeItem('p2s-state-fallback' + (P ? '-' + PID : '')); } catch {}
+  updateProfile(PID, { label: '', updatedAt: null });
 }
 
 // localStorage：只放輕量設定
-export function getPref(k, d) { try { const v = localStorage.getItem('p2s-pref-' + k); return v === null ? d : JSON.parse(v); } catch { return d; } }
-export function setPref(k, v) { try { localStorage.setItem('p2s-pref-' + k, JSON.stringify(v)); } catch {} }
+export function getPref(k, d) { try { const v = localStorage.getItem('p2s-pref-' + P + k); return v === null ? d : JSON.parse(v); } catch { return d; } }
+export function setPref(k, v) { try { localStorage.setItem('p2s-pref-' + P + k, JSON.stringify(v)); } catch {} }
 
 // ───── 圖片處理 ─────
 export function loadImg(src) {
