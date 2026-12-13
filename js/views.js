@@ -128,7 +128,7 @@ export function m1(hasArt) {
     <p class="hint">可上傳網路上找到的清晰作品圖片，或自己拍攝的課本作品。圖片會壓縮後只存在這台裝置；之後每一步都會持續顯示，不需重複上傳。</p>
     <div class="upload" data-drop="artwork">
       ${hasArt ? `<img class="upimg" data-img="artwork" alt="我選的藝術作品">` : '<div class="upempty">尚未上傳作品圖片</div>'}
-      <div class="row"><label class="btn primary file">${hasArt ? '替換圖片' : '選擇圖片'}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-upload="artwork" hidden></label>${hasArt ? '<button type="button" class="btn ghost danger" data-act="delImage" data-k="artwork">刪除圖片</button>' : ''}</div>
+      <div class="row"><label class="btn primary file">${hasArt ? '替換圖片' : '選擇圖片'}<input type="file" accept="image/*" data-upload="artwork" hidden></label>${hasArt ? '<button type="button" class="btn ghost danger" data-act="delImage" data-k="artwork">刪除圖片</button>' : ''}</div>
       <p class="hint">支援 JPG、PNG、WebP、GIF，15 MB 以內。</p>
     </div>
   </div>
@@ -330,7 +330,7 @@ export function m7(has) {
   </div>
   <div class="card">${tag('core')}<h2>上傳手繪作品照片</h2>
     <p class="hint">完成手繪後拍照上傳。網站會<b>保留原始照片</b>；你可以自己裁切、旋轉、校正位置。網站不會自動美化、重繪或改變畫作。</p>
-    <div class="row"><label class="btn primary file">${has.drawingOriginal ? '替換照片' : '選擇照片'}<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="drawingOriginal" hidden></label>${has.drawingOriginal ? '<button type="button" class="btn ghost danger" data-act="delImage" data-k="drawingOriginal">刪除照片</button>' : ''}</div>
+    <div class="row"><label class="btn primary file">${has.drawingOriginal ? '替換照片' : '選擇照片'}<input type="file" accept="image/*" data-upload="drawingOriginal" hidden></label>${has.drawingOriginal ? '<button type="button" class="btn ghost danger" data-act="delImage" data-k="drawingOriginal">刪除照片</button>' : ''}</div>
     ${has.drawingOriginal ? `<div class="adjust">
       <div class="adj-stage"><canvas id="adjcanvas" width="720" height="720" aria-label="校正預覽"></canvas><p class="hint">方框內為輸出的正方形範圍。</p></div>
       <div class="adj-ctl">
@@ -358,7 +358,7 @@ export function m7(has) {
         <div class="card inset"><h3>已在其他工具完成封面設計？（選填）</h3>
           <p class="hint">可上傳自己設計好的正方形 CD 封面圖。上傳後，A4 成果與展架都會改用這張封面；刪除後恢復使用上方編輯器。</p>
           ${has.coverCustom ? '<img class="upimg" data-img="coverCustom" alt="上傳的 CD 封面" style="max-width:220px">' : ''}
-          <div class="row"><label class="btn file">${has.coverCustom ? '替換封面圖' : '上傳封面圖'}<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="coverCustom" hidden></label>${has.coverCustom ? '<button type="button" class="btn ghost danger" data-act="delImage" data-k="coverCustom">刪除</button>' : ''}</div>
+          <div class="row"><label class="btn file">${has.coverCustom ? '替換封面圖' : '上傳封面圖'}<input type="file" accept="image/*" data-upload="coverCustom" hidden></label>${has.coverCustom ? '<button type="button" class="btn ghost danger" data-act="delImage" data-k="coverCustom">刪除</button>' : ''}</div>
         </div></div>
       <div class="cover-ctl">
         <div class="layouts" role="radiogroup" aria-label="版面樣式">${COVER_LAYOUTS.map((l, i) => `<button type="button" role="radio" aria-checked="${c.layout === l.id}" data-act="layout" data-v="${l.id}"><b>${i + 1}. ${l.name}</b><span>${l.desc}</span></button>`).join('')}</div>
@@ -423,7 +423,7 @@ export function m8(has = {}) {
     ${field('pf.reflection', `四、心得與省思（建議 ${PF_LIMITS.reflection} 字內）`, { type: 'textarea', rows: 5, hint: '這裡最重要的是你的真實想法，而不只是「我覺得很有趣」。' })}
     <h3>五、佐證資料（4 張照片）</h3>
     <div class="pfphotos">${[1, 2, 3, 4].map((i) => `<div class="pfph"><b>照片 ${i}</b>${field(`pf.p${i}`, '圖片來源', { type: 'select', options: PF_SOURCES })}${field(`pf.c${i}`, '照片說明', { placeholder: '空白時自動帶入預設說明' })}</div>`).join('')}</div>
-    <div class="row"><label class="btn file">${has.evidence ? '替換自選照片' : '上傳自選照片（上課過程、展架等）'}<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="evidence" hidden></label>${has.evidence ? '<button type="button" class="btn ghost danger" data-act="delImage" data-k="evidence">刪除自選照片</button>' : ''}</div>
+    <div class="row"><label class="btn file">${has.evidence ? '替換自選照片' : '上傳自選照片（上課過程、展架等）'}<input type="file" accept="image/*" data-upload="evidence" hidden></label>${has.evidence ? '<button type="button" class="btn ghost danger" data-act="delImage" data-k="evidence">刪除自選照片</button>' : ''}</div>
     <div class="grid2">${field('pf.ink', 'PDF 字跡顏色', { type: 'select', options: ['藍色', '黑色'] })}</div>
   </section>
   <section class="card outputs" id="outputs">${tag('core')}<h2>成果輸出中心</h2>

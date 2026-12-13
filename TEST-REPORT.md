@@ -91,3 +91,11 @@
 | 成果輸出中心只有 A、B、C、D3、G、H | 通過 | tests/func.mjs |
 | A4 平面展示版的歌曲與原作網頁 QR Code 可解碼 | 通過 | 200 dpi 轉圖後 jsQR 解碼 |
 | 手寫字型 LXGW WenKai TC | 未測 | 本測試環境無法連 Google Fonts，改用系統字型；正式網站會從 Google Fonts 載入 |
+
+## 2026-12-14 iPhone 上傳修正
+| 項目 | 結果 | 方法 |
+|---|---|---|
+| 檔案類型空白的照片可上傳 | 通過 | Chromium iPhone 13 模擬 |
+| 讀不懂的 HEIF 顯示清楚的處理方式 | 通過 | 同上 |
+| 圖片改存 ArrayBuffer（避開 iOS Safari 存 Blob 失敗） | 通過 | 功能測試 34 項 |
+| 真實 iPhone Safari 上傳 | 未測 | 本環境沒有 iPhone，需老師或學生實機確認 |

@@ -95,8 +95,19 @@ export async function saveState(s) {
 }
 
 // 圖片：以 Blob 存放，key 例如 artwork / drawingOriginal / drawingAdjusted / cover
-export async function putImage(key, blob) { await tx('images', 'readwrite', (st) => st.put(blob, key)); }
-export async function getImage(key) { try { return await tx('images', 'readonly', (st) => st.get(key)); } catch { return null; } }
+// 圖片以 ArrayBuffer＋類型保存：部分 iPhone／iPad Safari 無法把 Blob、File 直接存進 IndexedDB
+export async function putImage(key, blob) {
+  const rec = { type: blob.type || 'image/jpeg', data: await blob.arrayBuffer() };
+  await tx('images', 'readwrite', (st) => st.put(rec, key));
+}
+export async function getImage(key) {
+  try {
+    const v = await tx('images', 'readonly', (st) => st.get(key));
+    if (!v) return null;
+    if (v instanceof Blob) return v; // 舊版資料
+    return v.data ? new Blob([v.data], { type: v.type || 'image/jpeg' }) : null;
+  } catch { return null; }
+}
 export async function delImage(key) { await tx('images', 'readwrite', (st) => st.delete(key)); }
 export async function clearAll() {
   await tx('state', 'readwrite', (st) => st.clear());
@@ -117,13 +128,22 @@ export async function blobToImg(blob) {
   try { const i = await loadImg(url); return i; } finally { setTimeout(() => URL.revokeObjectURL(url), 30000); }
 }
 // 壓縮：最長邊 maxSide，輸出 JPEG（保留原比例，不裁切）
+// iPhone 的 HEIC、超大照片：先試 <img>，不行再試 createImageBitmap；都不行就回報看不懂這種格式
+async function decode(blob) {
+  try { const i = await blobToImg(blob); if (i.naturalWidth) return { src: i, w: i.naturalWidth, h: i.naturalHeight }; } catch (e) { /* 改試下一種 */ }
+  if (window.createImageBitmap) { try { const bm = await createImageBitmap(blob); return { src: bm, w: bm.width, h: bm.height }; } catch (e) { /* 無法解碼 */ } }
+  throw new Error('UNREADABLE');
+}
 export async function compress(blob, maxSide = 1800, quality = 0.88) {
-  const img = await blobToImg(blob);
-  const r = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-  const w = Math.round(img.naturalWidth * r), h = Math.round(img.naturalHeight * r);
+  const img = await decode(blob);
+  // iOS Safari 的畫布上限約 1600 萬像素：再大也先縮小
+  const r = Math.min(1, maxSide / Math.max(img.w, img.h), Math.sqrt(16e6 / (img.w * img.h)));
+  const w = Math.max(1, Math.round(img.w * r)), h = Math.max(1, Math.round(img.h * r));
   const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
-  return new Promise((res) => c.toBlob((b) => res(b), 'image/jpeg', quality));
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img.src, 0, 0, w, h);
+  const out = await new Promise((res) => c.toBlob((b) => res(b), 'image/jpeg', quality));
+  if (!out) throw new Error('UNREADABLE');
+  return out;
 }
 export function blobToDataURL(blob) {
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });

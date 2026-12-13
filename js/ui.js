@@ -69,7 +69,7 @@ export function toast(msg, kind = '') {
   let t = document.getElementById('toast');
   if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
   t.textContent = msg; t.className = 'show ' + kind;
-  clearTimeout(t._h); t._h = setTimeout(() => { t.className = ''; }, 2600);
+  clearTimeout(t._h); t._h = setTimeout(() => { t.className = ''; }, kind === 'warn' ? Math.max(2600, msg.length * 110) : 2600);
 }
 
 // ───── 對話框（不使用瀏覽器 alert/confirm） ─────

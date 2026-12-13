@@ -176,8 +176,10 @@ async function onUpload(e) {
   const inp = e.target; if (!inp.dataset.upload) return;
   const f = inp.files?.[0]; if (!f) return;
   const key = inp.dataset.upload;
-  if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) { toast('請選擇 JPG、PNG、WebP 或 GIF 圖片', 'warn'); inp.value = ''; return; }
-  if (f.size > 15 * 1024 * 1024) { toast('圖片超過 15 MB，請先縮小或重新拍攝', 'warn'); inp.value = ''; return; }
+  // iPhone 可能給 HEIC／HEIF，或沒有標示檔案類型：一律先試著讀，讀得到就轉成 JPEG 保存
+  const isImg = /^image\//.test(f.type) || !f.type || /\.(heic|heif|jpe?g|png|webp|gif)$/i.test(f.name || '');
+  if (!isImg) { toast('請選擇照片或圖片檔', 'warn'); inp.value = ''; return; }
+  if (f.size > 30 * 1024 * 1024) { toast('圖片超過 30 MB，請先縮小或重新拍攝', 'warn'); inp.value = ''; return; }
   toast('處理圖片中…');
   try {
     if (key === 'artwork') await store.putImage('artwork', await store.compress(f, 1800, 0.88));
@@ -185,14 +187,20 @@ async function onUpload(e) {
     else if (key === 'evidence') { await store.putImage('evidence', await store.compress(f, 1600, 0.86)); if (![1, 2, 3, 4].some((i) => S.state.pf[`p${i}`] === '自選照片')) S.state.pf.p4 = '自選照片'; }
     else {
       // 手繪原始照片：8 MB 以內原檔保存；過大才等比縮小（不改變內容）
-      const keep = f.size <= 8 * 1024 * 1024 && f.type !== 'image/gif' ? f : await store.compress(f, 3200, 0.95);
+      // JPEG／PNG 原檔 8 MB 內原樣保存（複製成一般 Blob，iOS Safari 才存得進 IndexedDB）；HEIC 等其他格式轉成 JPEG
+      const keep = f.size <= 8 * 1024 * 1024 && /^image\/(jpeg|png|webp)$/.test(f.type) ? new Blob([await f.arrayBuffer()], { type: f.type }) : await store.compress(f, 3200, 0.95);
       await store.putImage('drawingOriginal', keep);
       await store.delImage('drawingAdjusted');
       S.state.drawing.adjust = { rot: 0, fine: 0, zoom: 1, dx: 0, dy: 0 };
       S.state.drawing.uploadedAt = new Date().toISOString();
     }
     await refreshImages(); changed(true); rerender(); toast('圖片已儲存在這台裝置', 'ok');
-  } catch (err) { toast('圖片無法讀取：' + err.message, 'warn'); }
+  } catch (err) {
+    console.warn(err);
+    if (err.message === 'UNREADABLE') toast('這個瀏覽器讀不懂這張照片的格式（常見於 iPhone 的 HEIC）。請先把照片「截圖」再上傳，或到 iPhone「設定 → 相機 → 格式」改成「最相容」後重拍。', 'warn');
+    else if (/quota|QuotaExceeded/i.test(err.name + err.message)) toast('裝置儲存空間不足，照片存不進去。請先清出空間，或刪除不需要的圖片。', 'warn');
+    else toast('照片存不進這台裝置（' + (err.name || '') + '）。若在 LINE 或「無痕瀏覽」中開啟，請改用 Safari 一般視窗開啟網站。', 'warn');
+  } finally { inp.value = ''; }
 }
 
 // ───────── 動作 ─────────
