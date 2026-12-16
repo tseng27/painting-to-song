@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>活動二 新歌＋AI 封面｜一張畫・一首歌</title>
+<meta name="claude:search" content="高中美術課的創作學習頁：學生從藝術鑑賞出發，用自動組好的提示詞請 AI 寫歌詞、在 Suno 生成歌曲，再用 AI 生成 CD 封面並加上歌名；頁面保留 AI 初稿與學生修改、封面初版與定稿，產生一張創作歷程單。">
+<link rel="stylesheet" href="quick.css">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="index.html">← 一張畫・一首歌</a>
+  <h1>活動二　新歌＋AI 封面</h1>
+  <p>從你的鑑賞出發，用 AI 生成一首新的歌和一張新的封面。網站會保留 AI 給你的初稿和你修改後的版本，呈現你的創作歷程。</p>
+  <div class="tools">
+    <button type="button" id="btnDemo">看範本（林玉山〈蓮池〉）</button>
+    <button type="button" id="btnReset">換下一位同學（清除）</button>
+    <span class="save" id="saveState">自動儲存在這台裝置</span>
+  </div>
+</header>
+<nav class="prog" aria-label="進度">
+  <a href="#p0" data-p="0"><b>0</b>鑑賞重點</a><a href="#p1" data-p="1"><b>1</b>音樂設計</a><a href="#p2" data-p="2"><b>2</b>歌詞</a>
+  <a href="#p3" data-p="3"><b>3</b>生成歌曲</a><a href="#p4" data-p="4"><b>4</b>AI 封面</a><a href="#p5" data-p="5"><b>5</b>省思</a><a href="#done" data-p="6"><b>✓</b>繳交</a>
+</nav>
+<main>
+  <div class="card">
+    <h3>我的基本資料</h3>
+    <div class="grid">
+      <label class="f">班級<select data-me="cls"><option value="">請選擇</option></select></label>
+      <label class="f">座號<input type="text" inputmode="numeric" data-me="seat" placeholder="例如：07"></label>
+      <label class="f">姓名<input type="text" data-me="name" placeholder="你的名字"></label>
+    </div>
+  </div>
+
+  <div class="card trace" id="p0">
+    <h3>0 我的鑑賞重點 <span class="tag">創作的出發點</span></h3>
+    <div id="fromAppr" hidden>
+      <p class="small">已從<a href="appreciate.html">活動一</a>帶入：</p>
+      <div class="out" id="apprSummary"></div>
+    </div>
+    <div id="noAppr">
+      <p class="small muted">在這台裝置沒找到活動一的資料，請簡短填寫（或先完成<a href="appreciate.html">活動一</a>）。</p>
+      <div class="grid">
+        <label class="f">藝術家<input type="text" data-k="wArtist" placeholder="例如：林玉山"></label>
+        <label class="f">作品名稱<input type="text" data-k="wTitle" placeholder="例如：蓮池"></label>
+      </div>
+    </div>
+    <p class="q">原作圖片（放在 A4 成果展示上；活動一上傳過就會自動帶入）</p>
+    <input type="file" accept="image/*" id="fileArt"><img id="artThumb" class="thumb" alt="原作圖片" hidden>
+    <span class="frame">句型：我想把原作的＿＿帶進我的歌和封面，讓人感到＿＿。</span>
+    <textarea data-k="keep" placeholder="例：我想把原作的金色晨光和荷花的生命變化帶進我的歌和封面，讓人感到溫暖、充滿希望。"></textarea>
+  </div>
+
+  <div class="card" id="p1">
+    <h3>1 設計我的音樂</h3>
+    <p class="q">音樂類型（最多 2 個）</p><div class="chips" data-chips="mGenre" data-sub></div>
+    <p class="q">情緒</p><div class="chips" data-chips="mMood" data-sub></div>
+    <p class="q">速度</p><div class="chips" data-chips="mTempo" data-sub></div>
+    <p class="q">樂器</p><div class="chips" data-chips="mInst" data-sub></div>
+    <p class="q">人聲</p><div class="chips" data-chips="mVocal" data-sub></div>
+    <span class="frame">句型：我把畫中的＿＿變成音樂的＿＿，希望這首歌表達＿＿。</span>
+    <textarea data-k="intent" placeholder="例：我把金黃色調變成溫暖的鋼琴，把荷花的開落變成慢慢升高的大提琴，希望這首歌表達對家鄉溫暖的回憶。"></textarea>
+  </div>
+
+  <div class="card trace" id="p2">
+    <h3>2 歌詞：AI 初稿 → 我的修改</h3>
+    <p class="q">① 複製提示詞，貼到 Gemini 或 ChatGPT</p>
+    <div class="out" id="outLyricPrompt"></div>
+    <div class="row"><button class="pri" data-copy="outLyricPrompt">複製歌詞提示詞</button>
+      <a href="https://gemini.google.com/" target="_blank" rel="noopener">開啟 Gemini</a>・<a href="https://chatgpt.com/" target="_blank" rel="noopener">開啟 ChatGPT</a></div>
+    <div class="two">
+      <label class="f">② AI 給我的歌詞（原樣貼上，不要改）<textarea class="tall" data-k="aiLyrics" placeholder="把 AI 寫的歌詞整段貼在這裡"></textarea></label>
+      <div>
+        <label class="f">③ 我修改後的歌詞（至少改 2 句）<textarea class="tall" data-k="myLyrics" placeholder="按下方按鈕先複製 AI 歌詞，再改成你自己的話"></textarea></label>
+        <div class="row"><button type="button" id="btnCopyLyrics">把 AI 歌詞複製過來再改</button> <span class="badge" id="lyricCount">尚未修改</span></div>
+      </div>
+    </div>
+    <span class="frame">句型：我把＿＿改成＿＿，因為＿＿。</span>
+    <textarea data-k="lyricWhy" placeholder="例：我把副歌「陽光照亮池塘」改成「記憶裡的溫暖從未走遠」，因為我想表達的不只是風景，還有對家鄉的回憶。"></textarea>
+  </div>
+
+  <div class="card" id="p3">
+    <h3>3 用 Suno 生成歌曲</h3>
+    <p class="small">到 Suno 選「Custom」：歌詞貼到 Lyrics，下面這串貼到 Style。</p>
+    <div class="out" id="outStyle"></div>
+    <div class="row"><button class="pri" data-copy="outStyle">複製 Style</button> <a href="https://suno.com/create" target="_blank" rel="noopener">開啟 Suno</a></div>
+    <div class="grid">
+      <label class="f">歌名<input type="text" data-k="songTitle" placeholder="例如：晨光金蓮"></label>
+      <label class="f">Suno 分享網址<input type="url" data-k="songUrl" placeholder="https://suno.com/song/…"></label>
+    </div>
+    <p class="q">我聽了幾個版本？</p><div class="chips" data-chips="tries" data-single></div>
+    <span class="frame">句型：我選這個版本，因為＿＿（哪一段聽起來最像畫中的感覺）。</span>
+    <textarea data-k="versionWhy" placeholder="例：我選第二個版本，因為大提琴的間奏最能表現晨光慢慢灑在蓮池上的感覺。"></textarea>
+    <p class="tip">Suno 生成要 1～2 分鐘，這段時間可以先往下做封面構思。不能使用 Suno 的同學：寫好歌名，在這裡寫「我想像這首歌聽起來＿＿」。</p>
+  </div>
+
+  <div class="card trace" id="p4">
+    <h3>4 AI 封面：初版 → 修改 → 定稿</h3>
+    <div class="two">
+      <div>
+        <span class="frame">句型：我想在封面畫出＿＿（歌詞或原畫裡的畫面），以＿＿色調為主，感覺＿＿。</span>
+        <textarea data-k="coverPlan" placeholder="例：我想在封面畫出破曉時金色晨光灑在蓮池上，以金黃色調為主，搭配粉白荷花與青綠荷葉，感覺溫暖、充滿希望。"></textarea>
+        <p class="q">畫風</p><div class="chips" data-chips="cStyle"></div>
+        <p class="q">① 複製封面提示詞，貼到 AI 生成圖片</p>
+        <div class="out" id="outImgPrompt"></div>
+        <div class="row"><button class="pri" data-copy="outImgPrompt">複製封面提示詞</button>
+          <a href="https://gemini.google.com/" target="_blank" rel="noopener">開啟 Gemini</a>・<a href="https://chatgpt.com/" target="_blank" rel="noopener">開啟 ChatGPT</a></div>
+        <p class="q">② 上傳 AI 的第一版</p>
+        <input type="file" accept="image/*" id="fileCover1"><img id="c1Thumb" class="thumb" alt="封面初版" hidden>
+        <p class="q">③ 我請 AI 修改了什麼？</p>
+        <span class="frame">句型：我請 AI 把＿＿改成＿＿，因為＿＿。</span>
+        <textarea data-k="coverAsk" placeholder="例：我請 AI 把荷花畫大一點、顏色改得更溫暖，因為第一版太冷，不像歌裡的晨光。"></textarea>
+        <p class="q">④ 上傳定稿</p>
+        <input type="file" accept="image/*" id="fileCover">
+        <div id="adjBox" hidden>
+          <label class="f">放大<input type="range" min="1" max="3" step="0.01" data-adj="z"></label>
+          <label class="f">左右<input type="range" min="-1" max="1" step="0.01" data-adj="x"></label>
+          <label class="f">上下<input type="range" min="-1" max="1" step="0.01" data-adj="y"></label>
+        </div>
+        <p class="q">⑤ 加上歌名與署名</p>
+        <div class="chips" data-chips="cText" data-single></div>
+        <label class="f">封面署名（可用筆名）<input type="text" data-k="cName" placeholder="預設為你的姓名"></label>
+      </div>
+      <div class="stick">
+        <canvas id="coverCanvas" class="cover" width="1600" height="1600" aria-label="CD 封面預覽"></canvas>
+        <div class="row"><button class="acc" id="btnCoverPng">下載 CD 封面 PNG</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="p5">
+    <h3>5 創作省思</h3>
+    <span class="frame">句型：這次創作中，我自己決定的是＿＿；AI 幫我＿＿；我最滿意＿＿，因為＿＿。</span>
+    <textarea data-k="reflect" placeholder="例：這次創作中，我自己決定的是歌的情緒、副歌的歌詞和封面的色調；AI 幫我寫歌詞初稿、生成音樂和封面圖；我最滿意副歌，因為它說出了我對家鄉的感覺。"></textarea>
+  </div>
+
+  <section id="done">
+    <div class="card">
+      <h3>完成與繳交</h3>
+      <ul class="check" id="checklist"></ul>
+      <div class="row">
+        <button class="acc" id="btnCoverPng2">下載 CD 封面 PNG</button>
+        <button class="pri" id="btnPrintShow">列印 A4 成果展示</button>
+        <button class="pri" id="btnPrint">列印創作歷程單</button>
+        <button class="pri" data-copy="outPadlet">複製 Padlet 繳交文字</button>
+      </div>
+      <p class="small muted">繳交：A4 成果展示（在列印視窗選「另存為 PDF」）＋ CD 封面 PNG，再把下面的文字貼到 Padlet。創作歷程單依老師要求列印。</p>
+      <div class="out" id="outPadlet"></div>
+    </div>
+    <h3 class="noprint" style="margin-top:8px">A4 成果展示（預覽）</h3>
+    <div class="sheet show" id="showcase"></div>
+    <h3 class="noprint" style="margin-top:20px">創作歷程單（預覽）</h3>
+    <div class="sheet" id="sheet"></div>
+  </section>
+</main>
+
+<script type="module">
+import { $, $$, esc, arr, KEYS, read, createStore, bindFields, setupChips, getImg, putImg, loadImage, bindImage, setupCopy, askTwice, clearAll, toast, timeline, loadQr, qrSvg } from './common.js';
+
+const VOCAB = {
+  mGenre: [['華語流行', 'Mandopop'], ['民謠', 'Folk'], ['抒情', 'Ballad'], ['搖滾', 'Rock'], ['爵士', 'Jazz'], ['電子', 'Electronic'], ['Lo-fi', 'Lo-fi'], ['電影配樂', 'Cinematic'], ['古典', 'Classical'], ['嘻哈', 'Hip-hop']],
+  mMood: [['溫暖', 'warm'], ['寧靜', 'peaceful'], ['懷舊', 'nostalgic'], ['夢幻', 'dreamy'], ['憂傷', 'melancholic'], ['歡樂', 'joyful'], ['充滿希望', 'hopeful'], ['神祕', 'mysterious'], ['充滿力量', 'powerful']],
+  mTempo: [['緩慢', 'slow tempo'], ['中速', 'mid tempo'], ['輕快', 'upbeat']],
+  mInst: [['鋼琴', 'piano'], ['木吉他', 'acoustic guitar'], ['電吉他', 'electric guitar'], ['小提琴', 'violin'], ['大提琴', 'cello'], ['長笛', 'flute'], ['鼓組', 'drums'], ['合成器', 'synthesizer'], ['傳統樂器', 'traditional Taiwanese instruments']],
+  mVocal: [['女聲', 'female vocals'], ['男聲', 'male vocals'], ['合唱', 'choir'], ['純音樂', 'instrumental']],
+  tries: [['1', '1 個'], ['2', '2 個'], ['3', '3 個'], ['4+', '4 個以上']],
+  cStyle: ['水彩', '膠彩工筆', '油畫', '蠟筆手繪', '插畫', '版畫', '拼貼', '極簡平面'],
+  cText: [['bottom', '字放下方'], ['top', '字放上方'], ['none', '不加字']],
+};
+const LIMIT = { mGenre: 2, mTempo: 1, mVocal: 1, cStyle: 1 };
+const AI_LYRICS = '[Verse 1]\n金色的池塘 映著清晨的光\n荷葉輕輕搖 白鷺在遠方\n花開又花落 時間慢慢走\n安靜的風景 留在我心上\n\n[Chorus]\n陽光照亮池塘\n荷花隨風飄揚\n每一天都美好\n心中充滿希望\n\n[Outro]\n金色的池塘 永遠在我心上';
+const DEMO = {
+  keep: '我想把原作的金色晨光和荷花的生命變化帶進我的歌和封面，讓人感到溫暖、充滿希望。',
+  mGenre: ['華語流行'], mMood: ['溫暖', '懷舊', '充滿希望'], mTempo: ['緩慢'], mInst: ['鋼琴', '大提琴'], mVocal: ['女聲'],
+  intent: '我把金黃色調變成溫暖的鋼琴，把荷花的開落變成慢慢升高的大提琴，希望這首歌表達對家鄉溫暖的回憶。',
+  aiLyrics: AI_LYRICS,
+  myLyrics: '[Verse 1]\n金色的池塘 映著清晨的光\n荷葉一層層 溫柔地交疊\n花開又花落 時間慢慢走\n安靜的風景 留在我心上\n\n[Chorus]\n金色的晨光灑落心田\n記憶裡的溫暖從未走遠\n彷彿回到童年 純真的那一天\n微風吹過 帶著希望的笑臉\n\n[Outro]\n金色的池塘 永遠在我心上',
+  lyricWhy: '我把副歌「陽光照亮池塘」改成「記憶裡的溫暖從未走遠」，因為我想表達的不只是風景，還有對家鄉的回憶。',
+  songTitle: '晨光金蓮', songUrl: 'https://suno.com/song/0e437cb9-6422-423d-98dc-26bb0d128515', tries: '2',
+  versionWhy: '我選第二個版本，因為大提琴的間奏最能表現晨光慢慢灑在蓮池上的感覺。',
+  coverPlan: '我想在封面畫出破曉時金色晨光灑在蓮池上，以金黃色調為主，搭配粉白荷花與青綠荷葉，感覺溫暖、充滿希望。',
+  cStyle: ['蠟筆手繪'], cText: 'bottom', cName: '晨光',
+  coverAsk: '我請 AI 把荷花畫大一點、顏色改得更溫暖，因為第一版太冷，不像歌裡的晨光。',
+  reflect: '這次創作中，我自己決定的是歌的情緒、副歌的歌詞和封面的色調；AI 幫我寫歌詞初稿、生成音樂和封面圖；我最滿意副歌，因為它說出了我對家鄉的感覺。',
+};
+function demoTimes() {
+  const base = Date.now() - 45 * 60000, at = (m) => new Date(base + m * 60000).toISOString();
+  const t = {}; [['keep', 1, 1], ['intent', 6, 1], ['aiLyrics', 10, 1], ['myLyrics', 13, 3], ['lyricWhy', 18, 1], ['songTitle', 24, 1], ['cover1', 26, 1], ['coverAsk', 29, 1], ['cover', 32, 1], ['versionWhy', 35, 1], ['reflect', 40, 2]]
+    .forEach(([k, m, n]) => (t[k] = { f: at(m), l: at(m + 2), n })); return t;
+}
+const TL = [['keep', '鑑賞重點'], ['intent', '音樂想法'], ['aiLyrics', '貼上 AI 歌詞'], ['myLyrics', '修改歌詞'], ['lyricWhy', '說明修改'], ['songTitle', '歌名'], ['versionWhy', '選定歌曲版本'], ['cover1', 'AI 封面初版'], ['coverAsk', '請 AI 修改'], ['cover', '封面定稿'], ['reflect', '創作省思']];
+
+const st = createStore(KEYS.create, () => refresh());
+const appr = read(KEYS.appr);
+const img = { cover1: getImg('cover1'), cover: getImg('cover'), art: getImg('art') }; const el = {};
+const hasAppr = !!(appr.title || appr.judge || appr.interpret);
+const A = () => (hasAppr ? { artist: appr.artist, title: appr.title } : { artist: st.S.wArtist, title: st.S.wTitle });
+const work = () => { const a = A(); return a.title ? `${a.artist || ''}〈${a.title}〉` : '我鑑賞的作品'; };
+const en = (k) => arr(st.S[k]).map((v) => (VOCAB[k].find((x) => x[0] === v) || [v, v])[1]);
+const zhj = (k) => arr(st.S[k]).join('、');
+
+function lyricPrompt() {
+  const S = st.S;
+  return `請幫我寫一首華語歌曲的歌詞，靈感來自臺灣藝術作品 ${work()}。
+${hasAppr ? `・我在畫中看到：${appr.describe || ''}\n・我的詮釋：${appr.interpret || ''}\n` : ''}・我想帶進歌裡的：${S.keep || '（請先寫第 0 題）'}
+・我希望這首歌表達：${S.intent || '（請先寫第 1 題）'}
+・音樂風格：${zhj('mGenre') || '未選'}；情緒：${zhj('mMood') || '未選'}；速度：${zhj('mTempo') || '未選'}
+
+要求：
+1. 用 [Verse 1] [Chorus] [Verse 2] [Chorus] [Outro] 標記段落，每段 4 句，句子簡短好唱。
+2. 放進畫中看得到的具體意象（顏色、景物、光線）。
+3. 不要出現藝術家的名字，也不要照抄任何現有歌曲。
+4. 最後另外給我 3 個歌名建議。`;
+}
+const styleText = () => { const p = [...en('mGenre'), ...en('mMood'), ...en('mTempo'), ...en('mInst'), ...en('mVocal')]; return p.length ? p.join(', ') : '（先在第 1 題點選音樂類型、情緒、速度、樂器、人聲）'; };
+function imgPrompt() {
+  const S = st.S, pos = S.cText || 'bottom';
+  return `請幫我生成一張正方形（1:1）的 CD 封面圖片。
+・畫面：${S.coverPlan || '（請先寫上面的構思）'}
+・歌曲：《${S.songTitle || '我的歌'}》，情緒是${zhj('mMood') || '溫暖'}
+・靈感來自臺灣藝術作品 ${work()}，可以保留它的色彩或主題感覺，但不要複製原畫的構圖
+・畫風：${zhj('cStyle') || '插畫'}
+・畫面中不要出現任何文字、字母或簽名（歌名我會自己加）
+・${pos === 'none' ? '主體可以填滿畫面' : `畫面${pos === 'top' ? '上方' : '下方'}留一些較單純的空間放歌名`}`;
+}
+// 逐行比較：我的歌詞中，AI 原稿沒有的句子 = 我改寫或新增
+const norm = (l) => l.replace(/\s+/g, '');
+function changedLines() {
+  const ai = new Set(String(st.S.aiLyrics || '').split('\n').map(norm).filter(Boolean));
+  return String(st.S.myLyrics || '').split('\n').map((l) => ({ l, ch: !!norm(l) && !/^\[.*\]$/.test(l.trim()) && !ai.has(norm(l)) }));
+}
+
+// ───────── 封面 ─────────
+const adj = () => ({ z: 1, x: 0, y: 0, ...(st.S.adj || {}) });
+$$('[data-adj]').forEach((r) => r.addEventListener('input', () => { st.S.adj = { ...adj(), [r.dataset.adj]: +r.value }; st.save(); refresh(); }));
+const syncAdj = () => { const a = adj(); $$('[data-adj]').forEach((r) => { r.value = a[r.dataset.adj]; }); };
+function wrap(g, text, maxW) { const out = []; let line = ''; for (const ch of text) { if (g.measureText(line + ch).width > maxW && line) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
+const SERIF = '"Noto Serif TC","Songti TC","PMingLiU",serif', SANS = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+function drawCover() {
+  const c = $('#coverCanvas'), g = c.getContext('2d'), W = 1600, im = el.cover;
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.shadowBlur = 0;
+  if (!im) {
+    g.fillStyle = '#f1eee6'; g.fillRect(0, 0, W, W);
+    g.strokeStyle = '#b9b2a3'; g.lineWidth = 8; g.setLineDash([36, 24]); g.strokeRect(120, 120, W - 240, W - 240); g.setLineDash([]);
+    g.fillStyle = '#6b665c'; g.font = `700 84px ${SANS}`; g.fillText('上傳 AI 生成的封面定稿', W / 2, W / 2 - 20);
+    g.font = `400 52px ${SANS}`; g.fillText('網站會裁成正方形、加上歌名', W / 2, W / 2 + 70); return;
+  }
+  const a = adj(), sc = Math.max(W / im.naturalWidth, W / im.naturalHeight) * a.z, dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+  g.drawImage(im, (W - dw) / 2 - a.x * (dw - W) / 2, (W - dh) / 2 - a.y * (dh - W) / 2, dw, dh);
+  const pos = st.S.cText || 'bottom'; if (pos === 'none') return;
+  const title = st.S.songTitle || '我的歌名', who = st.S.cName || st.ME.name || '';
+  g.font = `700 150px ${SERIF}`; const ls = wrap(g, title, W - 220).slice(0, 2);
+  const h = ls.length * 172 + (who ? 100 : 0), top = pos === 'top' ? 120 : W - 110 - h;
+  const gr = pos === 'top' ? g.createLinearGradient(0, 0, 0, top + h + 160) : g.createLinearGradient(0, W, 0, top - 160);
+  gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr;
+  if (pos === 'top') g.fillRect(0, 0, W, top + h + 160); else g.fillRect(0, top - 160, W, W - top + 160);
+  g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 12;
+  ls.forEach((l, i) => g.fillText(l, W / 2, top + 140 + i * 172));
+  if (who) { g.font = `400 64px ${SERIF}`; g.fillText(who, W / 2, top + ls.length * 172 + 70); }
+  g.shadowBlur = 0;
+}
+function downloadCover() {
+  drawCover(); const ME = st.ME, a = document.createElement('a');
+  a.download = `CD封面_${ME.cls || ''}${ME.seat ? '_' + ME.seat : ''}_${ME.name || '我的作品'}.png`;
+  a.href = $('#coverCanvas').toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); toast('已下載 CD 封面');
+}
+// 範本用示意圖：代表示範學生「AI 生成的封面」初版（冷色、花小）與定稿（暖色、花大），不是〈蓮池〉原作
+function demoImage(warm) {
+  const W = 1000, c = document.createElement('canvas'); c.width = W; c.height = W; const g = c.getContext('2d');
+  let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, k = warm ? 1 : 0.7;
+  const sky = g.createLinearGradient(0, 0, 0, W);
+  if (warm) { sky.addColorStop(0, '#f6dc94'); sky.addColorStop(0.5, '#e3bd62'); sky.addColorStop(1, '#a9853a'); } else { sky.addColorStop(0, '#cfe0e6'); sky.addColorStop(0.5, '#9fbcc4'); sky.addColorStop(1, '#5f7f88'); }
+  g.fillStyle = sky; g.fillRect(0, 0, W, W); g.lineCap = 'round';
+  for (let i = 0; i < 200; i++) { g.strokeStyle = `rgba(255,248,230,${0.12 + r() * 0.3})`; g.lineWidth = 4 + r() * 6; const x = r() * W, y = r() * W; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 22 + r() * 30, y + (r() - 0.5) * 7); g.stroke(); }
+  const sun = g.createRadialGradient(700, 250, 0, 700, 250, 240); sun.addColorStop(0, 'rgba(255,252,236,1)'); sun.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = sun; g.fillRect(0, 0, W, W);
+  const leaf = (x, y, s, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, 125 * s, 52 * s, -0.15, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(40,70,40,.5)'; g.lineWidth = 3; for (let j = 0; j < 7; j++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(j * 0.9) * 118 * s, y + Math.sin(j * 0.9) * 46 * s); g.stroke(); } };
+  [[130, 600, 1.1, '#5f8a4f'], [350, 660, 0.95, '#6f9a58'], [630, 615, 1.2, '#4f7a45'], [850, 690, 0.85, '#7aa463'], [220, 740, 0.8, '#4f7a45']].forEach((l) => leaf(...l));
+  const stem = (x1, y1, x2, y2) => { g.strokeStyle = '#4c6b3a'; g.lineWidth = 7; g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2 + 22, (y1 + y2) / 2, x2, y2); g.stroke(); };
+  const bloom = (x, y, s) => { s *= k; for (let j = 0; j < 8; j++) { g.save(); g.translate(x, y); g.rotate(-1.4 + j * 0.4); g.fillStyle = j % 2 ? '#f6dbe0' : '#eab0bb'; g.beginPath(); g.ellipse(0, -42 * s, 21 * s, 50 * s, 0, 0, Math.PI * 2); g.fill(); g.restore(); } g.fillStyle = '#e9c24a'; g.beginPath(); g.arc(x, y - 10 * s, 14 * s, 0, Math.PI * 2); g.fill(); };
+  stem(470, 430, 450, 670); bloom(470, 430, 1.5); stem(710, 500, 690, 650); bloom(710, 500, 1.1);
+  stem(210, 470, 185, 600); g.fillStyle = '#e59aa8'; g.beginPath(); g.ellipse(210, 452, 23, 43, 0.1, 0, Math.PI * 2); g.fill();
+  return c.toDataURL('image/jpeg', 0.86);
+}
+async function setCoverImg(name, data) { img[name] = data; el[name] = await loadImage(data); refresh(); }
+
+// ───────── A4 成果展示：原作＋鑑賞、歌曲、CD 封面 ─────────
+function chorus() {
+  const ls = String(st.S.myLyrics || st.S.aiLyrics || '').split('\n');
+  const i = ls.findIndex((l) => /^\[(chorus|副歌)/i.test(l.trim()));
+  const take = (from) => { const out = []; for (let j = from; j < ls.length && out.length < 6; j++) { const l = ls[j].trim(); if (/^\[.*\]$/.test(l)) { if (out.length) break; continue; } if (!l) { if (out.length) break; continue; } out.push(l); } return out; };
+  return (i >= 0 ? take(i + 1) : take(0)).join('\n');
+}
+function showHtml() {
+  const S = st.S, ME = st.ME, a = A();
+  const cover = el.cover ? $('#coverCanvas').toDataURL('image/jpeg', 0.9) : '';
+  const see = hasAppr ? [appr.interpret, appr.judge].filter(Boolean).join('\n') : '';
+  const box = (h, t) => `<div class="box"><h4>${h}</h4><p>${esc(t) || '<span class="muted">（未填）</span>'}</p></div>`;
+  return `<div class="sh-head"><div><span class="sh-kicker">一張畫・一首歌｜成果展示</span><h2>《${esc(S.songTitle || '我的歌')}》</h2>
+    <p>從 ${esc(work())}${appr.year ? `（${esc(appr.year)}）` : ''} 出發的一首歌</p></div>
+    <span class="sh-who">${esc(ME.cls || '')}　${esc(ME.seat || '')} 號　${esc(ME.name || '')}</span></div>
+  <div class="sh-pair">
+    <figure><div class="sh-art">${img.art ? `<img src="${img.art}" alt="原作">` : '<span>原作圖片<br>（請在第 0 題上傳）</span>'}</div>
+      <figcaption>原作｜${esc(work())}</figcaption></figure>
+    <span class="sh-arrow">→</span>
+    <figure><div class="sh-cover">${cover ? `<img src="${cover}" alt="CD 封面">` : '<span>CD 封面<br>（請上傳定稿）</span>'}</div>
+      <figcaption>我的 CD 封面｜AI 生成、${esc(ME.name || '我')} 修改定稿</figcaption></figure>
+  </div>
+  <div class="sh-three">
+    ${box('我看見｜鑑賞', see || S.keep)}
+    <div class="box"><h4>我聽見｜歌曲</h4><div class="qr">${qrSvg(S.songUrl)}<p>${esc([zhj('mGenre'), zhj('mMood'), zhj('mInst')].filter(Boolean).join('、'))}${S.songUrl ? '<br><small>掃描 QR Code 聽歌</small>' : ''}</p></div></div>
+    ${box('我創作｜從畫到歌', S.intent)}
+  </div>
+  <div class="sh-lyric"><h4>歌詞精選</h4><p>${esc(chorus()) || '（未填歌詞）'}</p></div>
+  ${box('封面設計', S.coverPlan)}`;
+}
+function demoArtCard() {
+  const W = 1000, H = 700, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#efe9da'; g.fillRect(0, 0, W, H); g.strokeStyle = '#b79a5a'; g.lineWidth = 5; g.strokeRect(36, 36, W - 72, H - 72);
+  g.fillStyle = '#1d1d1b'; g.textAlign = 'center'; g.font = `700 64px ${SERIF}`; g.fillText('林玉山〈蓮池〉', W / 2, 270);
+  g.font = `32px ${SANS}`; g.fillText('1930｜膠彩、絹｜國立臺灣美術館典藏', W / 2, 340);
+  g.fillStyle = '#6b5f49'; g.font = `28px ${SANS}`; g.fillText('範本不放原作圖片（受著作權保護）。', W / 2, 450);
+  g.fillText('同學請在這裡上傳自己拍的課本或美術館網站圖片。', W / 2, 500);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+
+// ───────── 歷程單 ─────────
+function sheetHtml() {
+  const S = st.S, ME = st.ME;
+  const sec = (h, t) => `<div class="sec"><h4>${h}</h4><p>${esc(t) || '<span class="muted">（未填）</span>'}</p></div>`;
+  const lines = changedLines(), nCh = lines.filter((x) => x.ch).length;
+  const mine = lines.map((x) => (x.ch ? `<mark>${esc(x.l)}</mark>` : esc(x.l))).join('\n');
+  const cover = el.cover ? $('#coverCanvas').toDataURL('image/jpeg', 0.85) : '';
+  return `<div class="head"><h2>活動二｜新歌＋AI 封面 創作歷程單</h2><span>${esc(ME.cls || '＿＿班')}　${esc(ME.seat || '＿＿')} 號　${esc(ME.name || '＿＿＿＿')}</span></div>
+  ${sec('創作出發點：' + esc(work()), S.keep)}
+  <div class="cols"><div>
+    ${sec('我的音樂設計　' + esc([zhj('mGenre'), zhj('mMood'), zhj('mTempo'), zhj('mInst'), zhj('mVocal')].filter(Boolean).join('／')), S.intent)}
+    <div class="sec"><h4>歌詞：AI 初稿 → 我的修改（<mark>標色</mark>為我改寫或新增的 ${nCh} 句）</h4>
+      <div class="lyr"><div>${esc(S.aiLyrics) || '（未貼上）'}</div><div>${mine || '（未填）'}</div></div></div>
+    ${sec('我為什麼這樣改', S.lyricWhy)}
+  </div><div>
+    ${cover ? `<img src="${cover}" alt="CD 封面定稿">` : '<p class="muted">（尚未上傳封面定稿）</p>'}
+    <div class="sec" style="margin-top:6px"><h4>我的歌《${esc(S.songTitle || '')}》${S.tries ? `　聽了 ${esc(S.tries)} 個版本` : ''}</h4><div class="qr">${qrSvg(S.songUrl)}<p>${esc(S.versionWhy)}</p></div></div>
+    <div class="sec"><h4>封面：AI 初版 → 我的修改要求 → 定稿</h4>
+      <div class="imgs">${img.cover1 ? `<img src="${img.cover1}" alt="封面初版">` : '<span class="muted">（無初版）</span>'}<span>→</span>${cover ? `<img src="${cover}" alt="封面定稿">` : '<span class="muted">（無定稿）</span>'}</div>
+      <p style="margin-top:4px">${esc(S.coverAsk) || '（未填修改要求）'}</p></div>
+  </div></div>
+  ${sec('創作省思', S.reflect)}
+  ${timeline(S, TL)}`;
+}
+function padlet() {
+  const S = st.S, ME = st.ME, n = changedLines().filter((x) => x.ch).length;
+  return `【活動二 新歌＋AI 封面】${ME.cls || ''} ${ME.seat || ''} ${ME.name || ''}
+🖼 鑑賞作品：${work()}
+🎵 歌名：《${S.songTitle || ''}》
+🔗 歌曲：${S.songUrl || '（未生成）'}
+📄 A4 成果展示：（請附上 PDF）
+✍ 歌詞：我改寫／新增了 ${n} 句。${S.lyricWhy || ''}
+💿 封面：${S.coverAsk || ''}
+🌱 省思：${S.reflect || ''}`;
+}
+const filled = (k) => (st.S[k] || '').trim().length >= 6;
+let rt;
+function refresh() {
+  clearTimeout(rt); rt = setTimeout(() => {
+    const S = st.S, ME = st.ME;
+    $('#fromAppr').hidden = !hasAppr; $('#noAppr').hidden = hasAppr;
+    if (hasAppr) $('#apprSummary').textContent = `作品：${work()}\n詮釋：${appr.interpret || '（未填）'}\n判斷：${appr.judge || '（未填）'}`;
+    $('#outLyricPrompt').textContent = lyricPrompt(); $('#outStyle').textContent = styleText(); $('#outImgPrompt').textContent = imgPrompt();
+    const n = changedLines().filter((x) => x.ch).length;
+    $('#lyricCount').textContent = S.myLyrics ? `你改寫／新增了 ${n} 句` : '尚未修改';
+    const at = $('#artThumb'); at.hidden = !img.art; if (img.art) at.src = img.art;
+    const t1 = $('#c1Thumb'); t1.hidden = !img.cover1; if (img.cover1) t1.src = img.cover1;
+    $('#adjBox').hidden = !el.cover; syncAdj(); drawCover();
+    const checks = [['基本資料', ME.cls && ME.seat && ME.name], ['鑑賞重點', filled('keep')], ['音樂設計與想法', arr(S.mGenre).length && filled('intent')],
+      ['AI 歌詞初稿與我的修改（至少改 2 句）', S.aiLyrics && n >= 2], ['說明為什麼這樣改', filled('lyricWhy')], ['歌名＋選版本的理由', S.songTitle && filled('versionWhy')],
+      ['Suno 歌曲網址（不能用 Suno 可略過）', S.songUrl], ['原作圖片（A4 成果展示用）', img.art], ['AI 封面初版、修改要求、定稿', img.cover1 && filled('coverAsk') && img.cover], ['創作省思', filled('reflect')]];
+    $('#checklist').innerHTML = checks.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${esc(t)}</li>`).join('');
+    const done = [filled('keep'), arr(S.mGenre).length && filled('intent'), S.aiLyrics && n >= 2 && filled('lyricWhy'), S.songTitle && filled('versionWhy'), img.cover && filled('coverAsk'), filled('reflect'), checks.every((c) => c[1])];
+    done.forEach((d, i) => $(`nav.prog a[data-p="${i}"]`).classList.toggle('done', !!d));
+    $('#outPadlet').textContent = padlet();
+    $('#sheet').innerHTML = sheetHtml();
+    $('#showcase').innerHTML = showHtml();
+  }, 80);
+}
+
+const renderChips = setupChips(st, VOCAB, LIMIT, refresh);
+if (!st.S.cText) st.S.cText = 'bottom';
+bindFields(st); setupCopy();
+bindImage($('#fileArt'), 'art', 1000, async (d) => { img.art = d; st.mark('art'); st.save(); refresh(); });
+bindImage($('#fileCover1'), 'cover1', 800, async (d) => { st.mark('cover1'); st.save(); await setCoverImg('cover1', d); });
+bindImage($('#fileCover'), 'cover', 1400, async (d) => { st.S.adj = { z: 1, x: 0, y: 0 }; st.mark('cover'); st.save(); await setCoverImg('cover', d); });
+$('#btnCopyLyrics').addEventListener('click', () => {
+  if (!st.S.aiLyrics) return toast('先把 AI 的歌詞貼到左邊');
+  if (st.S.myLyrics && !askTwice($('#btnCopyLyrics'), '會蓋掉右邊，再按一次')) return;
+  st.set('myLyrics', st.S.aiLyrics); $('[data-k=myLyrics]').value = st.S.myLyrics; $('[data-k=myLyrics]').focus();
+});
+$('#btnCoverPng').addEventListener('click', downloadCover); $('#btnCoverPng2').addEventListener('click', downloadCover);
+function printOne(which) {
+  drawCover(); $('#sheet').innerHTML = sheetHtml(); $('#showcase').innerHTML = showHtml();
+  document.body.dataset.print = which;
+  try { window.print(); } catch { toast('這裡無法列印，請用正式網址開啟'); }
+}
+window.addEventListener('afterprint', () => { delete document.body.dataset.print; });
+$('#btnPrint').addEventListener('click', () => printOne('proc'));
+$('#btnPrintShow').addEventListener('click', () => printOne('show'));
+$('#btnDemo').addEventListener('click', async () => {
+  const any = ['keep', 'intent', 'aiLyrics', 'myLyrics', 'reflect'].some((k) => st.S[k]);
+  if (any && !askTwice($('#btnDemo'), '會蓋掉目前內容，再按一次確定')) return;
+  st.S = { ...DEMO, _t: demoTimes() }; if (!hasAppr) Object.assign(st.S, { wArtist: '林玉山', wTitle: '蓮池' });
+  st.ME = { cls: '高一1班', seat: '00', name: '示範學生', ...(st.ME.name ? st.ME : {}) };
+  const c1 = demoImage(false), c2 = demoImage(true); putImg('cover1', c1); putImg('cover', c2);
+  if (!img.art) { img.art = demoArtCard(); putImg('art', img.art); }
+  bindFields(st); renderChips(); st.save(); await setCoverImg('cover1', c1); await setCoverImg('cover', c2); scrollTo(0, 0); toast('已帶入〈蓮池〉範本');
+});
+$('#btnReset').addEventListener('click', () => {
+  if (!askTwice($('#btnReset'), '會清除活動一和活動二，再按一次')) return;
+  clearAll(); st.S = { _t: {}, cText: 'bottom' }; st.ME = {}; img.cover1 = img.cover = img.art = ''; el.cover1 = el.cover = null;
+  bindFields(st); renderChips(); refresh(); scrollTo(0, 0); toast('已清除，下一位同學可以開始');
+});
+(async () => { el.cover1 = await loadImage(img.cover1); el.cover = await loadImage(img.cover); refresh(); })();
+loadQr().then(refresh);
+refresh();
+</script>
+</body>
+</html>

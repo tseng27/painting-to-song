@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>活動一 藝術鑑賞｜一張畫・一首歌</title>
+<meta name="claude:search" content="高中美術課的藝術鑑賞學習頁：學生先寫下第一印象，再用描述、分析、詮釋、判斷四步驟點選詞彙並照句型寫句子，可複製提示詞請 AI 協助整理或檢視，保留 AI 建議與自己的修正，最後寫下鑑賞前後的改變，產生一張附學習歷程時間軸的鑑賞學習單。">
+<link rel="stylesheet" href="quick.css">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="index.html">← 一張畫・一首歌</a>
+  <h1>活動一　藝術鑑賞</h1>
+  <p>從課本第四單元〈臺灣美術．海闊天空〉（P.82–105）選一件打動你的作品，用鑑賞四步驟（課本 P.24–25）看懂它。</p>
+  <div class="tools">
+    <button type="button" id="btnDemo">看範本（林玉山〈蓮池〉）</button>
+    <button type="button" id="btnReset">換下一位同學（清除）</button>
+    <span class="save" id="saveState">自動儲存在這台裝置</span>
+  </div>
+</header>
+<nav class="prog" aria-label="進度">
+  <a href="#p0" data-p="0"><b>0</b>第一印象</a><a href="#p1" data-p="1"><b>1</b>描述</a><a href="#p2" data-p="2"><b>2</b>分析</a>
+  <a href="#p3" data-p="3"><b>3</b>詮釋</a><a href="#p4" data-p="4"><b>4</b>判斷</a><a href="#pAI" data-p="ai"><b>AI</b>AI 檢視</a><a href="#p5" data-p="5"><b>5</b>我的改變</a><a href="#done" data-p="6"><b>✓</b>繳交</a>
+</nav>
+<main>
+  <div class="lead">每一題都是「先點詞彙，再照藍色句型寫一句」。寫不順時可以展開「AI 協助整理」，AI 只會整理你已經選的內容；四步驟完成後，再請 AI 檢視你的鑑賞。網站會自動記下你每一步完成和修改的時間，最後的學習單會呈現你的鑑賞歷程。</div>
+
+  <div class="card">
+    <h3>我的基本資料</h3>
+    <div class="grid">
+      <label class="f">班級<select data-me="cls"><option value="">請選擇</option></select></label>
+      <label class="f">座號<input type="text" inputmode="numeric" data-me="seat" placeholder="例如：07"></label>
+      <label class="f">姓名<input type="text" data-me="name" placeholder="你的名字"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>我選的作品</h3>
+    <div class="grid">
+      <label class="f">藝術家<input type="text" data-k="artist" placeholder="例如：林玉山"></label>
+      <label class="f">作品名稱<input type="text" data-k="title" placeholder="例如：蓮池"></label>
+      <label class="f">年代<input type="text" data-k="year" placeholder="例如：1930"></label>
+      <label class="f">課本頁碼<input type="text" data-k="page" placeholder="例如：P.89"></label>
+    </div>
+    <p class="q">作品照片（選填：拍課本或存美術館網站圖片）</p>
+    <input type="file" accept="image/*" id="fileArt">
+    <img id="artThumb" class="thumb" alt="我選的作品" hidden>
+  </div>
+
+  <div class="card trace" id="p0">
+    <h3>0 第一印象 <span class="tag">先不查資料，憑直覺寫</span></h3>
+    <span class="frame">句型：第一眼看到這件作品，我覺得＿＿，因為＿＿。</span>
+    <textarea data-k="first" placeholder="例：第一眼看到這件作品，我覺得很安靜、有點舊舊的，因為整張畫都是黃黃的顏色。"></textarea>
+  </div>
+
+  <div class="card" id="p1">
+    <h3>1 描述：我看到什麼？ <span class="tag">課本 P.8–14 形式元素</span></h3>
+    <p class="q">色彩</p><div class="chips" data-chips="dColor"></div>
+    <p class="q">畫面裡有</p><div class="chips" data-chips="dThing"></div>
+    <span class="frame">句型：畫面中有＿＿，以＿＿色調為主，最先吸引我的是＿＿。</span>
+    <textarea data-k="describe" placeholder="例：畫面中有荷花、荷葉和一隻白鷺鷥，以金黃色調為主，最先吸引我的是白色的白鷺鷥。"></textarea>
+    <details class="ai" data-step="describe"></details>
+  </div>
+
+  <div class="card" id="p2">
+    <h3>2 分析：藝術家怎麼安排？ <span class="tag">課本 P.15–22 形式原則，選 1～2 個</span></h3>
+    <div class="chips" data-chips="aPrin"></div>
+    <p class="small muted" id="prinDef">點一個形式原則，這裡會出現它的意思。</p>
+    <span class="frame">句型：藝術家用＿＿（形式原則），讓畫面＿＿＿。</span>
+    <textarea data-k="analyze" placeholder="例：藝術家用「漸變」，把荷花從含苞、盛開到凋零畫在同一個畫面，讓畫面有時間流動的感覺。"></textarea>
+    <details class="ai" data-step="analyze"></details>
+  </div>
+
+  <div class="card" id="p3">
+    <h3>3 詮釋：它想表達什麼？ <span class="tag">課本 P.46–49 作品內涵</span></h3>
+    <p class="q">主題</p><div class="chips" data-chips="iTheme"></div>
+    <p class="q">感受</p><div class="chips" data-chips="iFeel"></div>
+    <span class="frame">句型：這幅作品可能想表達＿＿，因為畫面中＿＿；它讓我想到＿＿。</span>
+    <textarea data-k="interpret" placeholder="例：這幅作品可能想表達生命的循環，因為荷花有開有落；它讓我想到早上騎車經過水池，陽光照在水面上。"></textarea>
+    <details class="ai" data-step="interpret"></details>
+  </div>
+
+  <div class="card" id="p4">
+    <h3>4 判斷：我怎麼評價？</h3>
+    <div class="chips" data-chips="jVocab"></div>
+    <span class="frame">句型：我最欣賞＿＿，因為＿＿；如果要再創作，我想保留＿＿。</span>
+    <textarea data-k="judge" placeholder="例：我最欣賞一致的金色調，因為它讓畫面安靜又溫暖；如果要再創作，我想保留金色晨光和荷花。"></textarea>
+    <details class="ai" data-step="judge"></details>
+  </div>
+
+  <div class="card trace" id="pAI">
+    <h3>AI 檢視我的鑑賞 <span class="tag">AI 給建議，由你決定採不採用</span></h3>
+    <p class="small">網站把你的四步驟組成提示詞，複製貼到 Gemini 或 ChatGPT。<b>不要貼上姓名、班級或照片。</b></p>
+    <div class="chips" data-chips="rvMode" data-single></div>
+    <div class="out" id="outReview"></div>
+    <div class="row"><button class="pri" data-copy="outReview">複製提示詞</button>
+      <a href="https://gemini.google.com/" target="_blank" rel="noopener">開啟 Gemini</a>・<a href="https://chatgpt.com/" target="_blank" rel="noopener">開啟 ChatGPT</a></div>
+    <div class="two">
+      <label class="f">① AI 的建議（原樣貼上）<textarea class="tall" data-k="rvReply" placeholder="把 AI 的回覆整段貼在這裡"></textarea></label>
+      <label class="f">② 我採用建議後修正的內容（用自己的話）<textarea class="tall" data-k="rvRevised" placeholder="例：我補充：荷葉也有深淺不同的綠，和荷花的開落一起形成「漸變」。"></textarea></label>
+    </div>
+    <span class="frame">句型：我採用了 AI 的＿＿建議，沒有採用＿＿，因為＿＿。</span>
+    <textarea data-k="rvWhy" placeholder="例：我採用了「再觀察荷葉顏色」的建議，沒有採用「加入藝術家生平」，因為我想先專注在畫面上看得到的東西。"></textarea>
+    <span class="frame">句型：我學會的新詞彙是「＿＿」，意思是＿＿；它讓我發現＿＿。</span>
+    <textarea data-k="newWords" placeholder="例：我學會的新詞彙是「漸變」，意思是同一種元素一步步改變；它讓我發現藝術家把時間放進了一張畫裡。"></textarea>
+  </div>
+
+  <div class="card trace" id="p5">
+    <h3>5 我的改變：鑑賞前後有什麼不同？</h3>
+    <p class="small muted">你的第一印象：<span id="firstEcho" class="badge">（還沒寫）</span></p>
+    <span class="frame">句型：一開始我覺得＿＿，鑑賞之後我發現＿＿，我學會用＿＿（詞彙）來說明。</span>
+    <textarea data-k="change" placeholder="例：一開始我覺得畫面黃黃的很舊，鑑賞之後我發現金色調是刻意統一畫面，讓荷花和白鷺鷥更突出，我學會用「調和」「對比」來說明。"></textarea>
+  </div>
+
+  <section id="done">
+    <div class="card">
+      <h3>完成與繳交</h3>
+      <ul class="check" id="checklist"></ul>
+      <div class="row">
+        <button class="pri" id="btnPrint">列印／存成 PDF</button>
+        <button class="pri" data-copy="outPadlet">複製 Padlet 繳交文字</button>
+        <a href="create.html">前往活動二：新歌＋AI 封面 →</a>
+      </div>
+      <p class="small muted">列印時在列印視窗選「另存為 PDF」，就能存成檔案上傳。</p>
+      <div class="out" id="outPadlet"></div>
+    </div>
+    <div class="sheet" id="sheet"></div>
+  </section>
+</main>
+
+<script type="module">
+import { $, $$, esc, arr, KEYS, createStore, bindFields, setupChips, getImg, putImg, bindImage, setupCopy, askTwice, clearAll, toast, timeline } from './common.js';
+
+const VOCAB = {
+  dColor: ['暖色調', '冷色調', '明亮', '昏暗', '鮮豔', '柔和', '對比強烈', '色彩和諧'],
+  dThing: ['人物', '植物', '動物', '建築', '山', '水', '天空', '田野', '生活物件', '抽象形狀'],
+  aPrin: [['均衡', '畫面不同部分的視覺重量形成平衡。'], ['律動', '線條、形狀、色彩排列產生流動感或節奏感。'], ['比例', '物件之間的大小、長短與尺度關係。'], ['反覆', '相同或相似的元素重複出現。'], ['對比', '色彩、大小、明暗、形狀的差異形成鮮明效果。'], ['漸變', '色彩、大小、明暗、排列逐步變化。'], ['對稱', '以某個中心或軸線形成相對應的安排。'], ['單純', '減少不必要的元素，使作品簡潔明確。'], ['調和', '不同元素之間協調、適切。'], ['統一', '所有視覺元素形成完整一致的整體。']],
+  iTheme: ['家鄉', '自然', '土地', '家庭', '回憶', '日常生活', '歷史', '生命', '時間', '希望', '自由', '成長'],
+  iFeel: ['寧靜', '溫暖', '懷舊', '感動', '悲傷', '喜悅', '孤獨', '療癒', '神祕', '充滿生命力'],
+  jVocab: ['色彩和諧', '構圖完整', '表現細膩', '富有節奏', '具有情感', '具有創意', '文化意義', '與我有共鳴'],
+  rvMode: [['check', 'A 檢視我的回答'], ['organize', 'B 協助整理我的想法']],
+};
+const LIMIT = { aPrin: 2 };
+const DEMO = {
+  artist: '林玉山', title: '蓮池', year: '1930', page: '第四單元',
+  first: '第一眼看到這件作品，我覺得很安靜、有點舊舊的，因為整張畫都是黃黃的顏色。',
+  dColor: ['暖色調', '柔和', '色彩和諧'], dThing: ['植物', '動物', '水'],
+  describe: '畫面中有荷花、荷葉和一隻白鷺鷥，以金黃色調為主，最先吸引我的是白色的白鷺鷥。',
+  aPrin: ['漸變', '對比'],
+  analyze: '藝術家用「漸變」把荷花從含苞、盛開到凋零畫在同一個畫面，又用白鷺鷥的白和金色池水形成「對比」，讓畫面安靜但有焦點。',
+  iTheme: ['自然', '生命', '時間'], iFeel: ['寧靜', '溫暖', '感動'],
+  interpret: '這幅作品可能想表達生命的循環，因為荷花有開有落；它讓我想到早上騎車經過水池，陽光照在水面上。',
+  jVocab: ['色彩和諧', '表現細膩', '具有情感'],
+  judge: '我最欣賞一致的金色調，因為它讓畫面安靜又溫暖；如果要再創作，我想保留金色晨光和荷花。',
+  rvMode: 'check',
+  rvReply: '（範本：AI 的建議）你正確使用了「暖色調」「漸變」「對比」等詞彙，描述也有指出畫面證據。可以再補充：①荷葉的綠色是不是也有深淺變化？②白鷺鷥在畫面的哪個位置？這個位置為什麼會讓它成為焦點？新詞彙：「調和」—不同元素彼此協調；「視覺焦點」—畫面中最先吸引目光的地方。',
+  rvRevised: '我補充：荷葉也有深淺不同的綠，和荷花的開落一起形成「漸變」；白鷺鷥在畫面偏中間的位置，四周都是金色，所以成為「視覺焦點」。',
+  rvWhy: '我採用了「再觀察荷葉顏色」和「白鷺鷥位置」的建議，因為回去看畫面真的看得到；AI 說的新詞彙我也查了課本確認。',
+  newWords: '我學會的新詞彙是「視覺焦點」，意思是畫面中最先吸引目光的地方；它讓我發現藝術家用顏色的差別來安排我們看畫的順序。',
+  ai: { analyze: { reply: '（範本：AI 依你的選擇整理）藝術家運用「漸變」，讓荷花從含苞、盛開到凋零依序出現；同時以白鷺鷥的白色和金色池水形成「對比」，使畫面寧靜而有焦點。可以再補充：漸變還出現在畫面的哪裡？', ok: '藝術家用「漸變」讓荷花從含苞、盛開到凋零依序出現，也用白鷺鷥的白和金色池水形成「對比」，所以畫面很安靜，但一眼就看得到焦點。' } },
+  change: '一開始我覺得畫面黃黃的很舊，鑑賞之後我發現金色調是刻意統一畫面，讓荷花和白鷺鷥更突出，我學會用「調和」「對比」來說明。',
+};
+// 範本的時間軸（示意 40 分鐘的鑑賞歷程）
+function demoTimes() {
+  const base = Date.now() - 40 * 60000, at = (m) => new Date(base + m * 60000).toISOString();
+  const t = {}; [['first', 2, 1], ['describe', 7, 2], ['analyze', 12, 3], ['ai_analyze', 14, 1], ['interpret', 18, 1], ['judge', 22, 2], ['rvReply', 26, 1], ['rvRevised', 29, 2], ['newWords', 32, 1], ['change', 35, 1]]
+    .forEach(([k, m, n]) => (t[k] = { f: at(m), l: at(m + 4), n })); return t;
+}
+
+const st = createStore(KEYS.appr, () => refresh());
+let art = getImg('art');
+const work = () => (st.S.title ? `${st.S.artist || ''}〈${st.S.title}〉` : '');
+const STEPS = [['first', '第一印象'], ['describe', '描述'], ['analyze', '分析'], ['interpret', '詮釋'], ['judge', '判斷'], ['change', '我的改變']];
+const TL = [...STEPS.slice(0, 5), ['ai_describe', 'AI 整理描述'], ['ai_analyze', 'AI 整理分析'], ['ai_interpret', 'AI 整理詮釋'], ['ai_judge', 'AI 整理判斷'], ['rvReply', '取得 AI 建議'], ['rvRevised', '依建議修正'], ['newWords', '新詞彙'], ['change', '我的改變']];
+const STEP_NAME = { describe: '描述', analyze: '分析', interpret: '詮釋', judge: '判斷' };
+const TAGS = { describe: ['dColor', 'dThing'], analyze: ['aPrin'], interpret: ['iTheme', 'iFeel'], judge: ['jVocab'] };
+const artLine = () => [st.S.artist && `藝術家：${st.S.artist}`, st.S.title && `作品：〈${st.S.title}〉`, st.S.year && `年代：${st.S.year}`].filter(Boolean).join('｜') || '（學生未填寫）';
+const stepSrc = (k) => { const tags = TAGS[k].flatMap((x) => arr(st.S[x])); return `${tags.length ? `我選的詞彙：${tags.join('、')}\n` : ''}我寫的句子：${st.S[k] || '（還沒寫）'}`; };
+// 單一步驟：AI 協助整理（只整理學生已選、已寫的內容）
+function stepPrompt(k) {
+  return `你是一位高中美術老師，正在協助一位高一學生整理藝術鑑賞「${STEP_NAME[k]}」步驟的文字。
+作品資料（學生提供）：${artLine()}
+
+以下是學生自己觀察後的內容：
+${stepSrc(k)}
+
+請你：
+1. 只使用學生已選擇或寫下的內容，整理成 2～3 句通順的繁體中文。
+2. 不要加入學生沒有觀察到的畫面內容，也不要捏造藝術家或作品資料。
+3. 保留學生的感受用詞與專業詞彙。
+4. 最後用一句話提醒學生：哪裡可以再補充畫面證據。
+5. 用高一學生容易理解的語氣。`;
+}
+// 四步驟完成後：AI 檢視（A 檢視／B 整理）
+function reviewPrompt() {
+  const body = `作品資料（由學生提供，請勿自行補充或改寫）：${artLine()}
+
+【描述】\n${stepSrc('describe')}\n\n【分析】\n${stepSrc('analyze')}\n\n【詮釋】\n${stepSrc('interpret')}\n\n【判斷】\n${stepSrc('judge')}`;
+  const rules = `
+規則：
+・不要捏造藝術家生平、作品年代、媒材或典藏資料；不確定時請說「需要查證」。
+・不要直接替我重寫整份答案。
+・使用繁體中文，語氣像友善的高中美術老師。
+・參考課本：P.8–14 美的形式元素、P.15–22 美的形式原則、P.24–25 鑑賞四步驟（描述、分析、詮釋、判斷）、P.46–49 作品內涵。`;
+  if (st.S.rvMode === 'organize') return `你是一位高中美術老師。我是高一學生，文字表達比較困難。我已經實際觀看作品，並自己選了觀察到的特徵與感受：
+
+${body}
+
+請協助我：
+1. 依「描述、分析、詮釋、判斷」四步驟，用我已選的詞彙與想法整理成通順的句子（每步 2～3 句）。
+2. 只能使用我提供的內容，不可以加入我沒有觀察到的畫面細節。
+3. 每個步驟後，用一個問題提醒我還可以觀察什麼。
+4. 提供 2～3 個新的藝術詞彙，各用一句話解釋。
+${rules}`;
+  return `你是一位高中美術老師。以下是我（高一學生）完成的藝術鑑賞四步驟：
+
+${body}
+
+請協助我檢視：
+1. 我用對了哪些藝術詞彙？
+2. 每個步驟各有一個地方可以再補充畫面證據，請用提問的方式提醒我。
+3. 我的判斷是否有具體理由？
+4. 提供 2～3 個我還沒用到、但適合這件作品的藝術詞彙，各用一句話解釋。
+${rules}`;
+}
+function renderAiBoxes() {
+  $$('details.ai').forEach((d) => {
+    const k = d.dataset.step, a = (st.S.ai || {})[k] || {};
+    d.innerHTML = `<summary>AI 協助整理這一步（選填）${a.ok ? '　<span class="badge">已確認</span>' : ''}</summary>
+      <p class="small muted">AI 只會整理你已選的詞彙和寫的句子。你的原始答案會保留。</p>
+      <div class="out" id="outStep_${k}"></div>
+      <div class="row"><button class="pri" data-copy="outStep_${k}">複製提示詞</button><a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>・<a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a></div>
+      <label class="f">AI 整理的內容（原樣貼上）<textarea data-ai="${k}.reply">${esc(a.reply || '')}</textarea></label>
+      <label class="f">我確認／修改後的版本<textarea data-ai="${k}.ok">${esc(a.ok || '')}</textarea></label>`;
+    if (a.reply || a.ok) d.open = true;
+  });
+}
+document.addEventListener('input', (e) => {
+  const t = e.target.closest('[data-ai]'); if (!t) return;
+  const [k, f] = t.dataset.ai.split('.'); st.S.ai = st.S.ai || {}; st.S.ai[k] = { ...(st.S.ai[k] || {}), [f]: t.value };
+  st.mark('ai_' + k, t.value.trim().length >= 6); st.save(); refresh();
+});
+
+function sheetHtml() {
+  const S = st.S, ME = st.ME;
+  const sec = (h, t, tags, k) => { const ok = k && (S.ai || {})[k]?.ok; return `<div class="sec"><h4>${h}${tags ? '　<span style="color:#5d5a54;font-weight:400">' + esc(arr(tags).join('、')) + '</span>' : ''}</h4><p>${esc(t) || '<span class="muted">（未填）</span>'}</p>${ok ? `<p style="margin-top:3px;color:#5d5a54"><b>AI 協助整理後我確認：</b>${esc(ok)}</p>` : ''}</div>`; };
+  return `<div class="head"><h2>活動一｜藝術鑑賞學習單</h2><span>${esc(ME.cls || '＿＿班')}　${esc(ME.seat || '＿＿')} 號　${esc(ME.name || '＿＿＿＿')}</span></div>
+  ${sec('鑑賞作品', `${work() || '（未填）'}${S.year ? `，${S.year}` : ''}${S.page ? `（課本 ${S.page}）` : ''}`)}
+  <div class="growth"><div><h4 style="margin:0;color:#1f5568;font-size:13.5px">鑑賞前：第一印象</h4><p style="margin:0">${esc(S.first) || '（未填）'}</p></div><span>→</span>
+  <div><h4 style="margin:0;color:#1f5568;font-size:13.5px">鑑賞後：我的改變</h4><p style="margin:0">${esc(S.change) || '（未填）'}</p></div></div>
+  <div class="cols"><div>
+    ${sec('① 描述', S.describe, [...arr(S.dColor), ...arr(S.dThing)], 'describe')}
+    ${sec('② 分析', S.analyze, S.aPrin, 'analyze')}
+  </div><div>
+    ${art ? `<img src="${art}" alt="鑑賞作品" style="max-height:150px;object-fit:contain;margin-bottom:6px">` : ''}
+    ${sec('③ 詮釋', S.interpret, [...arr(S.iTheme), ...arr(S.iFeel)], 'interpret')}
+    ${sec('④ 判斷', S.judge, S.jVocab, 'judge')}
+  </div></div>
+  <div class="sec"><h4>AI 檢視我的鑑賞（${S.rvMode === 'organize' ? 'B 協助整理' : 'A 檢視我的回答'}）：AI 的建議 → 我的修正</h4>
+    <div class="lyr"><div>${esc(S.rvReply) || '（未貼上）'}</div><div>${esc(S.rvRevised) || '（未填）'}</div></div></div>
+  ${sec('我採用／不採用 AI 建議的理由', S.rvWhy)}
+  ${sec('我學會的新詞彙', S.newWords)}
+  ${timeline(S, TL)}`;
+}
+function padlet() {
+  const S = st.S, ME = st.ME;
+  return `【活動一 藝術鑑賞】${ME.cls || ''} ${ME.seat || ''} ${ME.name || ''}
+🖼 作品：${work()}
+👀 第一印象：${S.first || ''}
+① 描述：${S.describe || ''}
+② 分析：${S.analyze || ''}
+③ 詮釋：${S.interpret || ''}
+④ 判斷：${S.judge || ''}
+🤖 依 AI 建議修正：${S.rvRevised || ''}
+📚 新詞彙：${S.newWords || ''}
+🌱 我的改變：${S.change || ''}`;
+}
+let rt;
+function refresh() {
+  clearTimeout(rt); rt = setTimeout(() => {
+    const S = st.S, ME = st.ME;
+    $('#firstEcho').textContent = S.first || '（還沒寫）';
+    const at = $('#artThumb'); at.hidden = !art; if (art) at.src = art;
+    const checks = [['基本資料（班級、座號、姓名）', ME.cls && ME.seat && ME.name], ['作品（藝術家、作品名稱）', S.artist && S.title],
+      ...STEPS.slice(0, 5).map(([k, n]) => [n, (S[k] || '').trim().length >= 6]),
+      ['AI 檢視：貼上建議、寫下我的修正與新詞彙', S.rvReply && (S.rvRevised || '').trim().length >= 6 && (S.newWords || '').trim().length >= 6], ['我的改變', (S.change || '').trim().length >= 6]];
+    $('#checklist').innerHTML = checks.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${esc(t)}</li>`).join('');
+    STEPS.forEach(([k], i) => $(`nav.prog a[data-p="${i}"]`).classList.toggle('done', (S[k] || '').trim().length >= 6));
+    $('nav.prog a[data-p="ai"]').classList.toggle('done', !!(S.rvReply && S.rvRevised));
+    $('nav.prog a[data-p="6"]').classList.toggle('done', checks.every((c) => c[1]));
+    $$('details.ai').forEach((d) => { const o = d.querySelector('.out'); if (o) o.textContent = stepPrompt(d.dataset.step); });
+    $('#outReview').textContent = reviewPrompt();
+    $('#outPadlet').textContent = padlet();
+    $('#sheet').innerHTML = sheetHtml();
+  }, 80);
+}
+
+const renderChips = setupChips(st, VOCAB, LIMIT, refresh, (k, v) => {
+  if (k === 'aPrin') { const d = VOCAB.aPrin.find((x) => x[0] === v); $('#prinDef').textContent = `${d[0]}：${d[1]}`; }
+});
+if (!st.S.rvMode) st.S.rvMode = 'check';
+bindFields(st); renderAiBoxes();
+bindImage($('#fileArt'), 'art', 1000, async (d) => { art = d; st.mark('artImg'); st.save(); refresh(); });
+setupCopy();
+$('#btnPrint').addEventListener('click', () => { $('#sheet').innerHTML = sheetHtml(); try { window.print(); } catch { toast('這裡無法列印，請用正式網址開啟'); } });
+$('#btnDemo').addEventListener('click', () => {
+  const filled = STEPS.some(([k]) => st.S[k]);
+  if (filled && !askTwice($('#btnDemo'), '會蓋掉目前內容，再按一次確定')) return;
+  st.S = { ...DEMO, _t: demoTimes() }; st.ME = st.ME.name ? st.ME : { cls: '高一1班', seat: '00', name: '示範學生' }; art = ''; putImg('art', '');
+  bindFields(st); renderChips(); renderAiBoxes(); st.save(); refresh(); scrollTo(0, 0); toast('已帶入〈蓮池〉範本');
+});
+$('#btnReset').addEventListener('click', () => {
+  if (!askTwice($('#btnReset'), '會清除活動一和活動二，再按一次')) return;
+  clearAll(); st.S = { _t: {}, rvMode: 'check' }; st.ME = {}; art = ''; bindFields(st); renderChips(); renderAiBoxes(); refresh(); scrollTo(0, 0); toast('已清除，下一位同學可以開始');
+});
+refresh();
+</script>
+</body>
+</html>
