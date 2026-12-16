@@ -85,3 +85,6 @@ canvas.cover{width:100%;aspect-ratio:1;border-radius:6px;box-shadow:0 8px 24px r
   main{padding:0;max-width:none}
   .sheet{border:none;padding:0}
 }
+details.ai{margin-top:10px;border:1px dashed #cfcac0;border-radius:8px;padding:6px 12px;background:#fbfaf6}
+details.ai summary{cursor:pointer;font-weight:700;color:var(--sea);padding:6px 0;min-height:36px}
+details.ai textarea{margin-bottom:6px}
