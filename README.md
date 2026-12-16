@@ -69,3 +69,7 @@ node tests/pdf.mjs       # 直接下載 PDF：A4 展示版 1 頁、課程學習�
 - PDF 由瀏覽器「列印 → 另存為 PDF」產生，非直接下載檔；在 Android Chrome 中選「另存為 PDF」。
 - A4 立體展架為**未經實體測試的原型**，需教師試印確認。
 - 只有歌曲 QR Code（學生貼上的 Suno 分享連結）；已移除學習成果 QR Code。
+
+## 精簡版（一節課）：quick/
+
+`quick/index.html` 是獨立的單頁精簡版「一張畫・一首歌」，只有三步：① 藝術鑑賞（四步驟各一句）→ ② 歌曲＋CD 封面（自動組 AI 歌詞提示詞與 Suno Style、線上排版封面並下載 PNG）→ ③ 繳交（Padlet 文字、A4 學習單列印／存 PDF）。資料存在瀏覽器 localStorage，與主網站互不影響。網址：`https://tseng27.github.io/painting-to-song/quick/`
