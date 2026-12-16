@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>活動一 藝術鑑賞｜一張畫・一首歌</title>
+<meta name="claude:search" content="高中美術課的藝術鑑賞學習頁：學生先寫下第一印象，再用描述、分析、詮釋、判斷四步驟點選詞彙並照句型寫句子，最後寫下鑑賞前後的改變，產生一張附學習歷程時間軸的鑑賞學習單。">
+<link rel="stylesheet" href="quick.css">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="index.html">← 一張畫・一首歌</a>
+  <h1>活動一　藝術鑑賞</h1>
+  <p>從課本第四單元〈臺灣美術．海闊天空〉（P.82–105）選一件打動你的作品，用鑑賞四步驟（課本 P.24–25）看懂它。</p>
+  <div class="tools">
+    <button type="button" id="btnDemo">看範本（林玉山〈蓮池〉）</button>
+    <button type="button" id="btnReset">換下一位同學（清除）</button>
+    <span class="save" id="saveState">自動儲存在這台裝置</span>
+  </div>
+</header>
+<nav class="prog" aria-label="進度">
+  <a href="#p0" data-p="0"><b>0</b>第一印象</a><a href="#p1" data-p="1"><b>1</b>描述</a><a href="#p2" data-p="2"><b>2</b>分析</a>
+  <a href="#p3" data-p="3"><b>3</b>詮釋</a><a href="#p4" data-p="4"><b>4</b>判斷</a><a href="#p5" data-p="5"><b>5</b>我的改變</a><a href="#done" data-p="6"><b>✓</b>繳交</a>
+</nav>
+<main>
+  <div class="lead">每一題都是「先點詞彙，再照藍色句型寫一句」。網站會自動記下你每一步完成和修改的時間，最後的學習單會呈現你的鑑賞歷程。</div>
+
+  <div class="card">
+    <h3>我的基本資料</h3>
+    <div class="grid">
+      <label class="f">班級<select data-me="cls"><option value="">請選擇</option></select></label>
+      <label class="f">座號<input type="text" inputmode="numeric" data-me="seat" placeholder="例如：07"></label>
+      <label class="f">姓名<input type="text" data-me="name" placeholder="你的名字"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>我選的作品</h3>
+    <div class="grid">
+      <label class="f">藝術家<input type="text" data-k="artist" placeholder="例如：林玉山"></label>
+      <label class="f">作品名稱<input type="text" data-k="title" placeholder="例如：蓮池"></label>
+      <label class="f">年代<input type="text" data-k="year" placeholder="例如：1930"></label>
+      <label class="f">課本頁碼<input type="text" data-k="page" placeholder="例如：P.89"></label>
+    </div>
+    <p class="q">作品照片（選填：拍課本或存美術館網站圖片）</p>
+    <input type="file" accept="image/*" id="fileArt">
+    <img id="artThumb" class="thumb" alt="我選的作品" hidden>
+  </div>
+
+  <div class="card trace" id="p0">
+    <h3>0 第一印象 <span class="tag">先不查資料，憑直覺寫</span></h3>
+    <span class="frame">句型：第一眼看到這件作品，我覺得＿＿，因為＿＿。</span>
+    <textarea data-k="first" placeholder="例：第一眼看到這件作品，我覺得很安靜、有點舊舊的，因為整張畫都是黃黃的顏色。"></textarea>
+  </div>
+
+  <div class="card" id="p1">
+    <h3>1 描述：我看到什麼？ <span class="tag">課本 P.8–14 形式元素</span></h3>
+    <p class="q">色彩</p><div class="chips" data-chips="dColor"></div>
+    <p class="q">畫面裡有</p><div class="chips" data-chips="dThing"></div>
+    <span class="frame">句型：畫面中有＿＿，以＿＿色調為主，最先吸引我的是＿＿。</span>
+    <textarea data-k="describe" placeholder="例：畫面中有荷花、荷葉和一隻白鷺鷥，以金黃色調為主，最先吸引我的是白色的白鷺鷥。"></textarea>
+  </div>
+
+  <div class="card" id="p2">
+    <h3>2 分析：藝術家怎麼安排？ <span class="tag">課本 P.15–22 形式原則，選 1～2 個</span></h3>
+    <div class="chips" data-chips="aPrin"></div>
+    <p class="small muted" id="prinDef">點一個形式原則，這裡會出現它的意思。</p>
+    <span class="frame">句型：藝術家用＿＿（形式原則），讓畫面＿＿＿。</span>
+    <textarea data-k="analyze" placeholder="例：藝術家用「漸變」，把荷花從含苞、盛開到凋零畫在同一個畫面，讓畫面有時間流動的感覺。"></textarea>
+  </div>
+
+  <div class="card" id="p3">
+    <h3>3 詮釋：它想表達什麼？ <span class="tag">課本 P.46–49 作品內涵</span></h3>
+    <p class="q">主題</p><div class="chips" data-chips="iTheme"></div>
+    <p class="q">感受</p><div class="chips" data-chips="iFeel"></div>
+    <span class="frame">句型：這幅作品可能想表達＿＿，因為畫面中＿＿；它讓我想到＿＿。</span>
+    <textarea data-k="interpret" placeholder="例：這幅作品可能想表達生命的循環，因為荷花有開有落；它讓我想到早上騎車經過水池，陽光照在水面上。"></textarea>
+  </div>
+
+  <div class="card" id="p4">
+    <h3>4 判斷：我怎麼評價？</h3>
+    <div class="chips" data-chips="jVocab"></div>
+    <span class="frame">句型：我最欣賞＿＿，因為＿＿；如果要再創作，我想保留＿＿。</span>
+    <textarea data-k="judge" placeholder="例：我最欣賞一致的金色調，因為它讓畫面安靜又溫暖；如果要再創作，我想保留金色晨光和荷花。"></textarea>
+  </div>
+
+  <div class="card trace" id="p5">
+    <h3>5 我的改變：鑑賞前後有什麼不同？</h3>
+    <p class="small muted">你的第一印象：<span id="firstEcho" class="badge">（還沒寫）</span></p>
+    <span class="frame">句型：一開始我覺得＿＿，鑑賞之後我發現＿＿，我學會用＿＿（詞彙）來說明。</span>
+    <textarea data-k="change" placeholder="例：一開始我覺得畫面黃黃的很舊，鑑賞之後我發現金色調是刻意統一畫面，讓荷花和白鷺鷥更突出，我學會用「調和」「對比」來說明。"></textarea>
+  </div>
+
+  <section id="done">
+    <div class="card">
+      <h3>完成與繳交</h3>
+      <ul class="check" id="checklist"></ul>
+      <div class="row">
+        <button class="pri" id="btnPrint">列印／存成 PDF</button>
+        <button class="pri" data-copy="outPadlet">複製 Padlet 繳交文字</button>
+        <a href="create.html">前往活動二：新歌＋AI 封面 →</a>
+      </div>
+      <p class="small muted">列印時在列印視窗選「另存為 PDF」，就能存成檔案上傳。</p>
+      <div class="out" id="outPadlet"></div>
+    </div>
+    <div class="sheet" id="sheet"></div>
+  </section>
+</main>
+
+<script type="module">
+import { $, $$, esc, arr, KEYS, createStore, bindFields, setupChips, getImg, putImg, bindImage, setupCopy, askTwice, clearAll, toast, timeline } from './common.js';
+
+const VOCAB = {
+  dColor: ['暖色調', '冷色調', '明亮', '昏暗', '鮮豔', '柔和', '對比強烈', '色彩和諧'],
+  dThing: ['人物', '植物', '動物', '建築', '山', '水', '天空', '田野', '生活物件', '抽象形狀'],
+  aPrin: [['均衡', '畫面不同部分的視覺重量形成平衡。'], ['律動', '線條、形狀、色彩排列產生流動感或節奏感。'], ['比例', '物件之間的大小、長短與尺度關係。'], ['反覆', '相同或相似的元素重複出現。'], ['對比', '色彩、大小、明暗、形狀的差異形成鮮明效果。'], ['漸變', '色彩、大小、明暗、排列逐步變化。'], ['對稱', '以某個中心或軸線形成相對應的安排。'], ['單純', '減少不必要的元素，使作品簡潔明確。'], ['調和', '不同元素之間協調、適切。'], ['統一', '所有視覺元素形成完整一致的整體。']],
+  iTheme: ['家鄉', '自然', '土地', '家庭', '回憶', '日常生活', '歷史', '生命', '時間', '希望', '自由', '成長'],
+  iFeel: ['寧靜', '溫暖', '懷舊', '感動', '悲傷', '喜悅', '孤獨', '療癒', '神祕', '充滿生命力'],
+  jVocab: ['色彩和諧', '構圖完整', '表現細膩', '富有節奏', '具有情感', '具有創意', '文化意義', '與我有共鳴'],
+};
+const LIMIT = { aPrin: 2 };
+const DEMO = {
+  artist: '林玉山', title: '蓮池', year: '1930', page: '第四單元',
+  first: '第一眼看到這件作品，我覺得很安靜、有點舊舊的，因為整張畫都是黃黃的顏色。',
+  dColor: ['暖色調', '柔和', '色彩和諧'], dThing: ['植物', '動物', '水'],
+  describe: '畫面中有荷花、荷葉和一隻白鷺鷥，以金黃色調為主，最先吸引我的是白色的白鷺鷥。',
+  aPrin: ['漸變', '對比'],
+  analyze: '藝術家用「漸變」把荷花從含苞、盛開到凋零畫在同一個畫面，又用白鷺鷥的白和金色池水形成「對比」，讓畫面安靜但有焦點。',
+  iTheme: ['自然', '生命', '時間'], iFeel: ['寧靜', '溫暖', '感動'],
+  interpret: '這幅作品可能想表達生命的循環，因為荷花有開有落；它讓我想到早上騎車經過水池，陽光照在水面上。',
+  jVocab: ['色彩和諧', '表現細膩', '具有情感'],
+  judge: '我最欣賞一致的金色調，因為它讓畫面安靜又溫暖；如果要再創作，我想保留金色晨光和荷花。',
+  change: '一開始我覺得畫面黃黃的很舊，鑑賞之後我發現金色調是刻意統一畫面，讓荷花和白鷺鷥更突出，我學會用「調和」「對比」來說明。',
+};
+// 範本的時間軸（示意 40 分鐘的鑑賞歷程）
+function demoTimes() {
+  const base = Date.now() - 40 * 60000, at = (m) => new Date(base + m * 60000).toISOString();
+  const t = {}; [['first', 2, 1], ['describe', 8, 2], ['analyze', 15, 3], ['interpret', 22, 1], ['judge', 28, 2], ['change', 34, 1]]
+    .forEach(([k, m, n]) => (t[k] = { f: at(m), l: at(m + 4), n })); return t;
+}
+
+const st = createStore(KEYS.appr, () => refresh());
+let art = getImg('art');
+const work = () => (st.S.title ? `${st.S.artist || ''}〈${st.S.title}〉` : '');
+const STEPS = [['first', '第一印象'], ['describe', '描述'], ['analyze', '分析'], ['interpret', '詮釋'], ['judge', '判斷'], ['change', '我的改變']];
+
+function sheetHtml() {
+  const S = st.S, ME = st.ME;
+  const sec = (h, t, tags) => `<div class="sec"><h4>${h}${tags ? '　<span style="color:#5d5a54;font-weight:400">' + esc(arr(tags).join('、')) + '</span>' : ''}</h4><p>${esc(t) || '<span class="muted">（未填）</span>'}</p></div>`;
+  return `<div class="head"><h2>活動一｜藝術鑑賞學習單</h2><span>${esc(ME.cls || '＿＿班')}　${esc(ME.seat || '＿＿')} 號　${esc(ME.name || '＿＿＿＿')}</span></div>
+  ${sec('鑑賞作品', `${work() || '（未填）'}${S.year ? `，${S.year}` : ''}${S.page ? `（課本 ${S.page}）` : ''}`)}
+  <div class="growth"><div><h4 style="margin:0;color:#1f5568;font-size:13.5px">鑑賞前：第一印象</h4><p style="margin:0">${esc(S.first) || '（未填）'}</p></div><span>→</span>
+  <div><h4 style="margin:0;color:#1f5568;font-size:13.5px">鑑賞後：我的改變</h4><p style="margin:0">${esc(S.change) || '（未填）'}</p></div></div>
+  <div class="cols"><div>
+    ${sec('① 描述', S.describe, [...arr(S.dColor), ...arr(S.dThing)])}
+    ${sec('② 分析', S.analyze, S.aPrin)}
+  </div><div>
+    ${art ? `<img src="${art}" alt="鑑賞作品" style="max-height:150px;object-fit:contain;margin-bottom:6px">` : ''}
+    ${sec('③ 詮釋', S.interpret, [...arr(S.iTheme), ...arr(S.iFeel)])}
+    ${sec('④ 判斷', S.judge, S.jVocab)}
+  </div></div>
+  ${timeline(S, STEPS)}`;
+}
+function padlet() {
+  const S = st.S, ME = st.ME;
+  return `【活動一 藝術鑑賞】${ME.cls || ''} ${ME.seat || ''} ${ME.name || ''}
+🖼 作品：${work()}
+👀 第一印象：${S.first || ''}
+① 描述：${S.describe || ''}
+② 分析：${S.analyze || ''}
+③ 詮釋：${S.interpret || ''}
+④ 判斷：${S.judge || ''}
+🌱 我的改變：${S.change || ''}`;
+}
+let rt;
+function refresh() {
+  clearTimeout(rt); rt = setTimeout(() => {
+    const S = st.S, ME = st.ME;
+    $('#firstEcho').textContent = S.first || '（還沒寫）';
+    const at = $('#artThumb'); at.hidden = !art; if (art) at.src = art;
+    const checks = [['基本資料（班級、座號、姓名）', ME.cls && ME.seat && ME.name], ['作品（藝術家、作品名稱）', S.artist && S.title],
+      ...STEPS.map(([k, n]) => [n, (S[k] || '').trim().length >= 6])];
+    $('#checklist').innerHTML = checks.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${esc(t)}</li>`).join('');
+    STEPS.forEach(([k], i) => $(`nav.prog a[data-p="${i}"]`).classList.toggle('done', (S[k] || '').trim().length >= 6));
+    $('nav.prog a[data-p="6"]').classList.toggle('done', checks.every((c) => c[1]));
+    $('#outPadlet').textContent = padlet();
+    $('#sheet').innerHTML = sheetHtml();
+  }, 80);
+}
+
+const renderChips = setupChips(st, VOCAB, LIMIT, refresh, (k, v) => {
+  if (k === 'aPrin') { const d = VOCAB.aPrin.find((x) => x[0] === v); $('#prinDef').textContent = `${d[0]}：${d[1]}`; }
+});
+bindFields(st);
+bindImage($('#fileArt'), 'art', 1000, async (d) => { art = d; st.mark('artImg'); st.save(); refresh(); });
+setupCopy();
+$('#btnPrint').addEventListener('click', () => { $('#sheet').innerHTML = sheetHtml(); try { window.print(); } catch { toast('這裡無法列印，請用正式網址開啟'); } });
+$('#btnDemo').addEventListener('click', () => {
+  const filled = STEPS.some(([k]) => st.S[k]);
+  if (filled && !askTwice($('#btnDemo'), '會蓋掉目前內容，再按一次確定')) return;
+  st.S = { ...DEMO, _t: demoTimes() }; st.ME = st.ME.name ? st.ME : { cls: '高一1班', seat: '00', name: '示範學生' }; art = ''; putImg('art', '');
+  bindFields(st); renderChips(); st.save(); refresh(); scrollTo(0, 0); toast('已帶入〈蓮池〉範本');
+});
+$('#btnReset').addEventListener('click', () => {
+  if (!askTwice($('#btnReset'), '會清除活動一和活動二，再按一次')) return;
+  clearAll(); st.S = { _t: {} }; st.ME = {}; art = ''; bindFields(st); renderChips(); refresh(); scrollTo(0, 0); toast('已清除，下一位同學可以開始');
+});
+refresh();
+</script>
+</body>
+</html>

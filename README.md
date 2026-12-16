@@ -70,6 +70,12 @@ node tests/pdf.mjs       # 直接下載 PDF：A4 展示版 1 頁、課程學習�
 - A4 立體展架為**未經實體測試的原型**，需教師試印確認。
 - 只有歌曲 QR Code（學生貼上的 Suno 分享連結）；已移除學習成果 QR Code。
 
-## 精簡版（一節課）：quick/
+## 精簡版：quick/
 
-`quick/index.html` 是獨立的單頁精簡版「一張畫・一首歌」，只有三步：① 藝術鑑賞（四步驟各一句）→ ② 用 AI 生成新的歌曲與 CD 封面（自動組歌詞提示詞、Suno Style 與封面圖片提示詞；上傳 AI 圖後裁成正方形、加歌名並下載 PNG）→ ③ 繳交（Padlet 文字、A4 學習單列印／存 PDF）。資料存在瀏覽器 localStorage，與主網站互不影響。網址：`https://tseng27.github.io/painting-to-song/quick/`
+`quick/` 是獨立的精簡版「一張畫・一首歌」，分成兩個可分開上課的活動，各自產生附學習歷程的學習單：
+
+- `quick/appreciate.html` 活動一 藝術鑑賞：第一印象 → 描述／分析／詮釋／判斷（點詞彙＋句型）→ 鑑賞前後我的改變。學習單呈現「鑑賞前 → 鑑賞後」對照與時間軸。
+- `quick/create.html` 活動二 新歌＋AI 封面：鑑賞重點 → 音樂設計 → AI 歌詞初稿與我的修改（自動標出改寫的句子）→ Suno → AI 封面初版、修改要求、定稿（裁正方形、加歌名）→ 創作省思。創作歷程單呈現 AI 初稿與學生修改對照。
+- 共用 `quick/common.js`、`quick/quick.css`；資料存在 localStorage（`p2s-quick-*`），同一台裝置時活動二會帶入活動一。每個欄位記錄第一次完成時間與修改次數，作為學習歷程時間軸。
+
+網址：`https://tseng27.github.io/painting-to-song/quick/`
