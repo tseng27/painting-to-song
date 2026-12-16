@@ -72,4 +72,4 @@ node tests/pdf.mjs       # 直接下載 PDF：A4 展示版 1 頁、課程學習�
 
 ## 精簡版（一節課）：quick/
 
-`quick/index.html` 是獨立的單頁精簡版「一張畫・一首歌」，只有三步：① 藝術鑑賞（四步驟各一句）→ ② 歌曲＋CD 封面（自動組 AI 歌詞提示詞與 Suno Style、線上排版封面並下載 PNG）→ ③ 繳交（Padlet 文字、A4 學習單列印／存 PDF）。資料存在瀏覽器 localStorage，與主網站互不影響。網址：`https://tseng27.github.io/painting-to-song/quick/`
+`quick/index.html` 是獨立的單頁精簡版「一張畫・一首歌」，只有三步：① 藝術鑑賞（四步驟各一句）→ ② 用 AI 生成新的歌曲與 CD 封面（自動組歌詞提示詞、Suno Style 與封面圖片提示詞；上傳 AI 圖後裁成正方形、加歌名並下載 PNG）→ ③ 繳交（Padlet 文字、A4 學習單列印／存 PDF）。資料存在瀏覽器 localStorage，與主網站互不影響。網址：`https://tseng27.github.io/painting-to-song/quick/`

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>一張畫・一首歌｜藝術鑑賞精簡版</title>
-<meta name="claude:search" content="高中美術課用的單頁學習網站：學生先用鑑賞四步驟看一件臺灣藝術作品，再用自動組好的提示詞以 AI 寫歌、在 Suno 生成歌曲，並在頁面上排版下載 CD 封面，最後列印學習單或複製 Padlet 繳交文字。">
+<meta name="claude:search" content="高中美術課用的單頁學習網站：學生先用鑑賞四步驟看一件臺灣藝術作品，再用自動組好的提示詞以 AI 寫歌、在 Suno 生成歌曲，再用 AI 生成 CD 封面圖、上傳後加上歌名並下載，最後列印學習單或複製 Padlet 繳交文字。">
 <style>
 :root{--bg:#fafaf7;--paper:#fff;--ink:#1d1d1b;--mute:#5d5a54;--line:#e2ded5;--sea:#1f5568;--sea2:#2b6f84;--seat:#e7f0f1;--acc:#d0582a;--accT:#fbeee7;--ok:#2f7a4a;--r:10px;
 --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
@@ -51,6 +51,8 @@ button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
 .thumb{max-width:220px;max-height:160px;border-radius:6px;border:1px solid var(--line);display:block;margin-top:8px}
 .coverwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:680px){.coverwrap{grid-template-columns:1fr}}
+input[type=range]{width:100%;min-height:36px}
+@media (min-width:681px){.coverwrap>div:last-child{position:sticky;top:66px}}
 #coverCanvas{width:100%;aspect-ratio:1;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.18);background:#eee}
 .check li{list-style:none;margin:2px 0}.check{padding-left:0}
 .check li::before{content:"○ ";color:var(--mute)}.check li.ok::before{content:"✓ ";color:var(--ok);font-weight:700}
@@ -81,7 +83,7 @@ button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
 <body>
 <header class="top">
   <h1>一張畫・一首歌</h1>
-  <p>藝術鑑賞精簡版｜一節課完成：① 藝術鑑賞 → ② 歌曲＋CD 封面 → ③ 繳交</p>
+  <p>藝術鑑賞精簡版｜一節課完成：① 藝術鑑賞 → ② 用 AI 生成新的歌曲與封面 → ③ 繳交</p>
   <div class="tools">
     <button type="button" id="btnDemo">看範本（林玉山〈蓮池〉）</button>
     <button type="button" id="btnReset">換下一位同學（清除）</button>
@@ -90,8 +92,8 @@ button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
 </header>
 
 <nav class="steps" aria-label="步驟">
-  <a href="#s1" data-s="1"><b>1</b>藝術鑑賞 <span class="muted small">20 分</span></a>
-  <a href="#s2" data-s="2"><b>2</b>歌曲＋CD 封面 <span class="muted small">25 分</span></a>
+  <a href="#s1" data-s="1"><b>1</b>藝術鑑賞 <span class="muted small">15 分</span></a>
+  <a href="#s2" data-s="2"><b>2</b>新歌＋AI 封面 <span class="muted small">30 分</span></a>
   <a href="#s3" data-s="3"><b>3</b>繳交 <span class="muted small">5 分</span></a>
 </nav>
 
@@ -150,17 +152,17 @@ button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
   <div class="card">
     <h3>4 判斷：我怎麼評價？</h3>
     <div class="chips" data-chips="jVocab"></div>
-    <span class="frame">句型：我最欣賞＿＿，因為＿＿；我想把＿＿帶進我的歌和封面。</span>
+    <span class="frame">句型：我最欣賞＿＿，因為＿＿；我想把＿＿帶進我的新歌和封面。</span>
     <textarea data-k="judge" placeholder="例：我最欣賞一致的金色調，因為它讓畫面安靜又溫暖；我想把金色晨光帶進我的歌和封面。"></textarea>
   </div>
 
-  <div class="next"><span></span><button class="pri" data-go="2">下一步：歌曲＋CD 封面 →</button></div>
+  <div class="next"><span></span><button class="pri" data-go="2">下一步：新歌＋AI 封面 →</button></div>
 </section>
 
 <!-- ───────── 步驟 2 ───────── -->
 <section class="step" id="s2" hidden>
-  <h2>② 歌曲＋CD 封面</h2>
-  <div class="lead">把鑑賞的感受變成一首歌，再為它設計 CD 封面。網站會用你第 ① 步寫的內容，幫你組好給 AI 的提示詞。</div>
+  <h2>② 生成新的歌曲與封面</h2>
+  <div class="lead">從你的鑑賞出發，用 AI 生成一首新的歌和一張新的封面畫面。網站會用你第 ① 步寫的內容，幫你組好給 AI 的提示詞；Suno 生成歌曲要等 1～2 分鐘，這時就可以開始做封面。</div>
 
   <div class="card">
     <h3>A 設計我的音樂 <span class="tag">約 5 分鐘</span></h3>
@@ -192,25 +194,34 @@ button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
   </div>
 
   <div class="card">
-    <h3>C 設計 CD 封面 <span class="tag">約 10 分鐘</span></h3>
+    <h3>C 用 AI 生成 CD 封面 <span class="tag">Suno 生成歌曲時就可以開始</span></h3>
     <div class="coverwrap">
       <div>
-        <p class="q">封面圖片</p>
-        <div class="chips" data-chips="cSrc" data-single></div>
-        <div id="ownImgBox"><input type="file" accept="image/*" id="fileCover"><p class="small muted">拍下你的手繪、或上傳你用 AI 生成的圖。</p></div>
-        <p class="q">版型</p><div class="chips" data-chips="cLayout" data-single></div>
-        <p class="q">字體</p><div class="chips" data-chips="cFont" data-single></div>
-        <div class="grid">
-          <label class="f">底色<input type="color" data-k="cBg" value="#efe8da"></label>
-          <label class="f">文字顏色<input type="color" data-k="cInk" value="#1d1d1b"></label>
+        <p class="q">1 構思畫面</p>
+        <span class="frame">句型：我想在封面畫出＿＿（歌詞或原畫裡的畫面），以＿＿色調為主，感覺＿＿。</span>
+        <textarea data-k="coverPlan" placeholder="例：我想在封面畫出破曉時金色晨光灑在蓮池上，以金黃色調為主，搭配粉白荷花與青綠荷葉，感覺溫暖、充滿希望。"></textarea>
+        <p class="q">畫風</p><div class="chips" data-chips="cStyle"></div>
+        <p class="q">2 複製提示詞，貼到 AI 生成圖片</p>
+        <div class="out" id="outImgPrompt"></div>
+        <div class="row"><button class="pri" data-copy="outImgPrompt">複製封面提示詞</button>
+          <a href="https://gemini.google.com/" target="_blank" rel="noopener">開啟 Gemini</a>・<a href="https://chatgpt.com/" target="_blank" rel="noopener">開啟 ChatGPT</a></div>
+        <p class="small muted">不滿意就跟 AI 說要改哪裡（例如「荷花再大一點」「顏色更溫暖」），至少修改一次再選定。</p>
+        <p class="q">3 上傳 AI 生成的圖片</p>
+        <input type="file" accept="image/*" id="fileCover">
+        <div id="adjBox">
+          <label class="f">放大<input type="range" min="1" max="3" step="0.01" data-adj="z"></label>
+          <label class="f">左右<input type="range" min="-1" max="1" step="0.01" data-adj="x"></label>
+          <label class="f">上下<input type="range" min="-1" max="1" step="0.01" data-adj="y"></label>
         </div>
-        <label class="f" style="margin-top:8px">封面署名（可用筆名）<input type="text" data-k="cName" placeholder="預設為你的姓名"></label>
-        <span class="frame">句型：我用＿＿（顏色、版型、字體）呼應歌曲的＿＿。</span>
-        <textarea data-k="coverWhy" placeholder="例：我用米色底和明體字，呼應歌曲安靜溫暖的感覺，讓手繪像在美術館展出。"></textarea>
+        <p class="q">4 加上歌名與署名</p>
+        <div class="chips" data-chips="cText" data-single></div>
+        <label class="f">封面署名（可用筆名）<input type="text" data-k="cName" placeholder="預設為你的姓名"></label>
       </div>
       <div>
         <canvas id="coverCanvas" width="1600" height="1600" aria-label="CD 封面預覽"></canvas>
         <div class="row"><button class="acc" id="btnCoverPng">下載 CD 封面 PNG</button></div>
+        <span class="frame">句型：我請 AI 畫＿＿，我要求它修改＿＿，這個封面呼應歌曲的＿＿。</span>
+        <textarea data-k="coverWhy" placeholder="例：我請 AI 畫晨光下的蓮池，我要求它把荷花畫大、顏色更溫暖，這個封面呼應歌曲「金色的晨光灑落心田」。"></textarea>
       </div>
     </div>
   </div>
@@ -233,7 +244,7 @@ button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
     <div class="out" id="outPadlet"></div>
   </div>
   <div class="sheet" id="sheet"></div>
-  <div class="next noprint"><button data-go="2">← 回到歌曲＋封面</button><span></span></div>
+  <div class="next noprint"><button data-go="2">← 回到新歌＋AI 封面</button><span></span></div>
 </section>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -252,12 +263,11 @@ const VOCAB = {
   mTempo: [['緩慢', 'slow tempo'], ['中速', 'mid tempo'], ['輕快', 'upbeat']],
   mInst: [['鋼琴', 'piano'], ['木吉他', 'acoustic guitar'], ['電吉他', 'electric guitar'], ['小提琴', 'violin'], ['大提琴', 'cello'], ['長笛', 'flute'], ['鼓組', 'drums'], ['合成器', 'synthesizer'], ['傳統樂器', 'traditional Taiwanese instruments']],
   mVocal: [['女聲', 'female vocals'], ['男聲', 'male vocals'], ['合唱', 'choir'], ['純音樂', 'instrumental']],
-  cSrc: [['own', '我的手繪／AI 圖'], ['art', '用我選的作品照片'], ['none', '只用色塊與文字']],
-  cLayout: [['museum', '藝術典藏'], ['full', '全幅沉浸'], ['vinyl', '復古唱片'], ['minimal', '極簡留白']],
-  cFont: [['serif', '明體'], ['sans', '黑體']],
+  cStyle: [['水彩', 'watercolor'], ['膠彩工筆', 'Eastern gouache painting'], ['油畫', 'oil painting'], ['蠟筆手繪', 'crayon drawing'], ['插畫', 'illustration'], ['版畫', 'printmaking'], ['拼貼', 'collage'], ['極簡平面', 'minimal flat design']],
+  cText: [['bottom', '字放下方'], ['top', '字放上方'], ['none', '不加字']],
 };
-const SINGLE_DEFAULT = { cSrc: 'own', cLayout: 'museum', cFont: 'serif' };
-const LIMIT = { aPrin: 2, mGenre: 2, mTempo: 1, mVocal: 1 };
+const SINGLE_DEFAULT = { cText: 'bottom' };
+const LIMIT = { aPrin: 2, mGenre: 2, mTempo: 1, mVocal: 1, cStyle: 1 };
 const KEY = 'p2s-quick-v1', IMG = { art: KEY + '-art', cover: KEY + '-cover' };
 
 const DEMO = {
@@ -274,8 +284,9 @@ const DEMO = {
   intent: '我把金黃色調變成溫暖的鋼琴，把荷花的開落變成慢慢升高的大提琴，希望這首歌表達對家鄉溫暖的回憶。',
   songTitle: '晨光金蓮', songUrl: 'https://suno.com/song/0e437cb9-6422-423d-98dc-26bb0d128515',
   lyrics: '金色的晨光灑落心田\n記憶裡的溫暖從未走遠\n彷彿回到童年 純真的那一天\n微風吹過 帶著希望的笑臉',
-  cSrc: 'none', cLayout: 'museum', cFont: 'serif', cBg: '#e9dcb8', cInk: '#2b2a24', cName: '晨光',
-  coverWhy: '我用米金色底和明體字，呼應歌曲安靜溫暖的感覺，像美術館的典藏圖錄。',
+  coverPlan: '我想在封面畫出破曉時金色晨光灑在蓮池上，以金黃色調為主，搭配粉白荷花與青綠荷葉，感覺溫暖、充滿希望。',
+  cStyle: ['蠟筆手繪'], cText: 'bottom', cName: '晨光',
+  coverWhy: '我請 AI 畫晨光下的蓮池，我要求它把荷花畫大、顏色更溫暖，這個封面呼應歌曲「金色的晨光灑落心田」。',
 };
 
 let S = load();
@@ -360,7 +371,7 @@ function loadImgEl(which) {
 }
 async function onFile(input, which) {
   const f = input.files[0]; if (!f) return;
-  try { setImg(which, await fileToDataUrl(f)); if (which === 'cover') { S.cSrc = 'own'; renderChips(); save(); } toast('圖片已放上'); }
+  try { setImg(which, await fileToDataUrl(f)); if (which === 'cover') { S.adj = { z: 1, x: 0, y: 0 }; syncAdj(); save(); } toast('圖片已放上'); }
   catch { toast('這張圖片讀不出來，請改用 JPG 或 PNG（iPhone 可截圖後再上傳）'); }
   input.value = '';
 }
@@ -397,88 +408,71 @@ function padletText() {
 🖼 鑑賞作品：${work()}
 💬 我的詮釋：${S.interpret || ''}
 🎼 歌曲想法：${S.intent || ''}
-💿 封面設計：${S.coverWhy || ''}`;
+💿 封面（AI 生成）：${S.coverWhy || ''}`;
 }
 
-// ───────── CD 封面 ─────────
-const FONTS = { serif: '"Noto Serif TC","Songti TC","PMingLiU",serif', sans: '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif' };
-function coverImage() { return S.cSrc === 'own' ? imgEls.cover : S.cSrc === 'art' ? imgEls.art : null; }
-function drawFit(g, img, x, y, w, h) {
-  const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-  const sw = w / s, sh = h / s;
-  g.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
+// ───────── CD 封面（AI 生成圖 → 裁成正方形 → 加歌名） ─────────
+function imgPrompt() {
+  const st = zh(S.cStyle || []).join('') || '插畫';
+  return `請幫我生成一張正方形（1:1）的 CD 封面圖片。
+・畫面：${S.coverPlan || '（請先寫上面的「構思畫面」）'}
+・歌曲：《${S.songTitle || '我的歌'}》，情緒是${zh(S.mMood || []).join('、') || '溫暖'}
+・靈感來自臺灣藝術作品 ${work()}，可以保留它的色彩或主題感覺，但不要複製原畫的構圖
+・畫風：${st}
+・畫面中不要出現任何文字、字母或簽名（歌名我會自己加）
+・畫面${S.cText === 'top' ? '上方' : S.cText === 'none' ? '' : '下方'}${S.cText === 'none' ? '可以填滿主體' : '留一些較單純的空間放歌名'}`;
 }
-function placeholder(g, x, y, w, h) {
-  const gr = g.createLinearGradient(x, y, x + w, y + h);
-  gr.addColorStop(0, shade(S.cBg || '#efe8da', -18)); gr.addColorStop(1, shade(S.cBg || '#efe8da', -48));
-  g.fillStyle = gr; g.fillRect(x, y, w, h);
-  // 沒有圖片時的抽象圖樣：一輪光暈＋水波線條
-  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
-  const sun = g.createRadialGradient(x + w * 0.66, y + h * 0.36, 0, x + w * 0.66, y + h * 0.36, w * 0.42);
-  sun.addColorStop(0, 'rgba(255,250,232,.95)'); sun.addColorStop(0.35, 'rgba(255,240,200,.55)'); sun.addColorStop(1, 'rgba(255,240,200,0)');
-  g.fillStyle = sun; g.fillRect(x, y, w, h);
-  g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = Math.max(3, w / 220);
-  for (let i = 0; i < 7; i++) { const yy = y + h * (0.6 + i * 0.06); g.beginPath(); g.moveTo(x, yy); for (let xx = 0; xx <= w; xx += w / 8) g.quadraticCurveTo(x + xx + w / 32, yy - h * 0.015, x + xx + w / 16, yy); g.stroke(); }
-  g.restore();
-}
-function shade(hex, amt) {
-  const n = parseInt(hex.slice(1), 16); const c = (v) => Math.max(0, Math.min(255, v + amt));
-  return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`;
-}
+const adj = () => ({ z: 1, x: 0, y: 0, ...(S.adj || {}) });
+function syncAdj() { const A = adj(); $$('[data-adj]').forEach((el) => { el.value = A[el.dataset.adj]; }); }
+$$('[data-adj]').forEach((el) => el.addEventListener('input', () => { S.adj = { ...adj(), [el.dataset.adj]: +el.value }; save(); refresh(); }));
 function wrap(g, text, maxW) {
   const lines = []; let line = '';
   for (const ch of text) { if (g.measureText(line + ch).width > maxW && line) { lines.push(line); line = ch; } else line += ch; }
   if (line) lines.push(line); return lines;
 }
+const SERIF = '"Noto Serif TC","Songti TC","PMingLiU",serif';
 function drawCover() {
-  const c = $('#coverCanvas'), g = c.getContext('2d'), W = 1600;
-  const bg = S.cBg || '#efe8da', ink = S.cInk || '#1d1d1b', font = FONTS[S.cFont || 'serif'];
-  const title = S.songTitle || '我的歌名', who = S.cName || S.name || '我的名字';
-  const sub = S.title ? `Inspired by ${S.artist || ''}〈${S.title}〉` : '';
-  const img = coverImage(); const L = S.cLayout || 'museum';
-  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  g.fillStyle = bg; g.fillRect(0, 0, W, W);
-  const titleBlock = (x, y, maxW, size, align = 'left') => {
-    g.fillStyle = ink; g.textAlign = align;
-    g.font = `700 ${size}px ${font}`; const ls = wrap(g, title, maxW).slice(0, 2);
-    ls.forEach((l, i) => g.fillText(l, x, y + i * size * 1.15));
-    const yy = y + (ls.length - 1) * size * 1.15 + size * 0.75;
-    g.font = `400 ${Math.round(size * 0.42)}px ${font}`; g.fillText(who, x, yy);
-    if (sub) { g.globalAlpha = 0.7; g.font = `400 ${Math.round(size * 0.28)}px ${font}`; g.fillText(sub, x, yy + size * 0.5); g.globalAlpha = 1; }
-  };
-  if (L === 'full') {
-    // 文字在最後以白字畫上
-  } else if (L === 'museum') {
-    const m = 160, iw = W - m * 2, ih = 900;
-    g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(m + 10, m + 14, iw, ih);
-    img ? drawFit(g, img, m, m, iw, ih) : placeholder(g, m, m, iw, ih);
-    g.strokeStyle = ink; g.lineWidth = 3; g.strokeRect(m - 18, m - 18, iw + 36, ih + 36);
-    titleBlock(m - 18, m + ih + 160, iw, 104);
-  } else if (L === 'vinyl') {
-    g.fillStyle = '#151515'; g.beginPath(); g.arc(1080, 900, 560, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 3;
-    for (let r = 220; r < 550; r += 26) { g.beginPath(); g.arc(1080, 900, r, 0, Math.PI * 2); g.stroke(); }
-    g.fillStyle = S.cBg || '#efe8da'; g.beginPath(); g.arc(1080, 900, 150, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#151515'; g.beginPath(); g.arc(1080, 900, 18, 0, Math.PI * 2); g.fill();
-    const s = 840, x = 120, y = 480;
-    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 14, y + 18, s, s);
-    img ? drawFit(g, img, x, y, s, s) : placeholder(g, x, y, s, s);
-    titleBlock(120, 190, W - 240, 110);
-  } else {
-    const s = 760, x = (W - s) / 2, y = 300;
-    img ? drawFit(g, img, x, y, s, s) : placeholder(g, x, y, s, s);
-    titleBlock(W / 2, y + s + 190, W - 300, 96, 'center');
+  const c = $('#coverCanvas'), g = c.getContext('2d'), W = 1600, img = imgEls.cover;
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  if (!img) {
+    g.fillStyle = '#f1eee6'; g.fillRect(0, 0, W, W);
+    g.strokeStyle = '#b9b2a3'; g.lineWidth = 8; g.setLineDash([36, 24]); g.strokeRect(120, 120, W - 240, W - 240); g.setLineDash([]);
+    g.fillStyle = '#6b665c'; g.font = '700 84px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    g.fillText('上傳 AI 生成的封面圖', W / 2, W / 2 - 20);
+    g.font = '400 52px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; g.fillText('網站會幫你裁成正方形、加上歌名', W / 2, W / 2 + 70);
+    return;
   }
-  if (L === 'full') {
-    g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `700 150px ${font}`;
-    const ls = wrap(g, title, W - 220).slice(0, 2); const y0 = W - 330 - (ls.length - 1) * 172;
-    img ? drawFit(g, img, 0, 0, W, W) : placeholder(g, 0, 0, W, W);
-    const gr = g.createLinearGradient(0, W * 0.45, 0, W); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.65)');
-    g.fillStyle = gr; g.fillRect(0, W * 0.45, W, W * 0.55);
-    g.fillStyle = '#fff'; g.font = `700 150px ${font}`; ls.forEach((l, i) => g.fillText(l, 110, y0 + i * 172));
-    g.font = `400 64px ${font}`; g.fillText(who, 110, W - 330 + 115);
-    if (sub) { g.globalAlpha = 0.8; g.font = `400 42px ${font}`; g.fillText(sub, 110, W - 330 + 190); g.globalAlpha = 1; }
-  }
+  const A = adj(), sc = Math.max(W / img.naturalWidth, W / img.naturalHeight) * A.z;
+  const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+  g.drawImage(img, (W - dw) / 2 - A.x * (dw - W) / 2, (W - dh) / 2 - A.y * (dh - W) / 2, dw, dh);
+  const pos = S.cText || 'bottom'; if (pos === 'none') return;
+  const title = S.songTitle || '我的歌名', who = S.cName || S.name || '';
+  g.font = `700 150px ${SERIF}`; const ls = wrap(g, title, W - 220).slice(0, 2);
+  const blockH = ls.length * 172 + (who ? 100 : 0);
+  const top = pos === 'top' ? 120 : W - 110 - blockH;
+  const gr = pos === 'top' ? g.createLinearGradient(0, 0, 0, top + blockH + 160) : g.createLinearGradient(0, W, 0, top - 160);
+  gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; pos === 'top' ? g.fillRect(0, 0, W, top + blockH + 160) : g.fillRect(0, top - 160, W, W - top + 160);
+  g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 12;
+  ls.forEach((l, i) => g.fillText(l, W / 2, top + 140 + i * 172));
+  if (who) { g.font = `400 64px ${SERIF}`; g.fillText(who, W / 2, top + ls.length * 172 + 70); }
+  g.shadowBlur = 0;
+}
+// 範本用：程式畫出的示意圖，代表「示範學生用 AI 生成的封面圖」（不是〈蓮池〉原作）
+function demoImage() {
+  const W = 1200, c = document.createElement('canvas'); c.width = W; c.height = W; const g = c.getContext('2d');
+  let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const sky = g.createLinearGradient(0, 0, 0, W); sky.addColorStop(0, '#f6dc94'); sky.addColorStop(0.5, '#e3bd62'); sky.addColorStop(1, '#a9853a');
+  g.fillStyle = sky; g.fillRect(0, 0, W, W); g.lineCap = 'round';
+  for (let i = 0; i < 240; i++) { g.strokeStyle = `rgba(255,246,214,${0.15 + r() * 0.3})`; g.lineWidth = 5 + r() * 7; const x = r() * W, y = r() * W; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 26 + r() * 36, y + (r() - 0.5) * 8); g.stroke(); }
+  const sun = g.createRadialGradient(840, 300, 0, 840, 300, 280); sun.addColorStop(0, 'rgba(255,252,236,1)'); sun.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = sun; g.fillRect(0, 0, W, W);
+  const leaf = (x, y, s, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, 150 * s, 62 * s, -0.15, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(40,70,40,.5)'; g.lineWidth = 4; for (let k = 0; k < 7; k++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(k * 0.9) * 140 * s, y + Math.sin(k * 0.9) * 55 * s); g.stroke(); } };
+  [[160, 720, 1.1, '#5f8a4f'], [420, 790, 0.95, '#6f9a58'], [760, 740, 1.2, '#4f7a45'], [1020, 820, 0.85, '#7aa463'], [260, 880, 0.8, '#4f7a45']].forEach((l) => leaf(...l));
+  const stem = (x1, y1, x2, y2) => { g.strokeStyle = '#4c6b3a'; g.lineWidth = 8; g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2 + 26, (y1 + y2) / 2, x2, y2); g.stroke(); };
+  const bloom = (x, y, s) => { for (let k = 0; k < 8; k++) { g.save(); g.translate(x, y); g.rotate(-1.4 + k * 0.4); g.fillStyle = k % 2 ? '#f6dbe0' : '#eab0bb'; g.beginPath(); g.ellipse(0, -50 * s, 25 * s, 60 * s, 0, 0, Math.PI * 2); g.fill(); g.restore(); } g.fillStyle = '#e9c24a'; g.beginPath(); g.arc(x, y - 12 * s, 17 * s, 0, Math.PI * 2); g.fill(); };
+  stem(560, 520, 540, 800); bloom(560, 520, 1.5); stem(850, 600, 820, 780); bloom(850, 600, 1.1);
+  stem(250, 560, 220, 720); g.fillStyle = '#e59aa8'; g.beginPath(); g.ellipse(250, 540, 28, 52, 0.1, 0, Math.PI * 2); g.fill();
+  return c.toDataURL('image/jpeg', 0.88);
 }
 function downloadCover() {
   drawCover();
@@ -517,12 +511,13 @@ function sheetHtml() {
       ${sec('④ 判斷', S.judge)}
     </div>
     <div>
-      <img src="${coverUrl}" alt="CD 封面">
+      ${imgs.cover ? `<img src="${coverUrl}" alt="CD 封面">` : '<p class="muted">（尚未上傳封面）</p>'}
       <div class="sec" style="margin-top:8px"><h4>我的歌《${esc(S.songTitle || '')}》</h4>
         <div class="qr">${qrSvg(S.songUrl)}<p>${esc(styleText())}${S.songUrl ? `\n${esc(S.songUrl)}` : ''}</p></div></div>
       ${sec('從畫到歌', S.intent)}
       ${S.lyrics ? sec('歌詞片段', S.lyrics) : ''}
-      ${sec('封面設計理念', S.coverWhy)}
+      ${sec('封面構思', S.coverPlan)}
+      ${sec('封面設計理念（AI 協助紀錄）', S.coverWhy)}
     </div>
   </div>`;
 }
@@ -534,6 +529,7 @@ function checks() {
     ['選了音樂風格，寫下歌曲想法', zh(S.mGenre || []).length && S.intent],
     ['歌名', S.songTitle],
     ['Suno 歌曲網址（不能用 Suno 可略過）', S.songUrl],
+    ['上傳 AI 生成的 CD 封面', imgs.cover],
     ['封面設計理念', S.coverWhy],
   ];
 }
@@ -544,12 +540,13 @@ function refresh() {
     $('#outLyricPrompt').textContent = lyricPrompt();
     $('#outStyle').textContent = styleText();
     $('#outPadlet').textContent = padletText();
-    $('#ownImgBox').hidden = S.cSrc !== 'own';
+    $('#adjBox').hidden = !imgEls.cover;
+    $('#outImgPrompt').textContent = imgPrompt();
     const at = $('#artThumb'); at.hidden = !imgs.art; if (imgs.art) at.src = imgs.art;
     drawCover();
     $('#checklist').innerHTML = checks().map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${t}</li>`).join('');
     if (!$('#s3').hidden) $('#sheet').innerHTML = sheetHtml();
-    const done1 = S.describe && S.analyze && S.interpret && S.judge, done2 = S.songTitle && S.coverWhy;
+    const done1 = S.describe && S.analyze && S.interpret && S.judge, done2 = S.songTitle && imgs.cover && S.coverWhy;
     $('nav.steps a[data-s="1"]').classList.toggle('done', !!done1);
     $('nav.steps a[data-s="2"]').classList.toggle('done', !!done2);
   }, 60);
@@ -585,7 +582,7 @@ function askTwice(btn, msg) {
 $('#btnDemo').addEventListener('click', () => {
   const filled = Object.keys(S).some((k) => !k.startsWith('_') && !(k in SINGLE_DEFAULT) && S[k] && String(S[k]).length);
   if (filled && !askTwice($('#btnDemo'), '會蓋掉目前內容，再按一次確定')) return;
-  S = { ...DEMO }; setImg('art', ''); setImg('cover', ''); bindFields(); renderChips(); save(); go(1); toast('已帶入〈蓮池〉範本');
+  S = { ...DEMO }; setImg('art', ''); setImg('cover', demoImage()); bindFields(); renderChips(); save(); go(1); toast('已帶入〈蓮池〉範本');
 });
 $('#btnReset').addEventListener('click', () => {
   if (!askTwice($('#btnReset'), '確定清除？請先繳交，再按一次')) return;
