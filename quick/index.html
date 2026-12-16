@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>一張畫・一首歌｜藝術鑑賞精簡版</title>
+<meta name="claude:search" content="高中美術課用的單頁學習網站：學生先用鑑賞四步驟看一件臺灣藝術作品，再用自動組好的提示詞以 AI 寫歌、在 Suno 生成歌曲，並在頁面上排版下載 CD 封面，最後列印學習單或複製 Padlet 繳交文字。">
 <style>
 :root{--bg:#fafaf7;--paper:#fff;--ink:#1d1d1b;--mute:#5d5a54;--line:#e2ded5;--sea:#1f5568;--sea2:#2b6f84;--seat:#e7f0f1;--acc:#d0582a;--accT:#fbeee7;--ok:#2f7a4a;--r:10px;
 --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
@@ -574,12 +575,20 @@ document.addEventListener('click', async (e) => {
 $('#btnPrint').addEventListener('click', () => { $('#sheet').innerHTML = sheetHtml(); setTimeout(() => window.print(), 100); });
 window.addEventListener('beforeprint', () => { $('#sheet').innerHTML = sheetHtml(); });
 
+// 頁內二次確認（不用 confirm 視窗，平板與預覽環境都可用）
+function askTwice(btn, msg) {
+  if (btn.dataset.armed) { clearTimeout(btn._t); btn.textContent = btn.dataset.orig; delete btn.dataset.armed; return true; }
+  btn.dataset.orig = btn.textContent; btn.dataset.armed = '1'; btn.textContent = msg;
+  btn._t = setTimeout(() => { btn.textContent = btn.dataset.orig; delete btn.dataset.armed; }, 4000);
+  return false;
+}
 $('#btnDemo').addEventListener('click', () => {
-  if (Object.keys(S).some((k) => !k.startsWith('_') && S[k] && String(S[k]).length) && !confirm('範本會蓋掉目前填寫的內容，確定要看範本嗎？')) return;
+  const filled = Object.keys(S).some((k) => !k.startsWith('_') && !(k in SINGLE_DEFAULT) && S[k] && String(S[k]).length);
+  if (filled && !askTwice($('#btnDemo'), '會蓋掉目前內容，再按一次確定')) return;
   S = { ...DEMO }; setImg('art', ''); setImg('cover', ''); bindFields(); renderChips(); save(); go(1); toast('已帶入〈蓮池〉範本');
 });
 $('#btnReset').addEventListener('click', () => {
-  if (!confirm('確定清除這台裝置上的所有填寫內容？（請先下載封面、完成繳交）')) return;
+  if (!askTwice($('#btnReset'), '確定清除？請先繳交，再按一次')) return;
   S = {}; localStorage.removeItem(KEY); setImg('art', ''); setImg('cover', '');
   $$('[data-k]').forEach((el) => { el.value = el.type === 'color' ? el.defaultValue : el.tagName === 'SELECT' ? '' : ''; });
   bindFields(); renderChips(); go(1); toast('已清除，下一位同學可以開始');
