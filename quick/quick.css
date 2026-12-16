@@ -78,7 +78,29 @@ canvas.cover{width:100%;aspect-ratio:1;border-radius:6px;box-shadow:0 8px 24px r
 .sheet mark{background:#fde3d3;color:inherit;padding:0 2px}
 .sheet .qr{display:flex;gap:10px;align-items:center}
 .sheet .qr svg{width:84px;height:84px;flex:none}
+/* A4 成果展示 */
+.sheet.show{padding:26px 28px}
+.sh-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:3px solid var(--ink);padding-bottom:8px;margin-bottom:14px;flex-wrap:wrap}
+.sh-kicker{font-size:12.5px;color:var(--acc);font-weight:700;letter-spacing:.05em}
+.sh-head h2{font-size:30px;margin:2px 0 0}.sh-head p{margin:0;color:var(--mute)}
+.sh-who{font-size:14px}
+.sh-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:12px}
+.sh-pair figure{margin:0}.sh-pair figcaption{font-size:12.5px;color:var(--mute);text-align:center;margin-top:4px}
+.sh-art,.sh-cover{aspect-ratio:1;background:#f1eee6;border-radius:4px;display:grid;place-items:center;overflow:hidden;color:var(--mute);text-align:center;font-size:13px}
+.sh-art img{width:100%;height:100%;object-fit:contain}.sh-cover img{width:100%;height:100%;object-fit:cover}
+.sh-cover{box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.sh-arrow{font-size:26px;color:var(--acc)}
+.sh-three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.sheet .box{background:#f4f2ec;border-radius:6px;padding:8px 10px;margin-bottom:8px}
+.sheet .box h4,.sh-lyric h4{margin:0 0 3px;font-size:13.5px;color:var(--sea)}
+.sheet .box p{margin:0;line-height:1.55;white-space:pre-wrap}
+.sh-three .qr svg{width:70px;height:70px}
+.sh-lyric{border-left:4px solid var(--acc);padding:4px 12px;margin:0 0 10px}
+.sh-lyric p{margin:0;font-family:var(--serif);font-size:16px;line-height:1.7;white-space:pre-wrap}
+@media (max-width:600px){.sh-three{grid-template-columns:1fr}}
 @media print{
+  body[data-print=show] #sheet,body[data-print=proc] #showcase{display:none!important}
+  #showcase+*+#sheet,#showcase~#sheet{break-before:page}
   @page{size:A4;margin:9mm}
   body{background:#fff}
   body>*:not(main),main>*:not(#done),#done>*:not(.sheet){display:none!important}
