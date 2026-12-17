@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>漫遊台灣藝術史 × AI 再創作｜A4 成果單</title>
+<meta name="description" content="國立屏北高中 102 美術：選一件臺灣美術作品，鑑賞後用 AI 再創作歌曲與 CD 封面，加上手繪作品，完成 A4 成果單。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <p class="school">國立屏北高中｜102 美術</p>
+  <h1>漫遊台灣藝術史 × AI 再創作</h1>
+  <p>選一件臺灣美術作品 → 寫歌 → 手繪 → 做 CD 封面 → 印出 A4 成果單。資料只存在這台裝置。</p>
+  <div class="tools">
+    <button type="button" id="demoBtn">看範例（〈蓮池〉）</button>
+    <button type="button" id="clearBtn">清除我的資料</button>
+    <span class="save" id="saveState" role="status">尚未填寫</span>
+  </div>
+</header>
+
+<nav class="prog" aria-label="進度">
+  <a href="#s0"><b>0</b>我是誰</a>
+  <a href="#s1"><b>1</b>選畫作</a>
+  <a href="#s2"><b>2</b>AI 寫歌</a>
+  <a href="#s3"><b>3</b>我的歌</a>
+  <a href="#s4"><b>4</b>手繪</a>
+  <a href="#s5"><b>5</b>CD 封面</a>
+  <a href="#s6"><b>6</b>理念與省思</a>
+  <a href="#s7"><b>✓</b>印成果單</a>
+</nav>
+
+<main>
+  <div class="demo-bar" id="demoBar" hidden>
+    <b>目前是範例模式</b>（林玉山〈蓮池〉）：只能看，不能改，也不會覆蓋你的資料。
+    <button type="button" id="demoExit" class="pri">回到我的作業</button>
+  </div>
+
+  <section class="lead">
+    <b>怎麼做：</b>照 0～6 往下填，每一格填完會自動儲存。最下方可隨時看 A4 成果單長什麼樣子。
+    每一步都標了<b>建議時間</b>，跟著時間走就不會做不完。看不懂怎麼寫？按上方「看範例」。
+  </section>
+
+  <!-- 0 基本資料 -->
+  <section class="card" id="s0">
+    <h2><span class="no">0</span>我是誰 <span class="time">1 分鐘</span></h2>
+    <div class="grid3">
+      <label>班級<select data-k="cls"></select></label>
+      <label>座號<input type="text" inputmode="numeric" maxlength="2" data-k="seat" placeholder="例：12"></label>
+      <label>姓名<input type="text" maxlength="8" data-k="name" placeholder="例：王小明"></label>
+    </div>
+  </section>
+
+  <!-- 1 選畫作 -->
+  <section class="card" id="s1">
+    <h2><span class="no">01</span>我選的畫作 <span class="time">15 分鐘</span></h2>
+    <p class="muted">從課本或下面的典藏網站，選一件<b>臺灣藝術家</b>的作品。資料請照典藏網站抄，不要用猜的。</p>
+    <details class="links">
+      <summary>去哪裡找作品與正確資料？</summary>
+      <ul>
+        <li><a href="https://ntmofa-collections.ntmofa.gov.tw/" target="_blank" rel="noopener">國立臺灣美術館 典藏網</a></li>
+        <li><a href="https://collections.tfam.museum/" target="_blank" rel="noopener">臺北市立美術館 典藏</a></li>
+        <li><a href="https://tcmb.culture.tw/" target="_blank" rel="noopener">國家文化記憶庫</a></li>
+        <li>課本《高中美術》第四單元〈臺灣美術〉中的作品</li>
+      </ul>
+    </details>
+
+    <div class="grid2">
+      <label>藝術家<input type="text" maxlength="20" data-k="artist" placeholder="例：林玉山"></label>
+      <label>作品<input type="text" maxlength="24" data-k="work" placeholder="例：蓮池"></label>
+      <label>年代<input type="text" maxlength="16" data-k="year" placeholder="例：1930"></label>
+      <label>媒材<input type="text" maxlength="20" data-k="media" placeholder="例：膠彩、絹"></label>
+      <label>典藏單位<input type="text" maxlength="20" data-k="owner" placeholder="例：國立臺灣美術館"></label>
+      <label>資料來源<input type="text" maxlength="24" data-k="source" placeholder="例：國美館典藏網"></label>
+    </div>
+    <label>原作網頁網址（會自動變成 A4 上的 QR Code）
+      <input type="url" data-k="artUrl" placeholder="貼上典藏網站這件作品的網址 https://…"></label>
+
+    <div class="upload">
+      <b>原作圖片</b>（從典藏網站存下最清楚的圖）
+      <div class="row"><label class="filebtn">選擇圖片<input type="file" accept="image/*" data-img="art" hidden></label>
+        <button type="button" class="ghost" data-del="art">移除</button></div>
+      <img class="thumb" data-thumb="art" alt="原作圖片預覽" hidden>
+    </div>
+
+    <label class="q">選擇的理由</label>
+    <div class="frame">句型：我選這件作品，因為＿＿＿，讓我想到＿＿＿。</div>
+    <textarea data-k="reason" maxlength="60" placeholder="例：我選〈蓮池〉，因為清晨的蓮花很安靜，讓我想到外婆家附近的池塘。"></textarea>
+    <div class="count" data-count="reason"></div>
+
+    <label class="q">我的美感判斷（色彩、構圖、線條或筆觸）</label>
+    <p class="muted small">先點 1～3 個你看到的特色，再寫一句。</p>
+    <div class="chips" data-chips="look"></div>
+    <div class="frame">句型：畫家用＿＿＿（色彩／構圖／線條），讓畫面感覺＿＿＿。</div>
+    <textarea data-k="judge" maxlength="70" placeholder="例：畫家用金色背景和左右對稱的構圖，讓畫面感覺莊嚴又寧靜。"></textarea>
+    <div class="count" data-count="judge"></div>
+
+    <details class="ai">
+      <summary>卡住了？請 AI 幫我「多看幾眼」（選用）</summary>
+      <p class="small">複製下面的文字，貼到 ChatGPT 或 Gemini，<b>再上傳原作圖片</b>。AI 只會問你問題，答案要自己寫。</p>
+      <pre class="out" id="pAppr"></pre>
+      <div class="row"><button type="button" data-copy="pAppr">複製提示詞</button>
+        <a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">開 ChatGPT</a>
+        <a class="btn" href="https://gemini.google.com/" target="_blank" rel="noopener">開 Gemini</a></div>
+    </details>
+  </section>
+
+  <!-- 2 AI 寫歌 -->
+  <section class="card" id="s2">
+    <h2><span class="no">02</span>用 AI 把畫變成歌 <span class="time">10 分鐘</span></h2>
+    <p class="muted">先選這首歌的感覺，網站會幫你組好 Suno 用的文字。</p>
+    <label class="q">歌曲的心情（選 1～2 個）</label>
+    <div class="chips" data-chips="mood"></div>
+    <label class="q">曲風（選 1 個）</label>
+    <div class="chips" data-chips="genre" data-single></div>
+    <label class="q">歌詞裡一定要出現的畫面（2～4 個詞，用頓號隔開）</label>
+    <input type="text" maxlength="40" data-k="words" placeholder="例：清晨、蓮葉上的露水、外婆的蒲扇">
+
+    <div class="two">
+      <div>
+        <b>① 歌詞提示詞</b>（貼到 ChatGPT／Gemini 寫初稿）
+        <pre class="out" id="pLyric"></pre>
+        <button type="button" data-copy="pLyric">複製</button>
+      </div>
+      <div>
+        <b>② Suno 的 Style of Music</b>（貼到 Suno 的 Style 欄）
+        <pre class="out" id="pStyle"></pre>
+        <button type="button" data-copy="pStyle">複製</button>
+        <a class="btn" href="https://suno.com/create" target="_blank" rel="noopener">開 Suno</a>
+      </div>
+    </div>
+    <p class="tip">AI 寫的歌詞只是初稿：至少改掉一句，換成你自己看畫時的感受，再貼到 Suno 的 Lyrics 欄產生歌曲。</p>
+  </section>
+
+  <!-- 3 我的歌 -->
+  <section class="card" id="s3">
+    <h2><span class="no">03</span>聆聽我的歌曲 <span class="time">10 分鐘</span></h2>
+    <label>歌名（會印在成果單最上面）<input type="text" maxlength="16" data-k="song" placeholder="例：晨光金蓮"></label>
+    <label>曲風／提示詞（印在成果單上，可修改）<input type="text" maxlength="60" data-k="songStyle" placeholder="例：抒情民謠、木吉他、溫柔女聲"></label>
+    <label>Suno 歌曲分享網址（會自動變成 QR Code）
+      <input type="url" data-k="songUrl" placeholder="在 Suno 按 Share → Copy Link，貼在這裡 https://suno.com/…"></label>
+    <div class="qrwrap"><div id="qrSong" class="qrprev"></div><p class="small muted" id="qrSongMsg">貼上網址後，這裡會出現 QR Code。用手機掃掃看能不能聽到。</p></div>
+  </section>
+
+  <!-- 4 手繪 -->
+  <section class="card" id="s4">
+    <h2><span class="no">04</span>我的手繪作品 <span class="time">課堂創作</span></h2>
+    <p class="muted">聽自己的歌，畫出歌裡的畫面。畫完拍照上傳<b>原始照片</b>（不要加濾鏡）。</p>
+    <div class="upload">
+      <div class="row"><label class="filebtn">拍照／選擇圖片<input type="file" accept="image/*" data-img="draw" hidden></label>
+        <button type="button" class="ghost" data-del="draw">移除</button></div>
+      <img class="thumb" data-thumb="draw" alt="手繪作品預覽" hidden>
+    </div>
+  </section>
+
+  <!-- 5 CD 封面 -->
+  <section class="card" id="s5">
+    <h2><span class="no">05</span>我的 CD 封面 <span class="time">10 分鐘</span></h2>
+    <p class="muted">用 AI 生成或自己設計都可以。上傳後網站會自動裁成正方形。</p>
+    <label class="q">封面風格（選 1 個）</label>
+    <div class="chips" data-chips="cover" data-single></div>
+    <b>封面提示詞</b>（貼到 ChatGPT／Gemini 生圖，也可以上傳你的手繪照片一起參考）
+    <pre class="out" id="pCover"></pre>
+    <button type="button" data-copy="pCover">複製</button>
+    <div class="upload">
+      <div class="row"><label class="filebtn">上傳 CD 封面<input type="file" accept="image/*" data-img="cover" data-square hidden></label>
+        <button type="button" class="ghost" data-del="cover">移除</button></div>
+      <img class="thumb square" data-thumb="cover" alt="CD 封面預覽" hidden>
+    </div>
+  </section>
+
+  <!-- 6 理念與省思 -->
+  <section class="card" id="s6">
+    <h2><span class="no">06</span>創作理念與省思 <span class="time">10 分鐘</span></h2>
+    <h3>我的創作理念</h3>
+    <label class="q"><span class="pill">歌曲</span>從畫作到歌曲：歌詞與曲風怎麼呼應畫作</label>
+    <textarea data-k="cSong" maxlength="60" placeholder="例：畫裡的金色晨光，我用溫柔的木吉他和「露水」「微光」這些詞來表現。"></textarea>
+    <div class="count" data-count="cSong"></div>
+    <label class="q"><span class="pill">畫作</span>從歌曲到手繪：媒材與表現，最滿意的效果</label>
+    <textarea data-k="cDraw" maxlength="60" placeholder="例：我用蠟筆疊色畫出水面反光，最滿意的是蓮葉的層次。"></textarea>
+    <div class="count" data-count="cDraw"></div>
+    <label class="q"><span class="pill">封面</span>選了哪種風格、為什麼</label>
+    <textarea data-k="cCover" maxlength="60" placeholder="例：我選水彩風，因為淡淡的顏色最像清晨的空氣。"></textarea>
+    <div class="count" data-count="cCover"></div>
+
+    <h3>省思</h3>
+    <label class="q">1. 透過這件作品，我對臺灣美術史有什麼新的認識？</label>
+    <textarea data-k="r1" maxlength="60" placeholder="例：原來日治時期的臺灣畫家，會用膠彩畫臺灣本地的風景與植物。"></textarea>
+    <div class="count" data-count="r1"></div>
+    <label class="q">2. 過程中最難的是什麼？我怎麼解決？</label>
+    <textarea data-k="r2" maxlength="60" placeholder="例：AI 的歌詞太空泛，我把它改成我真的在畫裡看到的東西。"></textarea>
+    <div class="count" data-count="r2"></div>
+    <label class="q">3. 哪些是我自己做的、AI 幫了什麼、我怎麼判斷 AI 的建議？</label>
+    <textarea data-k="r3" maxlength="60" placeholder="例：手繪和選畫是我做的；AI 寫歌詞初稿，我刪掉跟畫無關的句子。"></textarea>
+    <div class="count" data-count="r3"></div>
+    <label class="q">4. 美感自我判斷：我用什麼標準判斷作品「好」？最滿意的一個選擇是什麼？</label>
+    <textarea data-k="r4" maxlength="90" placeholder="例：我看顏色有沒有統一、畫面有沒有重點；最滿意的是封面只用金色和綠色。"></textarea>
+    <div class="count" data-count="r4"></div>
+  </section>
+
+  <!-- 7 輸出 -->
+  <section class="card" id="s7">
+    <h2><span class="no">✓</span>印出 A4 成果單 <span class="time">3 分鐘</span></h2>
+    <ul class="check" id="checklist"></ul>
+    <div class="row">
+      <button type="button" class="pri" id="printBtn">列印 A4 成果單</button>
+      <button type="button" id="pdfBtn">下載 PDF（上傳 Padlet 用）</button>
+    </div>
+    <p class="small muted">列印時請選「A4、直向、縮放 100%（實際大小）」，並關掉頁首頁尾。<br>
+      最後：列印 A4 繳交，並把 PDF 上傳到班級 Padlet「102 台灣藝術鑑賞 × AI 再創作」。</p>
+  </section>
+
+  <section class="card preview-card">
+    <h2>A4 成果單預覽</h2>
+    <div class="sheet-scale"><div id="sheet" class="sheet"></div></div>
+  </section>
+
+  <footer class="foot">原作圖片僅供課堂學習使用。這個網站不會把你的資料傳到任何伺服器；換裝置或清除瀏覽器資料就會消失，請記得印出或下載 PDF。</footer>
+</main>
+
+<div id="printArea" aria-hidden="true"></div>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
