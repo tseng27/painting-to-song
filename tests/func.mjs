@@ -97,9 +97,12 @@ const imgsKeys = await p.evaluate(async () => { const s = window.__p2s.store; re
 ok('手繪原始照片保留＋校正版另存', imgsKeys[0] && imgsKeys[1]);
 const origSize = await p.evaluate(async () => (await window.__p2s.store.getImage('drawingOriginal')).size);
 ok('原始照片未被修改（位元組與上傳檔相同）', origSize === fs.statSync(FIX).size, `${origSize} bytes`);
-let layoutsOk = 0;
-for (const l of ['minimal', 'museum', 'vinyl', 'editorial', 'immersive']) { await p.click(`[data-act=layout][data-v=${l}]`); await p.waitForTimeout(150); await p.screenshot({ path: `/tmp/cover_${l}.png`, clip: await (await p.$('#covercanvas')).boundingBox() }); layoutsOk++; }
-ok('五種封面版面切換', layoutsOk === 5);
+let posOk = 0;
+for (const v of ['bottom', 'middle', 'top', 'none']) { await p.selectOption('#f-cover-pos', v); await p.waitForTimeout(150); await (await p.$('#covercanvas')).screenshot({ path: `/tmp/cover_${v}.png` }); posOk++; }
+ok('封面文字位置切換（下／中／上／不加）', posOk === 4);
+// 滿版：四個角落都是畫作像素，不是留白或底色
+const corners = await p.evaluate(() => { const c = document.getElementById('covercanvas'); const g = c.getContext('2d'); const W = c.width; return [[1, 1], [W - 2, 1], [1, W - 2], [W - 2, W - 2]].map(([x, y]) => Array.from(g.getImageData(x, y, 1, 1).data)); });
+ok('封面滿版：四角皆為不透明畫作像素', corners.every((d) => d[3] === 255), JSON.stringify(corners));
 const [dl] = await Promise.all([p.waitForEvent('download'), p.click('.cover-stage [data-act=dlCover]')]);
 const cpath = '/tmp/cover_dl.png'; await dl.saveAs(cpath);
 const buf = fs.readFileSync(cpath); const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);

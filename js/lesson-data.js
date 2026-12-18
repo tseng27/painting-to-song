@@ -223,14 +223,6 @@ export const REFLECT = {
   ],
 };
 
-export const COVER_LAYOUTS = [
-  { id: 'minimal', name: '極簡留白', desc: '大量留白，畫作置中，小字排版。' },
-  { id: 'museum', name: '藝術典藏', desc: '像美術館圖錄：畫作加細框，下方作品標籤。' },
-  { id: 'vinyl', name: '復古唱片', desc: '暖色底、圓形唱片意象與粗體標題。' },
-  { id: 'editorial', name: '現代編輯', desc: '大標題與網格，畫作偏一側。' },
-  { id: 'immersive', name: '全幅沉浸', desc: '畫作滿版，文字疊在半透明條帶上。' },
-];
-
 export const COVER_FONTS = [
   { id: 'serif', name: '明體（襯線）', css: '"Noto Serif TC", "Songti TC", "PMingLiU", serif' },
   { id: 'sans', name: '黑體（無襯線）', css: '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif' },

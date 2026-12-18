@@ -1,6 +1,6 @@
 // 各學習模組的畫面
 import { S, esc, field, chips, details, arr, txt, getPath } from './ui.js';
-import { LESSON, MODULES, REASONS, ELEMENTS, PRINCIPLES, PRINCIPLE_VOCAB, INTERPRET, JUDGE, MUSIC, TRANSLATIONS, DRAWING_PREP, REFLECT, COVER_LAYOUTS, COVER_FONTS, AI_TOOLS } from './lesson-data.js';
+import { LESSON, MODULES, REASONS, ELEMENTS, PRINCIPLES, PRINCIPLE_VOCAB, INTERPRET, JUDGE, MUSIC, TRANSLATIONS, DRAWING_PREP, REFLECT, COVER_FONTS, AI_TOOLS } from './lesson-data.js';
 import { principleText, principleHasEvidence, styleDraft } from './text.js';
 import { principleSVG } from './svg-principles.js';
 import { MAIN, PRISM, mainGeometry, prismGeometry } from './stand.js';
@@ -353,7 +353,7 @@ export function m7(has) {
   </div>
   <div class="card">${tag('core')}<h2>C. CD 封面編輯器</h2>
     <div class="cover-ed">
-      <div class="cover-stage"><canvas id="covercanvas" width="900" height="900" aria-label="CD 封面即時預覽"></canvas><p class="hint">1:1 即時預覽。下載尺寸 2000×2000 px，適合 12 cm 列印。手繪作品為固定圖層，完整顯示、不裁切、不變形。</p>
+      <div class="cover-stage"><canvas id="covercanvas" width="900" height="900" aria-label="CD 封面即時預覽"></canvas><p class="hint">1:1 即時預覽。下載尺寸 2000×2000 px，適合 12 cm 列印。手繪作品<b>滿版</b>當封面，不留邊、不加底色；照片不是正方形時會置中填滿，可先用上方「校正」選範圍。也可以把歌名直接畫在作品上，文字位置選「不加文字」。</p>
         <div class="row"><button type="button" class="btn primary" data-act="dlCover">下載高解析 PNG</button></div>
         <div class="card inset"><h3>已在其他工具完成封面設計？（選填）</h3>
           <p class="hint">可上傳自己設計好的正方形 CD 封面圖。上傳後，A4 成果與展架都會改用這張封面；刪除後恢復使用上方編輯器。</p>
@@ -361,25 +361,22 @@ export function m7(has) {
           <div class="row"><label class="btn file">${has.coverCustom ? '替換封面圖' : '上傳封面圖'}<input type="file" accept="image/*" data-upload="coverCustom" hidden></label>${has.coverCustom ? '<button type="button" class="btn ghost danger" data-act="delImage" data-k="coverCustom">刪除</button>' : ''}</div>
         </div></div>
       <div class="cover-ctl">
-        <div class="layouts" role="radiogroup" aria-label="版面樣式">${COVER_LAYOUTS.map((l, i) => `<button type="button" role="radio" aria-checked="${c.layout === l.id}" data-act="layout" data-v="${l.id}"><b>${i + 1}. ${l.name}</b><span>${l.desc}</span></button>`).join('')}</div>
         ${field('song.title', '歌曲名稱')}
         ${field('share.publicName', '創作者藝名或署名（不是姓名）', { hint: '公開展示建議使用藝名；真實姓名請填在 01 或 08 的「姓名」。' })}
         <div class="grid2">
           <div class="field"><label for="f-cover-font">字體樣式</label><select id="f-cover-font" data-bind="cover.font">${COVER_FONTS.map((f) => `<option value="${f.id}"${f.id === c.font ? ' selected' : ''}>${f.name}</option>`).join('')}</select></div>
           ${range('cover.size', '字體大小', 60, 160, 1, '%')}
           <div class="field"><label for="f-cover-color">文字顏色</label><input id="f-cover-color" type="color" data-bind="cover.color" value="${esc(c.color)}"></div>
-          <div class="field"><label for="f-cover-bg">背景顏色</label><input id="f-cover-bg" type="color" data-bind="cover.bg" value="${esc(c.bg)}"></div>
-          <div class="field"><label for="f-cover-pos">文字位置</label><select id="f-cover-pos" data-bind="cover.pos"><option value="bottom"${c.pos !== 'top' ? ' selected' : ''}>下方</option><option value="top"${c.pos === 'top' ? ' selected' : ''}>上方</option></select></div>
-          <div class="field"><label for="f-cover-align">文字對齊</label><select id="f-cover-align" data-bind="cover.align"><option value="">依樣式預設</option><option value="left"${c.align === 'left' ? ' selected' : ''}>靠左</option><option value="center"${c.align === 'center' ? ' selected' : ''}>置中</option><option value="right"${c.align === 'right' ? ' selected' : ''}>靠右</option></select></div>
-          ${range('cover.margin', '留白', 0, 20, 0.5, '%')}
-          <label class="ck"><input type="checkbox" data-bind="cover.border"${c.border ? ' checked' : ''}> 畫作邊框</label>
+          <div class="field"><label for="f-cover-pos">文字位置</label><select id="f-cover-pos" data-bind="cover.pos">${[['bottom', '下方'], ['middle', '中間'], ['top', '上方'], ['none', '不加文字（自己畫在作品上）']].map(([k, n]) => `<option value="${k}"${(['top', 'middle', 'none'].includes(c.pos) ? c.pos : 'bottom') === k ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+          <div class="field"><label for="f-cover-align">文字對齊</label><select id="f-cover-align" data-bind="cover.align"><option value="">置中（預設）</option><option value="left"${c.align === 'left' ? ' selected' : ''}>靠左</option><option value="center"${c.align === 'center' ? ' selected' : ''}>置中</option><option value="right"${c.align === 'right' ? ' selected' : ''}>靠右</option></select></div>
+          <div class="field"><label for="f-cover-shadow">文字陰影</label><select id="f-cover-shadow" data-bind="cover.shadow"><option value="soft"${c.shadow !== 'none' ? ' selected' : ''}>有陰影</option><option value="none"${c.shadow === 'none' ? ' selected' : ''}>無</option></select></div>
         </div>
       </div>
     </div>
   </div>
   <div class="card">${tag('core')}<h2>D. 設計省思</h2>
-    ${field('cover.why', '我為什麼選擇這個封面設計？', { type: 'textarea', rows: 2, hint: '句型：我選擇＿＿＿（版面／字體／顏色），因為＿＿＿。', placeholder: '例：藝術典藏風格讓手繪作品像在美術館展出，也呼應原畫是美術館的典藏。' })}
-    ${field('cover.echo', '它如何呼應我的歌曲、手繪作品及個人美感品味？', { type: 'textarea', rows: 3, hint: '分別想：和歌曲的關係？和畫的關係？透露了你喜歡什麼樣的美感？', placeholder: '例：米色底和明體字安靜、不搶色，和歌曲緩慢寧靜的感覺一致；我發現自己喜歡柔和、留白的畫面。' })}
+    ${field('cover.why', '我為什麼選擇這個封面設計？', { type: 'textarea', rows: 2, hint: '句型：我選擇＿＿＿（文字位置／字體／顏色），因為＿＿＿。', placeholder: '例：讓水墨荷花滿版成為封面主角，只在下方放白色明體歌名，不搶畫面。' })}
+    ${field('cover.echo', '它如何呼應我的歌曲、手繪作品及個人美感品味？', { type: 'textarea', rows: 3, hint: '分別想：和歌曲的關係？和畫的關係？透露了你喜歡什麼樣的美感？', placeholder: '例：白色明體字安靜、不搶色，和歌曲緩慢寧靜的感覺一致；我發現自己喜歡柔和、留白的畫面。' })}
   </div>`;
 }
 function range(path, label, min, max, step, unit) {
