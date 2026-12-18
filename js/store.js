@@ -87,7 +87,7 @@ export function blankState() {
     review: { mode: 'check' },
     song: { material: [], music: {}, trans: {} },
     drawing: { prep: {}, adjust: { rot: 0, fine: 0, zoom: 1, dx: 0, dy: 0 } },
-    cover: { layout: 'museum', font: 'serif', size: 100, color: '#1d1d1b', bg: '#f4f1ea', pos: 'bottom', margin: 10, border: true },
+    cover: { font: 'serif', size: 100, color: '#ffffff', pos: 'bottom', align: '', shadow: 'soft' },
     reflect: { vocab: {}, ai: [] },
     pf: { courseTime: '', teacher: '', overview: '', learning: '', reflection: '', ink: '藍色', p1: '鑑賞的原作', p2: '手繪原始照片', p3: 'CD 封面', p4: '', c1: '', c2: '', c3: '', c4: '' },
     share: { songUrl: '', resultUrl: '', publicName: '', hidePersonal: false },

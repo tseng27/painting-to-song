@@ -302,7 +302,6 @@ const ACT = {
     await store.putImage('drawingAdjusted', b); await refreshImages(); changed(true); rerender(); toast('已套用校正（原始照片仍保留）', 'ok');
   },
   // 封面
-  layout: (a) => { S.state.cover.layout = a.dataset.v; changed(); document.querySelectorAll('[data-act="layout"]').forEach((b) => b.setAttribute('aria-checked', b.dataset.v === a.dataset.v)); renderCoverPreview(); },
   dlCover: async () => {
     if (imgs.coverCustom) { const bl = await (await fetch(imgs.coverCustom)).blob(); return download(bl, `CD封面_${fileSafe(S.state.song.title)}_上傳版.${bl.type.includes('png') ? 'png' : 'jpg'}`); }
     if (!drawingImg()) toast('還沒有上傳手繪作品，下載的封面會是空白版面', 'warn');
